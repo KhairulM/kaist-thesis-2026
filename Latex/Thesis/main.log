@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.8.22)  9 NOV 2026 17:41
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.8.22)  16 NOV 2026 16:42
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -506,7 +506,7 @@ LaTeX Font Info:    Trying to load font information for LUC+nanumgt on input lin
 (/usr/share/texlive/texmf-dist/tex/latex/nanumtype1/lucnanumgt.fd
 File: lucnanumgt.fd 2013/02/12 v0.1 Nanum Gothic font definitions
 )
-Overfull \hbox (2.22221pt too wide) in paragraph at lines 150--157
+Overfull \hbox (2.22221pt too wide) in paragraph at lines 150--156
 [] [] 
  []
 
@@ -565,71 +565,281 @@ l.44 T
 l.5 \chapter
             {Foundations and Related Works} [3]
 Chapter 2.
+
+LaTeX Warning: Citation `mahonyMultirotorAerialVehicles2012' on page 4 undefined on input line 9.
+
+
+LaTeX Warning: Citation `hanoverAutonomousDroneRacing2024' on page 4 undefined on input line 9.
+
+
+LaTeX Warning: Citation `suttonReinforcementLearningIntroduction2018' on page 4 undefined on input line 9.
+
+
+LaTeX Warning: Citation `songReachingLimitAutonomous2023' on page 4 undefined on input line 9.
+
+
+LaTeX Warning: Citation `shohamMultiagentSystemsAlgorithmic2008' on page 4 undefined on input line 9.
+
+
+LaTeX Warning: Citation `mahonyMultirotorAerialVehicles2012' on page 4 undefined on input line 20.
+
+
+LaTeX Warning: Citation `mahonyMultirotorAerialVehicles2012' on page 4 undefined on input line 20.
+
+
+LaTeX Warning: Citation `hanoverAutonomousDroneRacing2024' on page 4 undefined on input line 20.
+
+
+LaTeX Warning: Citation `mahonyMultirotorAerialVehicles2012' on page 4 undefined on input line 33.
+
 pdfTeX warning (ext4): destination with the same identifier (name{page.4}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
 l.34 
       [4
 
-] [5] [6] [7] [8] [9] [10] [11] [12]) (./method.tex [13]
+]
+
+LaTeX Warning: Citation `mellingerMinimumSnapTrajectory2011' on page 5 undefined on input line 35.
+
+
+LaTeX Warning: Citation `faesslerDifferentialFlatnessQuadrotor2018' on page 5 undefined on input line 35.
+
+
+LaTeX Warning: Citation `astromAdvancedPIDControl2006' on page 5 undefined on input line 39.
+
+
+LaTeX Warning: Citation `astromAdvancedPIDControl2006' on page 5 undefined on input line 39.
+
+
+LaTeX Warning: Citation `angPIDControlSystem2005' on page 5 undefined on input line 39.
+
+
+LaTeX Warning: Citation `astromAdvancedPIDControl2006' on page 5 undefined on input line 44.
+
+
+LaTeX Warning: Citation `zieglerOptimumSettingsAutomatic1942' on page 5 undefined on input line 44.
+
+
+LaTeX Warning: Citation `angPIDControlSystem2005' on page 5 undefined on input line 44.
+
+
+LaTeX Warning: Citation `astromAdvancedPIDControl2006' on page 5 undefined on input line 44.
+
+
+LaTeX Warning: Citation `bouabdallahPIDVsLQ2004' on page 5 undefined on input line 46.
+
+
+LaTeX Warning: Citation `mahonyMultirotorAerialVehicles2012' on page 5 undefined on input line 46.
+
+
+LaTeX Warning: Citation `mahonyMultirotorAerialVehicles2012' on page 5 undefined on input line 50.
+
+
+LaTeX Warning: Citation `meierPX4NodebasedMultithreaded2015' on page 5 undefined on input line 50.
+
+
+LaTeX Warning: Citation `px4ControllerDiagrams' on page 5 undefined on input line 50.
+
+
+LaTeX Warning: Citation `px4ControllerDiagrams' on page 5 undefined on input line 50.
+
+
+LaTeX Warning: Citation `leeGeometricTrackingControl2010' on page 5 undefined on input line 54.
+
+
+LaTeX Warning: Citation `mellingerMinimumSnapTrajectory2011' on page 5 undefined on input line 54.
+
+
+LaTeX Warning: Citation `faesslerDifferentialFlatnessQuadrotor2018' on page 5 undefined on input line 54.
+
+[5]
+
+LaTeX Warning: Citation `sunComparativeStudyNonlinear2022' on page 6 undefined on input line 58.
+
+
+LaTeX Warning: Citation `suttonReinforcementLearningIntroduction2018' on page 6 undefined on input line 68.
+
+
+LaTeX Warning: Citation `kaelblingPlanningActingPartially1998' on page 6 undefined on input line 68.
+
+
+LaTeX Warning: Citation `suttonReinforcementLearningIntroduction2018' on page 6 undefined on input line 72.
+
+[6]
+
+LaTeX Warning: Citation `suttonReinforcementLearningIntroduction2018' on page 7 undefined on input line 80.
+
+
+LaTeX Warning: Citation `schulmanHighDimensionalContinuousControl2016' on page 7 undefined on input line 80.
+
+
+LaTeX Warning: Citation `schulmanProximalPolicyOptimization2017' on page 7 undefined on input line 84.
+
+
+LaTeX Warning: Citation `zhaoSimtoRealTransferDeep2020' on page 7 undefined on input line 93.
+
+
+LaTeX Warning: Citation `hernandez-lealSurveyCritiqueMultiagent2019' on page 7 undefined on input line 99.
+
+[7]
+
+LaTeX Warning: Citation `shohamMultiagentSystemsAlgorithmic2008' on page 8 undefined on input line 103.
+
+
+LaTeX Warning: Citation `shohamMultiagentSystemsAlgorithmic2008' on page 8 undefined on input line 103.
+
+
+LaTeX Warning: Citation `nashEquilibriumPointsNperson1950' on page 8 undefined on input line 103.
+
+
+LaTeX Warning: Citation `neumannZurTheorieGesellschaftsspiele1928' on page 8 undefined on input line 103.
+
+
+LaTeX Warning: Citation `isaacsDifferentialGamesMathematical1965' on page 8 undefined on input line 107.
+
+
+LaTeX Warning: Citation `weintraubIntroductionPursuitevasionDifferential2020' on page 8 undefined on input line 107.
+
+
+LaTeX Warning: Citation `shapleyStochasticGames1953' on page 8 undefined on input line 109.
+
+
+LaTeX Warning: Citation `littmanMarkovGamesFramework1994' on page 8 undefined on input line 109.
+
+
+LaTeX Warning: Citation `lanctotUnifiedGametheoreticApproach2017' on page 8 undefined on input line 109.
+
+
+LaTeX Warning: Citation `heinrichFictitiousSelfplayExtensiveform2015' on page 8 undefined on input line 109.
+
+
+LaTeX Warning: Citation `silverMasteringGameGo2017' on page 8 undefined on input line 113.
+
+
+LaTeX Warning: Citation `bansalEmergentComplexityMultiagent2018' on page 8 undefined on input line 113.
+
+
+LaTeX Warning: Citation `lanctotUnifiedGametheoreticApproach2017' on page 8 undefined on input line 113.
+
+
+LaTeX Warning: Citation `heinrichFictitiousSelfplayExtensiveform2015' on page 8 undefined on input line 115.
+
+
+LaTeX Warning: Citation `heinrichDeepReinforcementLearning2016' on page 8 undefined on input line 115.
+
+
+LaTeX Warning: Citation `lanctotUnifiedGametheoreticApproach2017' on page 8 undefined on input line 115.
+
+[8]
+
+LaTeX Warning: Citation `balduzziOpenendedLearningSymmetric2019' on page 9 undefined on input line 121.
+
+
+LaTeX Warning: Citation `czarneckiRealWorldGames2020' on page 9 undefined on input line 121.
+
+
+LaTeX Warning: Citation `albrechtAutonomousAgentsModelling2018' on page 9 undefined on input line 127.
+
+
+LaTeX Warning: Citation `heOpponentModelingDeep2016' on page 9 undefined on input line 127.
+
+[9]
+
+LaTeX Warning: Citation `songReachingLimitAutonomous2023' on page 10 undefined on input line 137.
+
+
+LaTeX Warning: Citation `hanoverAutonomousDroneRacing2024' on page 10 undefined on input line 137.
+
+[10]
+
+LaTeX Warning: Citation `shneydorMissileGuidancePursuit1998' on page 11 undefined on input line 170.
+
+
+LaTeX Warning: Citation `zarchanTacticalStrategicMissile2012' on page 11 undefined on input line 170.
+
+
+LaTeX Warning: Citation `zarchanTacticalStrategicMissile2012' on page 11 undefined on input line 174.
+
+
+LaTeX Warning: Citation `shneydorMissileGuidancePursuit1998' on page 11 undefined on input line 174.
+
+
+LaTeX Warning: Citation `khatibRealtimeObstacleAvoidance1986' on page 11 undefined on input line 176.
+
+
+LaTeX Warning: Citation `isaacsDifferentialGamesMathematical1965' on page 11 undefined on input line 177.
+
+
+LaTeX Warning: Citation `weintraubIntroductionPursuitevasionDifferential2020' on page 11 undefined on input line 177.
+
+[11]
+
+LaTeX Warning: Citation `zhengVisionBasedCooperativeMAVCapturingMAV2025' on page 12 undefined on input line 181.
+
+
+LaTeX Warning: Citation `songReachingLimitAutonomous2023' on page 12 undefined on input line 189.
+
+
+LaTeX Warning: Citation `kaelblingPlanningActingPartially1998' on page 12 undefined on input line 189.
+
+) (./method.tex [12]
 Chapter 3.
-[14
+[13
 
-] [15] [16] [17]) (./results.tex [18]
+] [14] [15] [16]) (./results.tex [17]
 Chapter 4.
-[19
+[18
 
-] [20]) (./conclusion.tex [21] [22]
+] [19]) (./conclusion.tex [20] [21]
 Chapter 5.
-) (./main.bbl [23
+) (./main.bbl [22
 
-] [24
+] [23
 
-] [25] [26] [27] [28]
-Underfull \hbox (badness 1231) in paragraph at lines 424--427
-[]\OT1/cmr/m/n/10 T. Bansal, J. Pa-chocki, S. Sidor, I. Sutskever, and I. Mor-datch, ``Emer-gent Com-plex-ity
- []
-
-[29]) [30] [31
+] [24] [25]) [26] [27
 
 ]
-Underfull \hbox (badness 10000) detected at line 252
+Underfull \hbox (badness 10000) detected at line 253
 \LUC/nanummj/bx/n/12/d5 Y \LUC/nanummj/bx/n/12/b8 %
  []
 
 
-Underfull \hbox (badness 10000) detected at line 260
+Underfull \hbox (badness 10000) detected at line 261
 \LUC/nanummj/bx/n/12/ac ½ \LUC/nanummj/bx/n/12/b8 %
  []
 
 
-Underfull \hbox (badness 1270) detected at line 279
+Underfull \hbox (badness 1270) detected at line 280
 []\OT1/cmss/m/n/10 1. []
  []
 
 
 AED: lastpage setting LastPage
-[32
+[28
 
 ] (./main.aux)
 
 LaTeX Font Warning: Size substitutions with differences
 (Font)              up to 1.28pt have occurred.
 
+
+LaTeX Warning: There were undefined references.
+
  ) 
 Here is how much of TeX's memory you used:
- 12293 strings out of 478287
- 192278 string characters out of 5849289
- 520820 words of memory out of 5000000
- 29921 multiletter control sequences out of 15000+600000
- 548405 words of font info for 287 fonts, out of 8000000 for 9000
+ 12196 strings out of 478287
+ 189021 string characters out of 5849289
+ 518550 words of memory out of 5000000
+ 29868 multiletter control sequences out of 15000+600000
+ 545418 words of font info for 277 fonts, out of 8000000 for 9000
  1145 hyphenation exceptions out of 8191
  75i,13n,77p,1845b,594s stack positions out of 5000i,500n,10000p,200000b,80000s
-{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmac.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmad.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmae.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb4.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmba.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmbb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmbc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmbd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmca.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmcc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmcd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmce.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmcf.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbac.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbad.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbb0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbb8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbb9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbc2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbc5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbc8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbcd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbd5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmac.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmad.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmae.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb4.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmba.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbe.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmcc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmcd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmce.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmcf.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd6.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj22.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj24.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj26.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj31.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj32.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj37.pfb>
-Output written on main.pdf (42 pages, 3004636 bytes).
+{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-ts1.enc}</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmac.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmad.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmae.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb4.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmb9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmba.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmbb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmbc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmc9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmca.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmcc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmcd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmce.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmcf.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanumgtmd6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbac.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbad.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbb0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbb8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbb9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbc2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbc5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbc8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbcd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjbd5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmac.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmad.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmae.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmaf.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb4.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmb9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmba.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbb.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmbd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc2.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc4.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmc9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmcc.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmcd.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmce.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmcf.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd1.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd3.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/nanumtype1/nanummjmd7.pfb></usr/share/texmf/fonts/type1/public/cm-super/sfrm1000.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj22.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj24.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj26.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj31.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj32.pfb></usr/share/texlive/texmf-dist/fonts/type1/uhc/umj/umj37.pfb>
+Output written on main.pdf (38 pages, 2932970 bytes).
 PDF statistics:
- 1267 PDF objects out of 1440 (max. 8388607)
- 1004 compressed objects within 11 object streams
- 222 named destinations out of 1000 (max. 500000)
+ 1125 PDF objects out of 1200 (max. 8388607)
+ 870 compressed objects within 9 object streams
+ 179 named destinations out of 1000 (max. 500000)
  1 words of extra memory for PDF output out of 10000 (max. 10000000)
 

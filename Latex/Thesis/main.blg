@@ -8,7 +8,45 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: references.bib
-Database file #2: additions.bib
+Warning--I didn't find a database entry for "mahonyMultirotorAerialVehicles2012"
+Warning--I didn't find a database entry for "hanoverAutonomousDroneRacing2024"
+Warning--I didn't find a database entry for "suttonReinforcementLearningIntroduction2018"
+Warning--I didn't find a database entry for "songReachingLimitAutonomous2023"
+Warning--I didn't find a database entry for "shohamMultiagentSystemsAlgorithmic2008"
+Warning--I didn't find a database entry for "mellingerMinimumSnapTrajectory2011"
+Warning--I didn't find a database entry for "faesslerDifferentialFlatnessQuadrotor2018"
+Warning--I didn't find a database entry for "astromAdvancedPIDControl2006"
+Warning--I didn't find a database entry for "angPIDControlSystem2005"
+Warning--I didn't find a database entry for "zieglerOptimumSettingsAutomatic1942"
+Warning--I didn't find a database entry for "bouabdallahPIDVsLQ2004"
+Warning--I didn't find a database entry for "meierPX4NodebasedMultithreaded2015"
+Warning--I didn't find a database entry for "px4ControllerDiagrams"
+Warning--I didn't find a database entry for "leeGeometricTrackingControl2010"
+Warning--I didn't find a database entry for "sunComparativeStudyNonlinear2022"
+Warning--I didn't find a database entry for "kaelblingPlanningActingPartially1998"
+Warning--I didn't find a database entry for "schulmanHighDimensionalContinuousControl2016"
+Warning--I didn't find a database entry for "schulmanProximalPolicyOptimization2017"
+Warning--I didn't find a database entry for "zhaoSimtoRealTransferDeep2020"
+Warning--I didn't find a database entry for "hernandez-lealSurveyCritiqueMultiagent2019"
+Warning--I didn't find a database entry for "nashEquilibriumPointsNperson1950"
+Warning--I didn't find a database entry for "neumannZurTheorieGesellschaftsspiele1928"
+Warning--I didn't find a database entry for "isaacsDifferentialGamesMathematical1965"
+Warning--I didn't find a database entry for "weintraubIntroductionPursuitevasionDifferential2020"
+Warning--I didn't find a database entry for "shapleyStochasticGames1953"
+Warning--I didn't find a database entry for "littmanMarkovGamesFramework1994"
+Warning--I didn't find a database entry for "lanctotUnifiedGametheoreticApproach2017"
+Warning--I didn't find a database entry for "heinrichFictitiousSelfplayExtensiveform2015"
+Warning--I didn't find a database entry for "silverMasteringGameGo2017"
+Warning--I didn't find a database entry for "bansalEmergentComplexityMultiagent2018"
+Warning--I didn't find a database entry for "heinrichDeepReinforcementLearning2016"
+Warning--I didn't find a database entry for "balduzziOpenendedLearningSymmetric2019"
+Warning--I didn't find a database entry for "czarneckiRealWorldGames2020"
+Warning--I didn't find a database entry for "albrechtAutonomousAgentsModelling2018"
+Warning--I didn't find a database entry for "heOpponentModelingDeep2016"
+Warning--I didn't find a database entry for "shneydorMissileGuidancePursuit1998"
+Warning--I didn't find a database entry for "zarchanTacticalStrategicMissile2012"
+Warning--I didn't find a database entry for "khatibRealtimeObstacleAvoidance1986"
+Warning--I didn't find a database entry for "zhengVisionBasedCooperativeMAVCapturingMAV2025"
 -- IEEEtran.bst version 1.14 (2015/08/26) by Michael Shell.
 -- http://www.michaelshell.org/tex/ieeetran/bibtex/
 -- See the "IEEEtran_bst_HOWTO.pdf" manual for usage information.
@@ -16,45 +54,45 @@ Warning--empty journal in yuSurprisingEffectivenessPPO
 Warning--empty year in yuSurprisingEffectivenessPPO
 
 Done.
-You've used 90 entries,
+You've used 51 entries,
             4087 wiz_defined-function locations,
-            1384 strings with 32095 characters,
-and the built_in function-call counts, 71580 in all, are:
-= -- 5468
-> -- 2258
-< -- 534
-+ -- 1206
-- -- 463
-* -- 3449
-:= -- 10076
-add.period$ -- 191
-call.type$ -- 90
-change.case$ -- 90
-chr.to.int$ -- 1191
-cite$ -- 92
-duplicate$ -- 5216
-empty$ -- 5651
-format.name$ -- 526
-if$ -- 16739
+            1210 strings with 25218 characters,
+and the built_in function-call counts, 42388 in all, are:
+= -- 3200
+> -- 1489
+< -- 293
++ -- 791
+- -- 325
+* -- 2080
+:= -- 5879
+add.period$ -- 107
+call.type$ -- 51
+change.case$ -- 53
+chr.to.int$ -- 630
+cite$ -- 53
+duplicate$ -- 3100
+empty$ -- 3230
+format.name$ -- 358
+if$ -- 9886
 int.to.chr$ -- 0
-int.to.str$ -- 90
-missing$ -- 1047
-newline$ -- 295
-num.names$ -- 92
-pop$ -- 2573
+int.to.str$ -- 51
+missing$ -- 648
+newline$ -- 176
+num.names$ -- 53
+pop$ -- 1604
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 2
-skip$ -- 5387
+skip$ -- 3155
 stack$ -- 0
-substring$ -- 3003
-swap$ -- 4389
-text.length$ -- 137
+substring$ -- 1673
+swap$ -- 2659
+text.length$ -- 83
 text.prefix$ -- 0
 top$ -- 5
-type$ -- 90
+type$ -- 51
 warning$ -- 2
-while$ -- 280
-width$ -- 92
-write$ -- 855
-(There were 2 warnings)
+while$ -- 151
+width$ -- 53
+write$ -- 496
+(There were 41 warnings)
