@@ -2,10 +2,10 @@
 %% Chapter 3. Proposed Method
 %% ===================================================================
 
-\chapter{Learned Opponent Models and Diversity-Aware Population-Based Training}
+\chapter{Adaptable Learned Opponent Models for Quadrotor Pursuit--Evasion}
 \label{ch:method}
 
-This chapter formulates the one-versus-one quadrotor pursuit--evasion problem (Section~\ref{sec:problem}) and presents the two components of the proposed approach: a learned opponent model for predicting evader motion (Section~\ref{sec:opponent-model}) and a diversity-aware population-based training framework (Section~\ref{sec:selfplay}).
+This chapter formulates the one-versus-one quadrotor pursuit--evasion problem (Section~\ref{sec:problem}) and presents the learned opponent model for predicting evader motion (Section~\ref{sec:opponent-model}), followed by the population-based self-play setup used to train the policies (Section~\ref{sec:selfplay}).
 
 %% -------------------------------------------------------------------
 \section{Problem Formulation}
@@ -120,42 +120,36 @@ We consider three ways of initializing and updating the readout:
 Comparing these modes separates the effect of the extra predictive input from the effect of online adaptation itself.
 
 %% -------------------------------------------------------------------
-\section{Diversity-Aware Population-Based Training}
+\section{Population-Based Self-Play}
 \label{sec:selfplay}
 \noindent
-Training alternates between the two roles over generations: each generation trains one side against frozen opponents sampled from the other side's population. This section first describes the diverse action reward (Section~\ref{sec:diverse-reward}) and how opponents are sampled from the population (Section~\ref{sec:sampling}), and then the generational loop that ties them together (Section~\ref{sec:gen-loop}).
+Training alternates between the two roles over generations: each generation trains one side against frozen opponents sampled from the other side's population. This section describes the difficulty-based opponent sampling procedure (Section~\ref{sec:sampling}) and the generational loop that ties it together (Section~\ref{sec:gen-loop}).
 
-\subsection{Diverse Action Reward}
-\label{sec:diverse-reward}
-\noindent
-% TODO: write this subsection.
-
-\subsection{Opponent Sampling}
+\subsection{Difficulty-Based Opponent Sampling}
 \label{sec:sampling}
 \noindent
 For every matchup between the current reference policy of the learning role and a candidate opponent $\pi^j$, the evaluation stage records five metrics: the pursuer capture rate, the mean time to capture, the mean inter-drone distance, the mean motor effort, and the learner's own error rate (fraction of episodes in which the learner crashed or left the arena). Each metric $m$ is min--max normalized across candidates and oriented by a sign $\sigma_m^i \in \{-1, +1\}$ so that a larger value always indicates an opponent that is harder for the learner of role $i$. For example, a hard evader has a low capture rate and a long capture time, while a hard pursuer has the opposite. The learner's error rate is oriented as harder-when-larger for both roles, since an opponent that forces the learner into risky flight is difficult regardless of which side is learning.
 
-Each opponent also receives a behavior descriptor $\mathbf{b}(\pi^j)$ computed from its evaluation trajectories. The descriptor summarizes normalized trajectory and action statistics, including relative radial and tangential motion, altitude variation, and control variation. Its novelty score $\nu(\pi^j)$ is the mean distance to its $k$ nearest neighbors in the current population's descriptor space; a larger value indicates a less-represented behavior. We combine normalized matchup hardness and behavioral novelty as
+Each candidate's normalized matchup hardness is the weighted sum
 \begin{equation}
     h(\pi^j) = \sum_{m} w_m\, \sigma^i_m\, \tilde{x}_m(\pi^j), \qquad
-    s(\pi^j) = h(\pi^j) + \beta \tilde{\nu}(\pi^j), \qquad
-    q(\pi^j) = \frac{\exp\!\big(s(\pi^j)/\tau\big)}{\sum_{k} \exp\!\big(s(\pi^k)/\tau\big)},
+    q(\pi^j) = \frac{\exp\!\big(h(\pi^j)/\tau\big)}{\sum_{k} \exp\!\big(h(\pi^k)/\tau\big)},
     \label{eq:sampling}
 \end{equation}
-where $\tilde{x}_m$ is the normalized metric, $w_m$ its weight, $\tilde{\nu}$ is normalized novelty, $\beta$ controls the contribution of behavioral diversity, and $\tau$ is a temperature. A low temperature emphasizes high-scoring opponents and a high temperature makes the distribution more uniform. Setting $\beta=0$ recovers multi-metric hardness sampling; setting all $w_m=0$ isolates novelty-based sampling. Without matchup or descriptor data (cold start), sampling is uniform.
+where $\tilde{x}_m$ is the normalized metric, $w_m$ its weight, and $\tau$ is a temperature. A low temperature emphasizes high-scoring opponents and a high temperature makes the distribution more uniform. Without matchup data (cold start), sampling is uniform.
 
-The additional metrics capture aspects of difficulty that win rate alone misses. In particular, the learner's error rate distinguishes an evader that wins by forcing the pursuer to crash from one that wins by clean evasion; both may have similar capture rates but require different counter-strategies. We use $w = (1.0, 0.5, 0.0, 0.25, 1.0)$ for (capture rate, time to capture, distance, motor effort, error rate) and $\tau = 0.9$. The diversity weight $\beta$ is selected on validation matchups and reported with the experimental settings.
+The additional metrics capture aspects of difficulty that win rate alone misses. In particular, the learner's error rate distinguishes an evader that wins by forcing the pursuer to crash from one that wins by clean evasion; both may have similar capture rates but require different counter-strategies. We use $w = (1.0, 0.5, 0.0, 0.25, 1.0)$ for (capture rate, time to capture, distance, motor effort, error rate) and $\tau = 0.9$.
 
 \subsection{Generational Training Loop}
 \label{sec:gen-loop}
 \noindent
-Algorithm~\ref{alg:selfplay} summarizes the training procedure. Two populations $\Pi^P$ and $\Pi^E$ are seeded with scripted heuristics: a pursuing heuristic for the pursuer pool, and hovering, circular-orbit, and fleeing heuristics for the evader pool. Each generation trains one side with PPO \cite{yuSurprisingEffectivenessPPO}, alternating between pursuer and evader. The new policy is warm-started from the latest policy of the same role and trained against frozen opponents sampled from the other population with the distribution of Eq.~\eqref{eq:sampling}. After training, it is evaluated against every opponent in the pool; matchup statistics and behavior descriptors are stored before adding the policy to its population.
+Algorithm~\ref{alg:selfplay} summarizes the training procedure. Two populations $\Pi^P$ and $\Pi^E$ are seeded with scripted heuristics: a pursuing heuristic for the pursuer pool, and hovering, circular-orbit, and fleeing heuristics for the evader pool. Each generation trains one side with PPO \cite{yuSurprisingEffectivenessPPO}, alternating between pursuer and evader. The new policy is warm-started from the latest policy of the same role and trained against frozen opponents sampled from the other population with the distribution of Eq.~\eqref{eq:sampling}. After training, it is evaluated against every opponent in the pool; matchup statistics are stored before adding the policy to its population.
 
 \begin{figure}[t]
     \begin{center}
         \fbox{\begin{minipage}{0.9\linewidth}
                 \textbf{Algorithm 1: Generational population-based self-play}\\[2pt]
-                \textbf{Input:} heuristic seeds $\Pi^P_0$, $\Pi^E_0$; generations $G$; temperature $\tau$; metric weights $\{w_m\}$; diversity weight $\beta$\\
+                \textbf{Input:} heuristic seeds $\Pi^P_0$, $\Pi^E_0$; generations $G$; temperature $\tau$; metric weights $\{w_m\}$\\
                 \textbf{for} $g = 0, \dots, G-1$ \textbf{do}\\
                 \hspace*{1em} $i \leftarrow$ pursuer if $g$ is even, else evader; \ $j \leftarrow$ the other role\\
                 \hspace*{1em} compute sampling probabilities $q(\pi^j)$ for all $\pi^j \in \Pi^j$ using Eq.~\eqref{eq:sampling}\\

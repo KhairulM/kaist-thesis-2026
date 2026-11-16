@@ -5,7 +5,7 @@
 \chapter{Experiments, Results, and Discussion}
 \label{ch:results}
 
-This chapter evaluates the proposed approach. Section~\ref{sec:setup} describes the experimental setup, Section~\ref{sec:selfplay-results} analyzes population diversity and opponent sampling, Section~\ref{sec:model-results} evaluates learned opponent models against familiar and held-out evaders, and Section~\ref{sec:discussion} discusses the findings and limitations.
+This chapter evaluates the proposed approach. Section~\ref{sec:setup} describes the experimental setup, Section~\ref{sec:selfplay-results} analyzes cross-generation self-play and opponent sampling, Section~\ref{sec:model-results} evaluates learned opponent models against familiar and held-out evaders, and Section~\ref{sec:discussion} discusses the findings and limitations.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -43,9 +43,8 @@ To evaluate the two proposed components, all pursuers use identical PPO settings
     \item \textbf{Uniform}: opponents are sampled uniformly from the population.
     \item \textbf{Win-rate}: opponents are sampled using a win-rate-based hardness score.
     \item \textbf{Multi-metric}: opponents are sampled using the difficulty score in Section~\ref{sec:sampling}.
-    \item \textbf{Diversity-aware}: opponents are sampled using both difficulty and behavioral novelty, as in Section~\ref{sec:sampling}.
 \end{itemize}
-The opponent-model ablation compares policies trained with the diversity-aware sampler and:
+The opponent-model ablation compares policies trained with the multi-metric sampler and:
 \begin{itemize}
     \item \textbf{PPO-MLP}: the baseline policy without an explicit opponent model.
     \item \textbf{ESN-shared}: an ESN opponent model with a shared readout, frozen at test time.
@@ -65,18 +64,12 @@ Pursuers are evaluated on five groups of evaders:
     \item \textbf{T3 (strategy switch):} evaders that switch strategy partway through an episode.
     \item \textbf{T4 (dynamics shift):} evaders whose mass, thrust, or motor time constants lie outside the training randomization range.
 \end{itemize}
-Behavioral coverage is also evaluated by comparing the population's trajectory descriptors and nearest-neighbor distances before and after applying the diversity-aware sampler.
-
 \subsection{Evaluation Metrics}
 \noindent
-For each method and scenario we report capture rate, time to capture, the pursuer's own crash rate, and mean motor effort. For opponent-model variants we additionally report one-step prediction error for the evader's relative position and velocity. For strategy-switch scenarios we report recovery time, defined as the time after the switch until the pursuer's rate of closing distance returns to its pre-switch level. Population diversity is summarized by descriptor-space coverage and nearest-neighbor distance. Results are averaged over three training seeds and at least 4096 evaluation episodes per seed, with 95\% bootstrap confidence intervals.
+For each method and scenario we report capture rate, time to capture, the pursuer's own crash rate, and mean motor effort. For opponent-model variants we additionally report one-step prediction error for the evader's relative position and velocity. For strategy-switch scenarios we report recovery time, defined as the time after the switch until the pursuer's rate of closing distance returns to its pre-switch level. Results are averaged over three training seeds and at least 4096 evaluation episodes per seed, with 95\% bootstrap confidence intervals.
 
-\section{Self-Play Population Analysis}
+\section{Self-Play Training Analysis}
 \label{sec:selfplay-results}
-
-\subsection{Behavioral Diversity Across Generations}
-\noindent
-% TODO: report descriptor-space coverage and nearest-neighbor diversity per generation and sampler.
 
 \subsection{Cross-Generation Win-Rate Matrix}
 \noindent
@@ -94,7 +87,7 @@ Figure~\ref{fig:winrate} shows the capture rate of each pursuer generation again
 
 \subsection{Effect of the Opponent Sampler}
 \noindent
-% TODO: compare uniform, win-rate, multi-metric, and diversity-aware sampling on held-out evaders.
+% TODO: compare uniform, win-rate, and multi-metric hardness sampling on held-out evaders.
 
 \subsection{Effect of Reward Design}
 \noindent
@@ -144,7 +137,7 @@ The per-environment RLS state requires $(N_x+1)^2$ floating-point values, which 
 \section{Discussion}
 \label{sec:discussion}
 \noindent
-% TODO: interpret the results with respect to the hypotheses: (i) diversity-aware sampling improves coverage and robustness, (ii) a learned opponent model improves prediction or capture performance on unfamiliar evaders, and (iii) online adaptation helps after strategy changes.
+% TODO: interpret the results with respect to the hypotheses: (i) a learned opponent model improves prediction or capture performance on unfamiliar evaders, and (ii) online adaptation helps after strategy changes.
 
 \subsection{Limitations}
 \noindent
