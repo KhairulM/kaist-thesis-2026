@@ -5,7 +5,7 @@
 \chapter{Experiments, Results, and Discussion}
 \label{ch:results}
 
-This chapter evaluates the proposed approach. Section~\ref{sec:setup} describes the experimental setup, Section~\ref{sec:selfplay-results} analyzes the self-play population, Section~\ref{sec:esn-results} evaluates the ESN adaptation module against unseen evaders, and Section~\ref{sec:discussion} discusses the findings and limitations.
+This chapter evaluates the proposed approach. Section~\ref{sec:setup} describes the experimental setup, Section~\ref{sec:selfplay-results} analyzes population diversity and opponent sampling, Section~\ref{sec:model-results} evaluates learned opponent models against familiar and held-out evaders, and Section~\ref{sec:discussion} discusses the findings and limitations.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -36,18 +36,24 @@ Policies are trained with PPO \cite{yuSurprisingEffectivenessPPO}; the hyperpara
     \end{center}
 \end{table}
 
-\subsection{Compared Methods}
+\subsection{Opponent-Sampling and Model Comparisons}
 \noindent
-To evaluate the adaptation module, all pursuers are trained with identical PPO settings, rewards, arena, domain randomization, and frame budget; only the adaptation mechanism differs:
+To evaluate the two proposed components, all pursuers use identical PPO settings, rewards, arena, domain randomization, and frame budget. The opponent-sampling ablation compares:
 \begin{itemize}
-    \item \textbf{PPO-MLP}: the baseline policy without any adaptation module.
-    \item \textbf{ESN-shared}: ESN with a centrally fitted readout, frozen at test time.
-    \item \textbf{ESN-OA}: ESN with a per-episode RLS readout.
-    \item \textbf{ESN-shared-adapt}: ESN with the shared readout as initialization and per-episode RLS.
-    \item \textbf{PPO-GRU}: a recurrent policy whose hidden state can implicitly infer the evader's behavior.
-    \item \textbf{RLS-raw}: the same RLS readout applied to a window of raw observations, without a reservoir.
+    \item \textbf{Uniform}: opponents are sampled uniformly from the population.
+    \item \textbf{Win-rate}: opponents are sampled using a win-rate-based hardness score.
+    \item \textbf{Multi-metric}: opponents are sampled using the difficulty score in Section~\ref{sec:sampling}.
+    \item \textbf{Diversity-aware}: opponents are sampled using both difficulty and behavioral novelty, as in Section~\ref{sec:sampling}.
 \end{itemize}
-% TODO: add or remove methods to match the runs actually completed.
+The opponent-model ablation compares policies trained with the diversity-aware sampler and:
+\begin{itemize}
+    \item \textbf{PPO-MLP}: the baseline policy without an explicit opponent model.
+    \item \textbf{ESN-shared}: an ESN opponent model with a shared readout, frozen at test time.
+    \item \textbf{ESN-online}: an ESN opponent model with a per-episode RLS readout.
+    \item \textbf{ESN-shared-online}: a shared readout used to initialize per-episode RLS adaptation.
+    \item \textbf{PPO-GRU}: a recurrent policy that can infer opponent behavior implicitly from history.
+\end{itemize}
+% Confirm that every listed variant corresponds to a completed run before reporting quantitative results.
 
 \subsection{Evader Scenarios}
 \noindent
@@ -59,13 +65,18 @@ Pursuers are evaluated on five groups of evaders:
     \item \textbf{T3 (strategy switch):} evaders that switch strategy partway through an episode.
     \item \textbf{T4 (dynamics shift):} evaders whose mass, thrust, or motor time constants lie outside the training randomization range.
 \end{itemize}
+Behavioral coverage is also evaluated by comparing the population's trajectory descriptors and nearest-neighbor distances before and after applying the diversity-aware sampler.
 
 \subsection{Evaluation Metrics}
 \noindent
-For each method and scenario we report the capture rate, the time to capture, the pursuer's own crash rate, the mean motor effort, and, for methods with a predictor, the prediction error of the evader's relative state. For the strategy-switch scenarios we additionally report the recovery time, defined as the time after the switch until the pursuer's rate of closing distance returns to its pre-switch level. Results are averaged over three training seeds and at least 4096 evaluation episodes per seed, with 95\% bootstrap confidence intervals.
+For each method and scenario we report capture rate, time to capture, the pursuer's own crash rate, and mean motor effort. For opponent-model variants we additionally report one-step prediction error for the evader's relative position and velocity. For strategy-switch scenarios we report recovery time, defined as the time after the switch until the pursuer's rate of closing distance returns to its pre-switch level. Population diversity is summarized by descriptor-space coverage and nearest-neighbor distance. Results are averaged over three training seeds and at least 4096 evaluation episodes per seed, with 95\% bootstrap confidence intervals.
 
 \section{Self-Play Population Analysis}
 \label{sec:selfplay-results}
+
+\subsection{Behavioral Diversity Across Generations}
+\noindent
+% TODO: report descriptor-space coverage and nearest-neighbor diversity per generation and sampler.
 
 \subsection{Cross-Generation Win-Rate Matrix}
 \noindent
@@ -83,7 +94,7 @@ Figure~\ref{fig:winrate} shows the capture rate of each pursuer generation again
 
 \subsection{Effect of the Opponent Sampler}
 \noindent
-% TODO: compare multi-metric sampling with win-rate-only and uniform sampling.
+% TODO: compare uniform, win-rate, multi-metric, and diversity-aware sampling on held-out evaders.
 
 \subsection{Effect of Reward Design}
 \noindent
@@ -93,15 +104,15 @@ Figure~\ref{fig:winrate} shows the capture rate of each pursuer generation again
 \noindent
 % TODO: qualitative description and trajectory plots of learned pursuit and evasion strategies.
 
-\section{Online Adaptation with the ESN Module}
-\label{sec:esn-results}
+\section{Evaluation of Learned Opponent Models}
+\label{sec:model-results}
 
-\subsection{Capture Performance on Unseen Evaders}
+\subsection{Capture Performance Across Evader Scenarios}
 \noindent
 % TODO: table of capture rate / time to capture per method x scenario (T0--T4).
 \begin{table}[t]
-    \caption[Capture performance against unseen evaders]{Capture rate (\%) per method and scenario (mean $\pm$ 95\% CI over seeds).}
-    \label{tab:esn-capture}
+    \caption[Capture performance across evader scenarios]{Capture rate (\%) per method and scenario (mean $\pm$ 95\% CI over seeds).}
+    \label{tab:model-capture}
     \begin{center}
         \begin{tabular}{lccccc}
             \hline\hline
@@ -109,22 +120,21 @@ Figure~\ref{fig:winrate} shows the capture rate of each pursuer generation again
             \hline
             PPO-MLP          & -- & -- & -- & -- & -- \\
             ESN-shared       & -- & -- & -- & -- & -- \\
-            ESN-OA           & -- & -- & -- & -- & -- \\
-            ESN-shared-adapt & -- & -- & -- & -- & -- \\
+            ESN-online       & -- & -- & -- & -- & -- \\
+            ESN-shared-online& -- & -- & -- & -- & -- \\
             PPO-GRU          & -- & -- & -- & -- & -- \\
-            RLS-raw          & -- & -- & -- & -- & -- \\
             \hline\hline
         \end{tabular}
     \end{center}
 \end{table}
 
-\subsection{Adaptation After a Strategy Switch}
+\subsection{Prediction and Response to Strategy Changes}
 \noindent
-% TODO: prediction error and distance vs. time around the switch; recovery times.
+% TODO: report relative-motion prediction error, closing distance, and recovery time around the strategy switch.
 
-\subsection{Ablation of Reservoir Parameters}
+\subsection{Opponent-Model Ablation}
 \noindent
-% TODO: reservoir size {100, 250, 500}, leak rate {0.1, 0.3, 0.6}, forgetting factor {0.95, 0.99, 0.999}.
+% TODO: compare no-model, shared, online, and shared-initialized models; report sensitivity to model size and RLS forgetting factor.
 
 \subsection{Computational Cost}
 \noindent
@@ -134,8 +144,8 @@ The per-environment RLS state requires $(N_x+1)^2$ floating-point values, which 
 \section{Discussion}
 \label{sec:discussion}
 \noindent
-% TODO: interpret results with respect to the hypotheses: (i) ESN improves capture on unseen evaders, (ii) the gain comes from online adaptation rather than the extra input, (iii) the reservoir matters compared with raw history.
+% TODO: interpret the results with respect to the hypotheses: (i) diversity-aware sampling improves coverage and robustness, (ii) a learned opponent model improves prediction or capture performance on unfamiliar evaders, and (iii) online adaptation helps after strategy changes.
 
 \subsection{Limitations}
 \noindent
-% TODO: e.g., simulation-only evaluation of the ESN module, 1v1 setting, fixed arena, training-vs-firmware rate-loop mismatch.
+% TODO: e.g., simulation-only evaluation of the opponent model, 1v1 setting, fixed arena, training-vs-firmware rate-loop mismatch.
