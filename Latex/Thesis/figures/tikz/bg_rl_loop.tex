@@ -1,0 +1,14 @@
+%% Figure 2.4: the policy-learning loop with actor, critic and PPO update.
+\begin{tikzpicture}[node distance=8mm]
+    \node[pblk, text width=24mm] (actor) {Actor\\$\pi_{\boldsymbol{\psi}}(a_t \mid s_t)$};
+    \node[blk, text width=24mm, below=4mm of actor] (critic) {Critic\\$V(s_t)$};
+    \node[grp, fit=(actor)(critic), label={[lbl]above:Agent}] (agent) {};
+    \node[blk, text width=24mm, minimum height=22mm, right=26mm of agent] (env) {Environment\\$P(s_{t+1} \mid s_t, a_t)$};
+    \draw[arr] (actor.east) -- node[lbl, above] {action $a_t$} (actor.east -| env.west);
+    \draw[arr] ($(env.west)+(0,-6mm)$) -- node[lbl, above] {state $s_{t+1}$} node[lbl, below] {reward $r_t$} ($(agent.east)+(0,-6mm)$);
+    \node[blk, text width=38mm, below=9mm of $(agent.south)!0.5!(env.south)$] (buf) {Rollout of transitions\\$(s_t, a_t, r_t, s_{t+1})$};
+    \node[blk, text width=48mm, below=6mm of buf] (upd) {PPO update of actor and critic\\with GAE advantages $\hat{A}_t$};
+    \draw[arr] (env.south) |- (buf.east);
+    \draw[arr] (buf) -- (upd);
+    \draw[arr] (upd.west) -| (agent.south);
+\end{tikzpicture}

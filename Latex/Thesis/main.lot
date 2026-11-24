@@ -1,8 +1,20 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of interception methods}}{16}{table.2.1}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Terminal rewards}}{14}{table.3.1}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Observation vector}}{18}{table.3.1}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Terminal rewards and episode endings}}{19}{table.3.2}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Offline estimator error}}{22}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Training hyperparameters}}{26}{table.3.4}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces PPO hyperparameters}}{19}{table.4.1}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Capture performance across evader scenarios}}{20}{table.4.2}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Pursuers compared}}{29}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Evaluation opponents}}{30}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Results against switching evaders}}{32}{table.4.3}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Results by switch direction}}{34}{table.4.4}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Generalization}}{35}{table.4.5}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Exploitability}}{36}{table.4.6}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Sources of the exploitability reduction}}{36}{table.4.7}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces Swapping the single-rules attackers}}{37}{table.4.8}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces Training with and without RLS, and live versus frozen RLS}}{38}{table.4.9}%
+\contentsline {table}{\numberline {4.10}{\ignorespaces Estimator error against the evaluation opponents}}{39}{table.4.10}%
 \addvspace {10\p@ }

@@ -1,0 +1,27 @@
+%% Figure 3.2: the pursuer, with the learned basis, the RLS readout and the PPO policy.
+\begin{tikzpicture}[node distance=7mm]
+    % ---- estimator row ----
+    \node[blk, text width=24mm] (win) {Window, $K{=}10$\\$\mathbf{h}_t \in \mathbb{R}^{90}$};
+    \node[blk, text width=27mm, right=6mm of win] (basis) {Basis $\boldsymbol{\phi}$ (fixed)\\$90{\to}128{\to}128{\to}32$};
+    \node[rblk, text width=21mm, right=9mm of basis] (ro) {Readout $\boldsymbol{\theta}_t$\\$\hat{\mathbf{y}}_t = \boldsymbol{\theta}_t\bar{\boldsymbol{\phi}}_t$};
+    \node[blk, text width=29mm, right=6mm of ro] (sc) {$\hat{\mathbf{a}}^E_t = \hat{\mathbf{y}}_t / (H\Delta t)$,\\body frame, $\times 0.1$};
+    \draw[arr] ($(win.west)+(-7mm,0)$) node[lbl, left, align=center] {$\mathbf{z}_t$} -- (win);
+    \draw[arr] (win) -- (basis);
+    \draw[arr] (basis) -- node[lbl, above] {$\bar{\boldsymbol{\phi}}_t$} (ro);
+    \draw[arr] (ro) -- node[lbl, above] {$\hat{\mathbf{y}}_t$} (sc);
+    % RLS update loop
+    \node[rblk, text width=40mm, below=8mm of ro] (rls) {RLS update, Eqs.~\eqref{eq:rls-e}--\eqref{eq:rls-P}\\target $\mathbf{y}_{t-H}$, stored $\bar{\boldsymbol{\phi}}_{t-H}$};
+    \draw[arr, rcol] (rls.north) -- node[lbl, right, text=rcol] {$\boldsymbol{\theta}_{t}$} (ro.south);
+    \draw[arr, rcol] (basis.south) |- node[lbl, pos=0.75, below, text=rcol] {$\bar{\boldsymbol{\phi}}_{t-H}$} (rls.west);
+    \draw[arr, rcol] ($(rls.east)+(15mm,0)$) node[lbl, above, text=rcol] {observed $\mathbf{v}^E_t$} -- (rls.east);
+    \node[grp, draw=rcol!70, fit=(win)(basis)(ro)(sc)(rls), label={[lbl, text=rcol]above:Estimator: only $\boldsymbol{\theta}_t$ changes during an episode}] (est) {};
+    % ---- policy row ----
+    \node[blk, text width=32mm, below=9mm of est.south west, anchor=north west] (obs) {Observation $o^P_t \in \mathbb{R}^{28}$\\Eq.~\eqref{eq:obs}};
+    \node[blk, text width=14mm, right=11mm of obs] (cat) {concat\\$\in \mathbb{R}^{31}$};
+    \node[pblk, text width=24mm, right=9mm of cat] (pol) {PPO policy\\$\pi^P(a_t \mid \cdot)$};
+    \node[blk, text width=22mm, right=16mm of pol] (rate) {Rate controller\\and motors};
+    \draw[arr] (obs) -- (cat);
+    \draw[arr] (sc.east) -- ++(4mm,0) |- node[lbl, pos=0.75, above] {$\hat{\mathbf{a}}^E_t$} ($(cat.north)+(0,5mm)$) -- (cat.north);
+    \draw[arr] (cat) -- (pol);
+    \draw[arr] (pol) -- node[lbl, above] {CTBR $a_t$} (rate);
+\end{tikzpicture}

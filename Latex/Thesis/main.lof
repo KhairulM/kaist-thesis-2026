@@ -1,7 +1,23 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Quadrotor frames and forces}}{6}{figure.2.1}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Cascaded quadrotor control}}{6}{figure.2.2}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Adaptive control and recursive identification}}{8}{figure.2.3}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Policy learning loop}}{9}{figure.2.4}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Population self-play with Hedge sampling}}{12}{figure.2.5}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Exploitability measurement}}{12}{figure.2.6}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Generational self-play algorithm}}{17}{figure.3.1}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Arena and episode endings}}{18}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Pursuer architecture}}{20}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Offline training of the basis}}{22}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Timing of the delayed RLS update}}{23}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Population self-play with the two training arms}}{25}{figure.3.5}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Self-play algorithm}}{27}{figure.3.6}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces Cross-generation win-rate matrix}}{20}{figure.4.1}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Capture rate by switch time}}{33}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Example episodes against a switching evader}}{44}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Generalization per seed}}{45}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Win rates within each campaign}}{46}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Example episodes against the single-rules attacker}}{47}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Estimator error during self-play}}{48}{figure.4.6}%
 \addvspace {10\p@ }

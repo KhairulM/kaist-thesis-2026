@@ -1,0 +1,27 @@
+%% Figure 2.2: cascaded flight control and where a CTBR policy enters.
+\begin{tikzpicture}[node distance=8mm]
+    \node[blk, text width=15mm] (pos) {Position\\control};
+    \node[blk, text width=15mm, right=of pos] (vel) {Velocity\\control};
+    \node[blk, text width=15mm, right=of vel] (att) {Attitude\\control};
+    \node[blk, text width=16mm, right=15mm of att, fill=black!12] (rate) {Body rate\\control};
+    \node[blk, text width=17mm, right=of rate] (plant) {Motors and\\rigid body};
+    \draw[arr] ($(pos.west)+(-6mm,0)$) node[lbl, left] {$\mathbf{p}_{\mathrm{ref}}$} -- (pos);
+    \draw[arr] (pos) -- node[lbl, above] {$\mathbf{v}_{\mathrm{ref}}$} (vel);
+    \draw[arr] (vel) -- node[lbl, above] {$\mathbf{a}_{\mathrm{ref}}$} (att);
+    \draw[arr] (att) -- node[lbl, above] {$f, \boldsymbol{\omega}_{\mathrm{ref}}$} (rate);
+    \draw[arr] (rate) -- node[lbl, above] {$\boldsymbol{\Omega}_{\mathrm{cmd}}$} (plant);
+    % state feedback
+    \coordinate (fb) at ($(plant.south)+(0,-7mm)$);
+    \draw[line width=0.6pt, ink] (plant.south) -- (fb) -- (fb -| pos);
+    \foreach \n/\s in {rate/{\boldsymbol{\omega}}, att/{\mathbf{R}}, vel/{\mathbf{v}}, pos/{\mathbf{p}}} {
+        \draw[arr] (fb -| \n) -- (\n.south) node[lbl, pos=0.4, right] {$\s$};
+    }
+    % the CTBR policy replaces the outer loops
+    \begin{scope}[on background layer]
+        \node[draw=pcol, dashed, line width=0.8pt, rounded corners=4pt, fill=pcol!5, inner sep=5pt, fit=(pos)(vel)(att)] (repl) {};
+    \end{scope}
+    \node[lbl, text=pcol, anchor=south west] at (repl.north west) {replaced by the policy};
+    \node[pblk, text width=36mm, above=11mm of att] (pol) {CTBR policy $\pi(a_t \mid o_t)$};
+    \draw[arr, pcol] (pol.east) -| node[lbl, pos=0.75, right, text=pcol] {$f^{\mathrm{cmd}}, \boldsymbol{\omega}^{\mathrm{cmd}}$} (rate.north);
+    \draw[darr, pcol] (plant.north) |- node[lbl, pos=0.75, above, text=pcol] {observation $o_t$} ($(pol.north)+(0,5mm)$) -- (pol.north);
+\end{tikzpicture}

@@ -1,0 +1,21 @@
+%% Figure 3.3: offline training of the basis with per-evader and shared heads.
+\begin{tikzpicture}[node distance=6mm]
+    \node[pblk, text width=28mm] (rec) {Recording pursuer\\(no estimator)};
+    \node[eblk, text width=28mm, below=4mm of rec] (ev) {31 evaders: 4 scripted,\\27 learned};
+    \node[grp, fit=(rec)(ev), label={[lbl]above:1024 parallel environments}] (sim) {};
+    \node[blk, text width=30mm, right=of sim] (data) {Windows $\mathbf{h}$, targets $\mathbf{y}$,\\evader index $k$;\\one fifth held out};
+    \node[blk, text width=20mm, right=of data] (basis) {Basis\\$\boldsymbol{\phi}(\mathbf{h})$};
+    \draw[arr] (sim) -- (data);
+    \draw[arr] (data) -- (basis);
+    % heads
+    \node[eblk, minimum width=13mm, right=11mm of basis, yshift=10mm] (h1) {$\boldsymbol{\theta}^{(1)}$};
+    \node[lbl, below=0.5mm of h1] (hd) {$\vdots$};
+    \node[eblk, minimum width=13mm, below=0.5mm of hd] (h31) {$\boldsymbol{\theta}^{(31)}$};
+    \node[rblk, minimum width=13mm, below=4mm of h31] (hs) {$\bar{\boldsymbol{\theta}}$};
+    \draw[arr] (basis.east) -- (h1.west);
+    \draw[arr] (basis.east) -- (h31.west);
+    \draw[arr] (basis.east) -- (hs.west);
+    \node[lbl, text=ecol, above=0.5mm of h1] {per-evader heads};
+    \node[lbl, text=rcol, below=0.5mm of hs, align=center] {shared head $=$ initial\\readout $\boldsymbol{\theta}_0$};
+    \node[lbl, below=1mm of basis, align=center] {loss: Eq.~\eqref{eq:basis-loss}};
+\end{tikzpicture}

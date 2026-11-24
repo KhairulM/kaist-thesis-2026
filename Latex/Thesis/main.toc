@@ -2,76 +2,83 @@
 \contentsline {content}{ List of Tables }{iv}{Doc-Start}%
 \contentsline {content}{ List of Figures }{v}{Doc-Start}%
 \contentsline {chapter}{{\numberline {Chapter 1.}Introduction } }{1}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Drones as Both Tool and Threat}{1}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Learning-Based Pursuit--Evasion and Its Challenges}{1}{section.1.2}%
-\contentsline {section}{\numberline {1.3}WIP: This Thesis: Learned Opponent Models and Diversity-Aware Population-Based Training}{2}{section.1.3}%
-\contentsline {section}{\numberline {1.4}Thesis Organization}{3}{section.1.4}%
-\contentsline {chapter}{{\numberline {Chapter 2.}Foundations and Related Works } }{4}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Control Framework for Quadrotor}{4}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}Quadrotor Dynamics}{4}{subsection.2.1.1}%
-\contentsline {subsection}{\numberline {2.1.2}PID Controller}{5}{subsection.2.1.2}%
-\contentsline {subsection}{\numberline {2.1.3}Cascade PID Controller}{5}{subsection.2.1.3}%
-\contentsline {subsection}{\numberline {2.1.4}Geometric Controller}{6}{subsection.2.1.4}%
-\contentsline {subsection}{\numberline {2.1.5}Adaptive Controller}{6}{subsection.2.1.5}%
-\contentsline {section}{\numberline {2.2}Reinforcement Learning}{6}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Markov Decision Process}{6}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Policy Gradients}{7}{subsection.2.2.2}%
-\contentsline {subsection}{\numberline {2.2.3}Actor--Critic}{7}{subsection.2.2.3}%
-\contentsline {subsection}{\numberline {2.2.4}Proximal Policy Optimization}{7}{subsection.2.2.4}%
-\contentsline {subsection}{\numberline {2.2.5}Sim-to-Real Gap}{7}{subsection.2.2.5}%
-\contentsline {section}{\numberline {2.3}Multi-Agent Reinforcement Learning}{7}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Foundation in Game Theory}{8}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Population-Based Self-Play}{8}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Diversity}{9}{subsection.2.3.3}%
-\contentsline {subsection}{\numberline {2.3.4}Opponent Modeling}{9}{subsection.2.3.4}%
-\contentsline {subsection}{\numberline {2.3.5}Online Adaptation}{10}{subsection.2.3.5}%
-\contentsline {section}{\numberline {2.4}RL as a Quadrotor Controller}{10}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Control Laws}{10}{subsection.2.4.1}%
-\contentsline {subsubsection}{Collective Thrust and Body Rates (CTBR)}{10}{subsubsection*.1}%
-\contentsline {subsection}{\numberline {2.4.2}RL in Agile Quadrotor Flight}{10}{subsection.2.4.2}%
-\contentsline {subsubsection}{Drone Racing}{10}{subsubsection*.2}%
-\contentsline {subsubsection}{Drone Acrobatics}{11}{subsubsection*.3}%
-\contentsline {subsubsection}{Other Applications}{11}{subsubsection*.4}%
-\contentsline {section}{\numberline {2.5}Autonomous Drone Interception}{11}{section.2.5}%
-\contentsline {subsection}{\numberline {2.5.1}Traditional Model-Based Controllers}{11}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Learning-Based Model-Free Controllers}{12}{subsection.2.5.2}%
-\contentsline {chapter}{{\numberline {Chapter 3.}Learned Opponent Models and Diversity-Aware Population-Based Training } }{13}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Problem Formulation}{13}{section.3.1}%
-\contentsline {subsection}{\numberline {3.1.1}Pursuit--Evasion in Markov Model}{13}{subsection.3.1.1}%
-\contentsline {subsection}{\numberline {3.1.2}Vehicle and Arena}{13}{subsection.3.1.2}%
-\contentsline {subsection}{\numberline {3.1.3}Observation and Action Spaces}{13}{subsection.3.1.3}%
-\contentsline {subsection}{\numberline {3.1.4}Reward Function}{14}{subsection.3.1.4}%
-\contentsline {subsection}{\numberline {3.1.5}Episode Termination}{14}{subsection.3.1.5}%
-\contentsline {section}{\numberline {3.2}Learned Opponent Model}{14}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Acceleration as an Oracle}{15}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Acceleration Prediction Network}{15}{subsection.3.2.2}%
-\contentsline {subsection}{\numberline {3.2.3}Online Readout Update}{15}{subsection.3.2.3}%
-\contentsline {section}{\numberline {3.3}Diversity-Aware Population-Based Training}{16}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Diverse Action Reward}{16}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Opponent Sampling}{16}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Generational Training Loop}{16}{subsection.3.3.3}%
-\contentsline {chapter}{{\numberline {Chapter 4.}Experiments, Results, and Discussion } }{18}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Experimental Setup}{18}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Simulation and Training}{18}{subsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.1.2}Opponent-Sampling and Model Comparisons}{18}{subsection.4.1.2}%
-\contentsline {subsection}{\numberline {4.1.3}Evader Scenarios}{18}{subsection.4.1.3}%
-\contentsline {subsection}{\numberline {4.1.4}Evaluation Metrics}{19}{subsection.4.1.4}%
-\contentsline {section}{\numberline {4.2}Self-Play Population Analysis}{19}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Behavioral Diversity Across Generations}{19}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Cross-Generation Win-Rate Matrix}{19}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Effect of the Opponent Sampler}{19}{subsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.2.4}Effect of Reward Design}{19}{subsection.4.2.4}%
-\contentsline {subsection}{\numberline {4.2.5}Emergent Behaviors}{20}{subsection.4.2.5}%
-\contentsline {section}{\numberline {4.3}Evaluation of Learned Opponent Models}{20}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Capture Performance Across Evader Scenarios}{20}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Prediction and Response to Strategy Changes}{20}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Opponent-Model Ablation}{20}{subsection.4.3.3}%
-\contentsline {subsection}{\numberline {4.3.4}Computational Cost}{20}{subsection.4.3.4}%
-\contentsline {section}{\numberline {4.4}Discussion}{20}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Limitations}{21}{subsection.4.4.1}%
-\contentsline {chapter}{{\numberline {Chapter 5.}Conclusion } }{22}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Summary}{22}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Future Work}{22}{section.5.2}%
-\contentsline {chapter}{Bibliography }{23}{section.5.2}%
-\contentsline {chapter}{Acknowledgments in Korean}{27}{section.5.2}%
-\contentsline {chapter}{Curriculum Vitae in Korean}{28}{section.5.2}%
+\contentsline {section}{\numberline {1.1}Drones as Tool and Threat}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Self-Play Pursuers and Their Two Gaps}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}This Thesis}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Contributions}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Thesis Organization}{4}{section.1.5}%
+\contentsline {chapter}{{\numberline {Chapter 2.}Foundations and Related Work } }{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Quadrotor Control}{5}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Newton--Euler Dynamics}{5}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}PID and Cascaded Control}{5}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Adaptive Control}{7}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}Reinforcement Learning}{8}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Markov Decision Processes and Policy Gradients}{8}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}PPO and Generalized Advantage Estimation}{8}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Sim-to-Real Considerations}{9}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Multi-Agent Reinforcement Learning}{10}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}General-Sum Markov Games}{10}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Neutralization, Capture, and Exploitability}{10}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Population Self-Play}{11}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Opponent Modeling}{12}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}RL Quadrotor Control}{13}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Collective Thrust and Body Rates}{13}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Agile Flight}{13}{subsection.2.4.2}%
+\contentsline {section}{\numberline {2.5}Autonomous Drone Interception}{13}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Classical Guidance and Tracking}{13}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}RL Against Scripted or Maneuvering Targets}{14}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Competitive RL Against Learned Opponents}{14}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Learning-Based Opponent Prediction and Online Adaptation}{15}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {2.5.5}Comparison and Research Gap}{16}{subsection.2.5.5}%
+\contentsline {chapter}{{\numberline {Chapter 3.}Pursuit with a Learned, Online-Adapted Estimate of Evader Acceleration } }{17}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Problem Formulation}{17}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Pursuit--Evasion as a Markov Game}{17}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Vehicles, Arena and Control}{17}{subsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.1.3}Observations}{18}{subsection.3.1.3}%
+\contentsline {subsection}{\numberline {3.1.4}Episode Endings}{18}{subsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.1.5}Rewards}{19}{subsection.3.1.5}%
+\contentsline {section}{\numberline {3.2}Learned Acceleration Estimator with Online Adaptation}{20}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Prediction Target}{20}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Input Window and Learned Basis}{21}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Offline Training of the Basis}{21}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Online Adaptation by Recursive Least Squares}{23}{subsection.3.2.4}%
+\contentsline {paragraph}{Why recursive least squares.}{23}{paragraph*.1}%
+\contentsline {paragraph}{Sensitivity to sensor noise.}{24}{paragraph*.2}%
+\contentsline {section}{\numberline {3.3}Population Self-Play}{24}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Stages, Populations and Opponent Sampling}{24}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}The Estimator During Self-Play}{25}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Policy Optimization}{25}{subsection.3.3.3}%
+\contentsline {section}{\numberline {3.4}Summary}{26}{section.3.4}%
+\contentsline {chapter}{{\numberline {Chapter 4.}Experiments, Results, and Discussion } }{28}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Experimental Setup}{28}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Training Runs}{28}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}The Baseline: AMSPBH}{28}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Evaluation Opponents}{29}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Evaluation Protocol and Metrics}{30}{subsection.4.1.4}%
+\contentsline {paragraph}{Statistics.}{31}{paragraph*.3}%
+\contentsline {section}{\numberline {4.2}RQ1: Switching Evaders and Generalization}{31}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Capture Against Evaders that Switch Strategy}{31}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Generalization to Held-Out Evaders}{33}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}RQ2: Exploitability}{34}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Win Rates Within Each Campaign}{34}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Exploitability in Each Pursuer's Own Game}{35}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}The Single-Rules Attacker}{36}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}RQ3: RLS in Training and at Deployment}{37}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Training With and Without RLS}{37}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}RLS at Deployment}{38}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Accuracy of the Estimator During Self-Play}{38}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Where the Benefits Come From}{40}{subsection.4.4.4}%
+\contentsline {section}{\numberline {4.5}Discussion}{40}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Sources of the Exploitability Gain}{40}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}The Exploitability--Generalization Trade-Off}{40}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Why Live RLS Adds Little}{41}{subsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.5.4}Sensitivity to the Training Seed}{42}{subsection.4.5.4}%
+\contentsline {subsection}{\numberline {4.5.5}Limitations}{42}{subsection.4.5.5}%
+\contentsline {section}{\numberline {4.6}Summary}{43}{section.4.6}%
+\contentsline {chapter}{{\numberline {Chapter 5.}Conclusion } }{49}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Summary of Findings}{49}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Contributions}{50}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Future Work}{50}{section.5.3}%
+\contentsline {chapter}{Bibliography }{52}{section.5.3}%
+\contentsline {chapter}{Acknowledgments in Korean}{56}{section.5.3}%
+\contentsline {chapter}{Curriculum Vitae in Korean}{57}{section.5.3}%

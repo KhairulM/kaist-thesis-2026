@@ -29,7 +29,7 @@ D.~Chauhan, H.~Kagathara, H.~Mewada, S.~Patel, S.~Kavaiya, and G.~Barb,
 
 \bibitem{palmasReinforcementLearningDecisionLevel2025}
 A.~Palmas, ``Reinforcement {{Learning}} for {{Decision-Level Interception
-  Prioritization}} in {{Drone Swarm Defense}},'' Sep. 2025.
+  Prioritization}} in {{Drone Swarm Defense}},'' arXiv:2508.00641, Sep. 2025.
 
 \bibitem{lucotteInterceptionAdversarialDrones2026}
 N.~Lucotte, A.~Perrusqu{\'i}a, A.~Tsourdos, W.~Guo, and H.-S. Shin,
@@ -40,9 +40,8 @@ N.~Lucotte, A.~Perrusqu{\'i}a, A.~Tsourdos, W.~Guo, and H.-S. Shin,
 \bibitem{vrbaAutonomousCaptureAgile2022}
 M.~Vrba, Y.~Stasinchuk, T.~B{\'a}{\v c}a, V.~Spurn{\'y}, M.~Petrl{\'i}k,
   D.~He{\v r}t, D.~{\v Z}aitl{\'i}k, and M.~Saska, ``Autonomous capture of
-  agile flying objects using {{UAVs}}: {{The}} {{{\emph{MBZIRC}}}}{\emph{
-  2020}} challenge,'' \emph{Robotics and Autonomous Systems}, vol. 149, p.
-  103970, Mar. 2022.
+  agile flying objects using {{UAVs}}: {{The MBZIRC}} 2020 challenge,''
+  \emph{Robotics and Autonomous Systems}, vol. 149, p. 103970, Mar. 2022.
 
 \bibitem{pliskaSafeMidAirDrone2024}
 M.~Pliska, M.~Vrba, T.~B{\'a}{\v c}a, and M.~Saska, ``Towards {{Safe Mid-Air
@@ -50,30 +49,22 @@ M.~Pliska, M.~Vrba, T.~B{\'a}{\v c}a, and M.~Saska, ``Towards {{Safe Mid-Air
   \emph{IEEE Robotics and Automation Letters}, vol.~9, no.~10, pp. 8810--8817,
   Oct. 2024.
 
-\bibitem{kaufmannDeepDroneAcrobatics2021}
+\bibitem{kaufmannDeepDroneAcrobatics2020}
 E.~Kaufmann, A.~Loquercio, R.~Ranftl, M.~M{\"u}ller, V.~Koltun, and
-  D.~Scaramuzza, ``Deep {{Drone Acrobatics}} ({{Extended Abstract}}),'' in
-  \emph{Proceedings of the {{Thirtieth International Joint Conference}} on
-  {{Artificial Intelligence}}}.\hskip 1em plus 0.5em minus 0.4em\relax
-  Montreal, Canada: International Joint Conferences on Artificial Intelligence
-  Organization, Aug. 2021, pp. 4780--4783.
+  D.~Scaramuzza, ``Deep {{Drone Acrobatics}},'' in \emph{Robotics: {{Science}}
+  and {{Systems XVI}}}.\hskip 1em plus 0.5em minus 0.4em\relax {Robotics:
+  Science and Systems Foundation}, Jul. 2020.
 
 \bibitem{kaufmannChampionlevelDroneRacing2023a}
 E.~Kaufmann, L.~Bauersfeld, A.~Loquercio, M.~M{\"u}ller, V.~Koltun, and
   D.~Scaramuzza, ``Champion-level drone racing using deep reinforcement
   learning,'' \emph{Nature}, vol. 620, no. 7976, pp. 982--987, Aug. 2023.
 
-\bibitem{bahnamMonoRaceWinningChampionLevel2026}
+\bibitem{bahnamMonoRaceRobustMonocular2026}
 S.~A. Bahnam, R.~Ferede, T.~M. Blaha, A.~E. Lang, E.~Lucassen, Q.~Missinne,
-  A.~E.~C. Verraest, C.~De~Wagter, and G.~C. H.~E. {de Croon}, ``{{MonoRace}}:
-  {{Winning Champion-Level Drone Racing}} with {{Robust Monocular AI}},'' 2026.
-
-\bibitem{boselloYourOwnProLevel2026}
-M.~Bosello, F.~Pinzarrone, S.~Kiade, D.~Aguiari, Y.~Keuter, A.~AlShehhi,
-  G.~Caminati, K.~L. Wong, K.~S. Chou, J.~Halepota, F.~Alneyadi, J.~Panerati,
-  and G.~Pau, ``On {{Your Own}}: {{Pro-Level Autonomous Drone Racing}} in
-  {{Uninstrumented Arenas}},'' \emph{IEEE Robotics and Automation Letters},
-  vol.~11, no.~3, pp. 2674--2681, Mar. 2026.
+  A.~E.~C. Verraest, C.~De~Wagter, and G.~C. H.~E. De~Croon, ``{{MonoRace}}:
+  {{Robust}} monocular {{AI}} for champion-level drone racing,'' \emph{Science
+  Robotics}, vol.~11, no. 119, p. eaee9250, Oct. 2026.
 
 \bibitem{kaufmannBenchmarkComparisonLearned2022}
 E.~Kaufmann, L.~Bauersfeld, and D.~Scaramuzza, ``A {{Benchmark Comparison}} of
@@ -91,22 +82,7 @@ J.~Chen, C.~Yu, Y.~Xie, F.~Gao, Y.~Chen, S.~Yu, W.~Tang, S.~Ji, M.~Mu, Y.~Wu,
 \bibitem{gaoNVIDIAIsaacSim2026}
 S.~Gao, M.~Pagnucco, T.~Bednarz, and Y.~Song, ``{{NVIDIA Isaac Sim}}:
   {{Enabling Scalable}}, {{GPU-Accelerated Simulation}} for {{Robotics}},''
-  Jun. 2026.
-
-\bibitem{songFlightmareFlexibleQuadrotor2021}
-Y.~Song, S.~Naji, E.~Kaufmann, A.~Loquercio, and D.~Scaramuzza, ``Flightmare:
-  {{A Flexible Quadrotor Simulator}},'' May 2021.
-
-\bibitem{huInterceptGuidanceManeuvering2023}
-Z.~Hu, L.~Xiao, J.~Guan, W.~Yi, and H.~Yin, ``Intercept {{Guidance}} of
-  {{Maneuvering Targets}} with {{Deep Reinforcement Learning}},''
-  \emph{International Journal of Aerospace Engineering}, vol. 2023, no.~1, p.
-  7924190, 2023.
-
-\bibitem{giralInterceptingUnauthorizedAerial2024}
-F.~Giral, I.~G{\'o}mez, and S.~Le~Clainche, ``Intercepting {{Unauthorized
-  Aerial Robots}} in {{Controlled Airspace Using Reinforcement Learning}},''
-  2024.
+  arXiv:2606.03551, Jun. 2026.
 
 \bibitem{darwishDroneNavigationTarget2023}
 A.~A. Darwish and A.~Nakhmani, ``Drone {{Navigation}} and {{Target Interception
@@ -114,21 +90,11 @@ A.~A. Darwish and A.~Nakhmani, ``Drone {{Navigation}} and {{Target Interception
   \emph{IEEE Journal of Indoor and Seamless Positioning and Navigation},
   vol.~1, pp. 130--140, 2023.
 
-\bibitem{xiaUAVMultiDynamicTarget2024}
-B.~Xia, I.~Mantegh, and W.~Xie, ``{{UAV Multi-Dynamic Target Interception}}:
-  {{A Hybrid Intelligent Method Using Deep Reinforcement Learning}} and {{Fuzzy
-  Logic}},'' \emph{Drones}, vol.~8, no.~6, p. 226, Jun. 2024.
-
-\bibitem{fanSwitchingawareMultiagentDeep2023}
-D.~Fan, H.~Shen, and L.~Dong, ``Switching-aware multi-agent deep reinforcement
-  learning for target interception,'' \emph{Applied Intelligence}, vol.~53,
-  no.~7, pp. 7876--7891, Apr. 2023.
-
-\bibitem{zhangGameDronesMultiUAV2023}
-R.~Zhang, Q.~Zong, X.~Zhang, L.~Dou, and B.~Tian, ``Game of {{Drones}}:
-  {{Multi-UAV Pursuit-Evasion Game With Online Motion Planning}} by {{Deep
-  Reinforcement Learning}},'' \emph{IEEE Transactions on Neural Networks and
-  Learning Systems}, vol.~34, no.~10, pp. 7900--7909, Oct. 2023.
+\bibitem{huInterceptGuidanceManeuvering2023}
+Z.~Hu, L.~Xiao, J.~Guan, W.~Yi, and H.~Yin, ``Intercept {{Guidance}} of
+  {{Maneuvering Targets}} with {{Deep Reinforcement Learning}},''
+  \emph{International Journal of Aerospace Engineering}, vol. 2023, no.~1, p.
+  7924190, 2023.
 
 \bibitem{chenOnlinePlanningMultiUAV2025}
 J.~Chen, C.~Yu, G.~Li, W.~Tang, S.~Ji, X.~Yang, B.~Xu, H.~Yang, and Y.~Wang,
@@ -144,25 +110,23 @@ K.~Zhang, Z.~Yang, and T.~Ba{\c s}ar, ``Multi-{{Agent Reinforcement Learning}}:
   minus 0.4em\relax Cham: Springer International Publishing, 2021, pp.
   321--384.
 
-\bibitem{liangReviewMultiAgentReinforcement2025}
-J.~Liang, H.~Miao, K.~Li, J.~Tan, X.~Wang, R.~Luo, and Y.~Jiang, ``A {{Review}}
-  of {{Multi-Agent Reinforcement Learning Algorithms}},'' \emph{Electronics},
-  vol.~14, no.~4, p. 820, Jan. 2025.
-
 \bibitem{loweMultiAgentActorCriticMixed2017}
-R.~Lowe, {\relax YI}.~WU, A.~Tamar, J.~Harb, O.~Pieter~Abbeel, and I.~Mordatch,
-  ``Multi-{{Agent Actor-Critic}} for {{Mixed Cooperative-Competitive
-  Environments}},'' in \emph{Advances in {{Neural Information Processing
-  Systems}}}, vol.~30.\hskip 1em plus 0.5em minus 0.4em\relax Curran
-  Associates, Inc., 2017.
+R.~Lowe, Y.~Wu, A.~Tamar, J.~Harb, P.~Abbeel, and I.~Mordatch, ``Multi-{{Agent
+  Actor-Critic}} for {{Mixed Cooperative-Competitive Environments}},'' in
+  \emph{Advances in {{Neural Information Processing Systems}}}, vol.~30.\hskip
+  1em plus 0.5em minus 0.4em\relax Curran Associates, Inc., 2017.
 
-\bibitem{liFightLadderBenchmarkCompetitive2024}
-W.~Li, Z.~Ding, S.~Karten, and C.~Jin, ``{{FightLadder}}: {{A Benchmark}} for
-  {{Competitive Multi-Agent Reinforcement Learning}},'' Jun. 2024.
+\bibitem{liFightLadderBenchmarkCompetitive2024a}
+W.~Li, Z.~Ding, S.~Karten, and C.~Jin, ``{{FightLadder}}: A benchmark for
+  competitive multi-agent reinforcement learning,'' in \emph{Proceedings of the
+  41st {{International Conference}} on {{Machine Learning}}}, ser. {{ICML}}'24,
+  vol. 235.\hskip 1em plus 0.5em minus 0.4em\relax Vienna, Austria: JMLR.org,
+  Jul. 2024, pp. 27\,653--27\,674.
 
 \bibitem{ronceroLearnedControllersAgile2026}
 A.~S. Roncero, Y.~Cai, O.~Andersson, and P.~Ogren, ``Learned {{Controllers}}
-  for {{Agile Quadrotors}} in {{Pursuit-Evasion Games}},'' Jun. 2026.
+  for {{Agile Quadrotors}} in {{Pursuit-Evasion Games}},'' arXiv:2506.02849v3,
+  Jun. 2026.
 
 \bibitem{vinyalsGrandmasterLevelStarCraft2019}
 O.~Vinyals, I.~Babuschkin, W.~M. Czarnecki, M.~Mathieu, A.~Dudzik, J.~Chung,
@@ -175,25 +139,16 @@ O.~Vinyals, I.~Babuschkin, W.~M. Czarnecki, M.~Mathieu, A.~Dudzik, J.~Chung,
   {{StarCraft II}} using multi-agent reinforcement learning,'' \emph{Nature},
   vol. 575, no. 7782, pp. 350--354, Nov. 2019.
 
-\bibitem{chenAutonomousDogfightDecisionMaking2025}
-C.~Chen, T.~Song, L.~Mo, M.~Lv, and D.~Lin, ``Autonomous {{Dogfight
-  Decision-Making}} for {{Air Combat Based}} on {{Reinforcement Learning}} with
-  {{Automatic Opponent Sampling}},'' \emph{Aerospace}, vol.~12, no.~3, p. 265,
-  Mar. 2025.
-
-\bibitem{xiaoLearningMultipursuitEvasion2024}
-J.~Xiao and M.~Feroskhan, ``Learning {{Multipursuit Evasion}} for {{Safe
-  Targeted Navigation}} of {{Drones}},'' \emph{IEEE Transactions on Artificial
-  Intelligence}, vol.~5, no.~12, pp. 6210--6224, Dec. 2024.
-
 \bibitem{tangAgilePEAutonomousUAV2026a}
 W.~Tang, T.~Chen, Z.~Cui, B.~An, J.~Chen, R.~Zhang, H.~Liu, T.~Wu, Q.~Liao,
   F.~Gao, Y.~Wang, and C.~Yu, ``{{AgilePE}}: {{Autonomous UAV Pursuit-Evasion}}
-  via {{Self-Play Reinforcement Learning}},'' Aug. 2026.
+  via {{Self-Play Reinforcement Learning}},'' arXiv:2608.14135, Aug. 2026.
 
 \bibitem{gavinAgileInterceptionFlying2026}
 T.~Gavin, S.~Lacroix, and M.~Bronz, ``Agile {{Interception}} of a {{Flying
-  Target}} using {{Competitive Reinforcement Learning}},'' Mar. 2026.
+  Target}} using {{Competitive Reinforcement Learning}},'' in \emph{Conference
+  on {{Artificial Intelligence}} for {{Defence}} ({{CAID}})}, Rennes, France,
+  Nov. 2025.
 
 \bibitem{gavinInterceptingAgileTarget2026}
 T.~Gavin and M.~Bronz, ``Intercepting an {{Agile Target}} with {{Net-Carrying
@@ -201,56 +156,166 @@ T.~Gavin and M.~Bronz, ``Intercepting an {{Agile Target}} with {{Net-Carrying
   \emph{2026 {{International Conference}} on {{Unmanned Aircraft Systems}}
   ({{ICUAS}})}, Jun. 2026, pp. 759--766.
 
-\bibitem{gelesSuperhumanSafeAgile2026}
-I.~Geles, L.~Bauersfeld, M.~Wulfmeier, and D.~Scaramuzza, ``Superhuman {{Safe}}
-  and {{Agile Racing}} through {{Multi-Agent Reinforcement Learning}},'' 2026.
-
-\bibitem{perez-nievesModellingBehaviouralDiversity2021}
-N.~{Perez-Nieves}, Y.~Yang, O.~Slumbers, D.~H. Mguni, Y.~Wen, and J.~Wang,
-  ``Modelling {{Behavioural Diversity}} for {{Learning}} in {{Open-Ended
-  Games}},'' in \emph{Proceedings of the 38th {{International Conference}} on
-  {{Machine Learning}}}.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, Jul.
-  2021, pp. 8514--8524.
-
-\bibitem{tianMultiagentActorcriticTime2023}
-Y.~Tian, K.-R. Kladny, Q.~Wang, Z.~Huang, and O.~Fink, ``Multi-agent
-  actor-critic with time dynamical opponent model,'' \emph{Neurocomputing},
-  vol. 517, pp. 165--172, Jan. 2023.
-
-\bibitem{panLearningFlyRapid2026}
-J.~Pan, J.~Xing, R.~Reiter, Y.~Zhai, E.~Aljalbout, and D.~Scaramuzza,
-  ``Learning on the {{Fly}}: {{Rapid Policy Adaptation}} via {{Differentiable
-  Simulation}},'' Jan. 2026.
-
-\bibitem{xingContinualRobotPolicy2026}
-J.~Xing, Z.~Zhu, Y.~Ren, I.~Geles, Y.~Zhai, R.~Reiter, and D.~Scaramuzza,
-  ``Continual {{Robot Policy Learning}} via {{Variational Neural Dynamics}},''
-  Jun. 2026.
-
-\bibitem{pertinNSTRLResidualReinforcement2026}
-G.~Pertin and D.~E. Chang, ``{{NST-RL}}: {{Residual Reinforcement Learning With
-  Approximate Optimal Regulation}} for {{Robust Drone Control}},'' \emph{IEEE
-  Robotics and Automation Letters}, vol.~11, no.~10, pp. 12\,200--12\,207, Oct.
-  2026.
-
-\bibitem{greenBridgingPerformanceGeneralization2026}
-J.~Green, J.~Xing, N.~Messikommer, A.~Romero, and D.~Scaramuzza, ``Bridging
-  {{Performance}} and {{Generalization}} in {{Reinforcement Learning}} for
-  {{Agile Flight}},'' Jun. 2026.
-
-\bibitem{yoshimuraOnlineAdaptiveReinforcement2026}
-A.~Yoshimura and G.~Tanaka, ``Online {{Adaptive Reinforcement Learning}} with
-  {{Echo State Networks}} for {{Non-Stationary Dynamics}},'' Feb. 2026.
-
-\bibitem{yuSurprisingEffectivenessPPO}
-C.~Yu, A.~Velu, E.~Vinitsky, J.~Gao, Y.~Wang, A.~Bayen, and Y.~Wu, ``The
-  {{Surprising Effectiveness}} of {{PPO}} in {{Cooperative Multi-Agent
-  Games}}.''
-
-\bibitem{xuOmniDronesEfficientFlexible2023}
+\bibitem{xuOmniDronesEfficientFlexible2024}
 B.~Xu, F.~Gao, C.~Yu, R.~Zhang, Y.~Wu, and Y.~Wang, ``{{OmniDrones}}: {{An
   Efficient}} and {{Flexible Platform}} for {{Reinforcement Learning}} in
-  {{Drone Control}},'' Sep. 2023.
+  {{Drone Control}},'' \emph{IEEE Robotics and Automation Letters}, vol.~9,
+  no.~3, pp. 2838--2844, Mar. 2024.
+
+\bibitem{schulmanProximalPolicyOptimization2017}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford, and O.~Klimov, ``Proximal
+  {{Policy Optimization Algorithms}},'' arXiv:1707.06347, 2017.
+
+\bibitem{mahonyMultirotorAerialVehicles2012}
+R.~Mahony, V.~Kumar, and P.~Corke, ``Multirotor {{Aerial Vehicles}}:
+  {{Modeling}}, {{Estimation}}, and {{Control}} of {{Quadrotor}},'' \emph{IEEE
+  Robotics \& Automation Magazine}, vol.~19, no.~3, pp. 20--32, Sep. 2012.
+
+\bibitem{hanoverAutonomousDroneRacing2024}
+D.~Hanover, A.~Loquercio, L.~Bauersfeld, A.~Romero, R.~Penicka, Y.~Song,
+  G.~Cioffi, E.~Kaufmann, and D.~Scaramuzza, ``Autonomous {{Drone Racing}}: {{A
+  Survey}},'' \emph{IEEE Transactions on Robotics}, vol.~40, pp. 3044--3067,
+  2024.
+
+\bibitem{astromAdvancedPIDControl2006}
+K.~J. {\AA}str{\"o}m and T.~H{\"a}gglund, \emph{Advanced {{PID}}
+  Control}.\hskip 1em plus 0.5em minus 0.4em\relax Research Triangle Park, NC:
+  ISA -- The Instrumentation, Systems, and Automation Society, 2006.
+
+\bibitem{angPIDControlSystem2005}
+K.~H. Ang, G.~Chong, and Y.~Li, ``{{PID}} control system analysis, design, and
+  technology,'' \emph{IEEE Transactions on Control Systems Technology},
+  vol.~13, no.~4, pp. 559--576, Jul. 2005.
+
+\bibitem{px4ControllerDiagrams}
+\BIBentryALTinterwordspacing
+{PX4 Autopilot}, ``Controller diagrams,'' PX4 User Guide, accessed: 2026-11-07.
+  [Online]. Available:
+  \url{https://docs.px4.io/main/en/flight_stack/controller_diagrams.html}
+\BIBentrySTDinterwordspacing
+
+\bibitem{meierPX4NodebasedMultithreaded2015}
+L.~Meier, D.~Honegger, and M.~Pollefeys, ``{{PX4}}: {{A}} node-based
+  multithreaded open source robotics framework for deeply embedded platforms,''
+  in \emph{2015 {{IEEE International Conference}} on {{Robotics}} and
+  {{Automation}} ({{ICRA}})}, May 2015, pp. 6235--6240.
+
+\bibitem{leeGeometricTrackingControl2010}
+T.~Lee, M.~Leok, and N.~H. McClamroch, ``Geometric tracking control of a
+  quadrotor {{UAV}} on {{SE}}(3),'' in \emph{49th {{IEEE Conference}} on
+  {{Decision}} and {{Control}} ({{CDC}})}.\hskip 1em plus 0.5em minus
+  0.4em\relax IEEE, Dec. 2010, pp. 5420--5425.
+
+\bibitem{mellingerMinimumSnapTrajectory2011}
+D.~Mellinger and V.~Kumar, ``Minimum snap trajectory generation and control for
+  quadrotors,'' in \emph{2011 {{IEEE International Conference}} on {{Robotics}}
+  and {{Automation}}}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, May 2011,
+  pp. 2520--2525.
+
+\bibitem{faesslerDifferentialFlatnessQuadrotor2018}
+M.~Faessler, A.~Franchi, and D.~Scaramuzza, ``Differential {{Flatness}} of
+  {{Quadrotor Dynamics Subject}} to {{Rotor Drag}} for {{Accurate Tracking}} of
+  {{High-Speed Trajectories}},'' \emph{IEEE Robotics and Automation Letters},
+  vol.~3, no.~2, pp. 620--626, Apr. 2018.
+
+\bibitem{haykinAdaptiveFilterTheory2014}
+S.~S. Haykin, \emph{Adaptive Filter Theory}, 5th~ed., ser. Always
+  Learning.\hskip 1em plus 0.5em minus 0.4em\relax Upper Saddle River, NJ:
+  Pearson, 2014.
+
+\bibitem{suttonReinforcementLearningIntroduction2018}
+R.~S. Sutton and A.~G. Barto, \emph{Reinforcement {{Learning}}: {{An
+  Introduction}}}, 2nd~ed.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge,
+  MA: MIT Press, 2018.
+
+\bibitem{kaelblingPlanningActingPartially1998}
+L.~P. Kaelbling, M.~L. Littman, and A.~R. Cassandra, ``Planning and acting in
+  partially observable stochastic domains,'' \emph{Artificial Intelligence},
+  vol. 101, no. 1--2, pp. 99--134, May 1998.
+
+\bibitem{schulmanHighDimensionalContinuousControl2016}
+J.~Schulman, P.~Moritz, S.~Levine, M.~Jordan, and P.~Abbeel,
+  ``High-{{Dimensional Continuous Control Using Generalized Advantage
+  Estimation}},'' in \emph{4th {{International Conference}} on {{Learning
+  Representations}} ({{ICLR}})}, San Juan, Puerto Rico, May 2016.
+
+\bibitem{zhaoSimtoRealTransferDeep2020}
+W.~Zhao, J.~P. Queralta, and T.~Westerlund, ``Sim-to-{{Real Transfer}} in
+  {{Deep Reinforcement Learning}} for {{Robotics}}: A {{Survey}},'' in
+  \emph{2020 {{IEEE Symposium Series}} on {{Computational Intelligence}}
+  ({{SSCI}})}.\hskip 1em plus 0.5em minus 0.4em\relax IEEE, Dec. 2020, pp.
+  737--744.
+
+\bibitem{shapleyStochasticGames1953}
+L.~S. Shapley, ``Stochastic games,'' \emph{Proceedings of the National Academy
+  of Sciences}, vol.~39, no.~10, pp. 1095--1100, 1953.
+
+\bibitem{littmanMarkovGamesFramework1994}
+M.~L. Littman, ``Markov games as a framework for multi-agent reinforcement
+  learning,'' in \emph{Machine {{Learning Proceedings}} 1994}.\hskip 1em plus
+  0.5em minus 0.4em\relax Morgan Kaufmann, 1994, pp. 157--163.
+
+\bibitem{shohamMultiagentSystemsAlgorithmic2008}
+Y.~Shoham and K.~Leyton-Brown, \emph{Multiagent Systems: {{Algorithmic}},
+  Game-Theoretic, and Logical Foundations}.\hskip 1em plus 0.5em minus
+  0.4em\relax Cambridge: Cambridge University Press, 2008.
+
+\bibitem{lanctotUnifiedGametheoreticApproach2017}
+M.~Lanctot, V.~Zambaldi, A.~Gruslys, A.~Lazaridou, K.~Tuyls, J.~Perolat,
+  D.~Silver, and T.~Graepel, ``A {{Unified Game-Theoretic Approach}} to
+  {{Multiagent Reinforcement Learning}},'' in \emph{Advances in {{Neural
+  Information Processing Systems}}}, vol.~30.\hskip 1em plus 0.5em minus
+  0.4em\relax Curran Associates, Inc., 2017.
+
+\bibitem{heinrichFictitiousSelfplayExtensiveform2015}
+J.~Heinrich, M.~Lanctot, and D.~Silver, ``Fictitious {{Self-Play}} in
+  {{Extensive-Form Games}},'' in \emph{Proceedings of the 32nd {{International
+  Conference}} on {{Machine Learning}}}, ser. Proceedings of {{Machine Learning
+  Research}}, vol.~37.\hskip 1em plus 0.5em minus 0.4em\relax PMLR, 2015, pp.
+  805--813.
+
+\bibitem{heinrichDeepReinforcementLearning2016}
+J.~Heinrich and D.~Silver, ``Deep {{Reinforcement Learning}} from {{Self-Play}}
+  in {{Imperfect-Information Games}},'' arXiv:1603.01121, 2016.
+
+\bibitem{songReachingLimitAutonomous2023}
+Y.~Song, A.~Romero, M.~M{\"u}ller, V.~Koltun, and D.~Scaramuzza, ``Reaching the
+  limit in autonomous racing: {{Optimal}} control versus reinforcement
+  learning,'' \emph{Science Robotics}, vol.~8, no.~82, Sep. 2023.
+
+\bibitem{shneydorMissileGuidancePursuit1998}
+N.~A. Shneydor, \emph{Missile {{Guidance}} and {{Pursuit}}: {{Kinematics}},
+  {{Dynamics}} and {{Control}}}.\hskip 1em plus 0.5em minus 0.4em\relax
+  Chichester: Horwood Publishing, 1998.
+
+\bibitem{zarchanTacticalStrategicMissile2012}
+P.~Zarchan, \emph{Tactical and {{Strategic Missile Guidance}}}, 6th~ed., ser.
+  Progress in {{Astronautics}} and {{Aeronautics}}.\hskip 1em plus 0.5em minus
+  0.4em\relax Reston, VA: American Institute of Aeronautics and Astronautics,
+  2012, vol. 239.
+
+\bibitem{zhangGameDronesMultiUAV2023}
+R.~Zhang, Q.~Zong, X.~Zhang, L.~Dou, and B.~Tian, ``Game of {{Drones}}:
+  {{Multi-UAV Pursuit-Evasion Game With Online Motion Planning}} by {{Deep
+  Reinforcement Learning}},'' \emph{IEEE Transactions on Neural Networks and
+  Learning Systems}, vol.~34, no.~10, pp. 7900--7909, Oct. 2023.
+
+\bibitem{liDecentralizedEndtoEndMultiAAV2026a}
+Y.~Li, Z.~Zhou, H.~Li, Y.~Sun, Y.~Wu, Y.~Lai, Y.~Wang, Y.~Gong, and J.~Mei,
+  ``Decentralized {{End}}-to-{{End Multi-AAV Pursuit Using Predictive
+  Spatio-Temporal Observation}} via {{Deep Reinforcement Learning}},''
+  \emph{IEEE Robotics and Automation Letters}, vol.~11, no.~7, pp. 8712--8719,
+  Jul. 2026.
+
+\bibitem{siAGenAdaptableGenerative2019}
+W.~Si, T.~Wei, and C.~Liu, ``{{AGen}}: {{Adaptable Generative Prediction
+  Networks}} for {{Autonomous Driving}},'' in \emph{2019 {{IEEE Intelligent
+  Vehicles Symposium}} ({{IV}})}, Jun. 2019, pp. 281--286.
+
+\bibitem{chengHumanMotionPrediction2019a}
+Y.~Cheng, W.~Zhao, C.~Liu, and M.~Tomizuka, ``Human {{Motion Prediction}} using
+  {{Semi}}-adaptable {{Neural Networks}},'' in \emph{2019 {{American Control
+  Conference}} ({{ACC}})}, Jul. 2019, pp. 4884--4890.
 
 \bibitem{oconnellNeuralFlyEnablesRapid2022}
 M.~O'Connell, G.~Shi, X.~Shi, K.~Azizzadenesheli, A.~Anandkumar, Y.~Yue, and
@@ -258,54 +323,17 @@ M.~O'Connell, G.~Shi, X.~Shi, K.~Azizzadenesheli, A.~Anandkumar, Y.~Yue, and
   strong winds,'' \emph{Science Robotics}, vol.~7, no.~66, p. eabm6597, May
   2022.
 
-\bibitem{fengMultiagentEmbodiedAI2026}
-Z.~Feng, R.~Xue, L.~Yuan, Y.~Yu, N.~Ding, M.~Liu, B.~Gao, J.~Sun, X.~Zheng, and
-  G.~Wang, ``Multi-agent embodied {{AI}}: Advances and future directions,''
-  \emph{Science China Information Sciences}, vol.~69, no.~5, p. 151202, Mar.
-  2026.
+\bibitem{yoshimuraOnlineAdaptiveReinforcement2026a}
+A.~Yoshimura and G.~Tanaka, ``Online {{Adaptive Reinforcement Learning}} with
+  {{Echo State Networks}} for {{Non-Stationary Dynamics}},'' in \emph{2026
+  {{International Joint Conference}} on {{Neural Networks}} ({{IJCNN}})}, Jun.
+  2026, pp. 1--7.
 
-\bibitem{kongUAVAutonomousAerial2020}
-W.~Kong, D.~Zhou, Z.~Yang, Y.~Zhao, and K.~Zhang, ``{{UAV Autonomous Aerial
-  Combat Maneuver Strategy Generation}} with {{Observation Error Based}} on
-  {{State-Adversarial Deep Deterministic Policy Gradient}} and {{Inverse
-  Reinforcement Learning}},'' \emph{Electronics}, vol.~9, no.~7, p. 1121, Jul.
-  2020.
-
-\bibitem{xuDRLFrameworkAutonomous2025}
-Z.~Xu, S.~Shao, and Z.~Han, ``A {{DRL Framework}} for {{Autonomous
-  Pursuit-Evasion}}: {{From Multi-Spacecraft}} to {{Multi-Drone Scenarios}},''
-  \emph{Drones}, vol.~9, no.~9, p. 636, Sep. 2025.
-
-\bibitem{xuNavRLLearningSafe2025}
-Z.~Xu, X.~Han, H.~Shen, H.~Jin, and K.~Shimada, ``{{NavRL}}: {{Learning Safe
-  Flight}} in {{Dynamic Environments}},'' \emph{IEEE Robotics and Automation
-  Letters}, vol.~10, no.~4, pp. 3668--3675, Apr. 2025.
-
-\bibitem{ugurluSimtoRealDeepReinforcement2022}
-H.~I. Ugurlu, X.~H. Pham, and E.~Kayacan, ``Sim-to-{{Real Deep Reinforcement
-  Learning}} for {{Safe End}}-to-{{End Planning}} of {{Aerial Robots}},''
-  \emph{Robotics}, vol.~11, no.~5, p. 109, Oct. 2022.
-
-\bibitem{zhangLearningVisionbasedAgile2025}
-Y.~Zhang, Y.~Hu, Y.~Song, D.~Zou, and W.~Lin, ``Learning vision-based agile
-  flight via differentiable physics,'' \emph{Nature Machine Intelligence},
-  vol.~7, no.~6, pp. 954--966, Jun. 2025.
-
-\bibitem{gurumurthyDeepOffPolicyIterative2023}
-S.~Gurumurthy, J.~Z. Kolter, and Z.~Manchester, ``Deep {{Off-Policy Iterative
-  Learning Control}},'' in \emph{Proceedings of {{The}} 5th {{Annual Learning}}
-  for {{Dynamics}} and {{Control Conference}}}.\hskip 1em plus 0.5em minus
-  0.4em\relax PMLR, Jun. 2023, pp. 639--652.
-
-\bibitem{zhouRobustEfficientQuadrotor2019}
-B.~Zhou, F.~Gao, L.~Wang, C.~Liu, and S.~Shen, ``Robust and {{Efficient
-  Quadrotor Trajectory Generation}} for {{Fast Autonomous Flight}},''
-  \emph{IEEE Robotics and Automation Letters}, vol.~4, no.~4, pp. 3529--3536,
-  Oct. 2019.
-
-\bibitem{wangReinforcementLearningPursuitevasion2025}
-X.~Wang, H.~Zhang, J.~Xu, S.~Wang, and M.~Guay, ``Reinforcement learning in
-  pursuit-evasion differential game: Safety, stability and robustness,'' Jul.
-  2025.
+\bibitem{grzesRewardShapingEpisodic2017}
+M.~Grze{\'s}, ``Reward {{Shaping}} in {{Episodic Reinforcement Learning}},'' in
+  \emph{Proceedings of the 16th {{Conference}} on {{Autonomous Agents}} and
+  {{MultiAgent Systems}}}, ser. {{AAMAS}} '17.\hskip 1em plus 0.5em minus
+  0.4em\relax Richland, SC: {International Foundation for Autonomous Agents and
+  Multiagent Systems}, May 2017, pp. 565--573.
 
 \end{thebibliography}

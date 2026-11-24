@@ -1,0 +1,54 @@
+%% Figure 2.1: world and body frames, rotors, thrusts and torques.
+%% (a) side view: tilting the collective thrust produces lateral acceleration.
+%% (b) top view: rotor layout and the torques about the body axes.
+\begin{tikzpicture}
+    % ---------------- (a) side view ----------------
+    \begin{scope}
+        \coordinate (W) at (0,0);
+        \draw[arr] (W) -- (1.0,0) node[lbl, right] {$x_{\mathcal{W}}$};
+        \draw[arr] (W) -- (0,1.0) node[lbl, above] {$z_{\mathcal{W}}$};
+        \node[lbl, below left] at (W) {$\mathcal{W}$};
+        \coordinate (B) at (3.0,2.1);
+        \draw[darr, ink!60] (W) -- (B) node[lbl, pos=0.5, above left] {$\mathbf{p}$};
+        \begin{scope}[shift={(B)}, rotate=-20]
+            \draw[line width=1.8pt, ink] (-1.3,0) -- (1.3,0);
+            \foreach \x/\i in {-1.3/3, 1.3/1} {
+                \draw[line width=1.2pt, pcol] (\x-0.45,0.12) -- (\x+0.45,0.12);
+                \draw[ink] (\x,0) -- (\x,0.12);
+                \draw[arr, pcol] (\x,0.18) -- (\x,0.9) node[lbl, above] {$f_{\i}$};
+            }
+            \fill[ink] (0,0) circle (0.1);
+            \draw[arr] (0,0) -- (1.0,-0.45) node[lbl, below] {$x_{\mathcal{B}}$};
+            \draw[arr, line width=1.1pt, pcol] (0,0) -- (0,1.7) node[lbl, above, text=pcol] {$z_{\mathcal{B}}$, collective thrust};
+        \end{scope}
+        \draw[ink!50, dashed] (B) -- ++(0,1.5);
+        \draw[ink, ->] ($(B)+(0,1.05)$) arc[start angle=90, end angle=70, radius=1.05];
+        \node[lbl] at ($(B)+(0.22,1.28)$) {tilt};
+        \draw[arr] (B) ++(0,-0.15) -- ++(0,-1.0) node[lbl, below] {$m\mathbf{g}$};
+        \draw[arr, ecol, dashed] (B) ++(0.35,-1.25) -- ++(0.9,0) node[lbl, right, text=ecol] {lateral acceleration};
+        \node[font=\small] at (2.6,-0.6) {(a) side view};
+    \end{scope}
+    % ---------------- (b) top view ----------------
+    \begin{scope}[shift={(8.6,1.3)}]
+        \foreach \ang/\i/\dir in {45/1/1, 135/4/-1, 225/3/1, 315/2/-1} {
+            \draw[line width=1.8pt, ink] (0,0) -- (\ang:1.25);
+            \draw[line width=0.6pt, draw=pcol, fill=pcol!10] (\ang:1.25) circle (0.42);
+            \node[lbl, font=\scriptsize\bfseries, text=pcol] at (\ang:1.25) {\i};
+            \ifnum\dir=1
+                \draw[-{Stealth[length=1.3mm]}, ink!70] ($(\ang:1.25)+(150:0.3)$) arc[start angle=150, end angle=30, radius=0.3];
+            \else
+                \draw[-{Stealth[length=1.3mm]}, ink!70] ($(\ang:1.25)+(30:0.3)$) arc[start angle=30, end angle=150, radius=0.3];
+            \fi
+        }
+        \fill[ink] (0,0) circle (0.1);
+        \draw[arr] (0,0) -- (1.9,0) node[lbl, right] {$x_{\mathcal{B}}$};
+        \draw[arr] (0,0) -- (0,1.9) node[lbl, above] {$y_{\mathcal{B}}$};
+        \draw[arr, ecol] (1.55,0.25) arc[start angle=90, end angle=-200, x radius=0.12, y radius=0.25];
+        \node[lbl, text=ecol] at (1.62,-0.42) {$\tau_x$};
+        \draw[arr, ecol] (0.25,1.55) arc[start angle=0, end angle=290, x radius=0.25, y radius=0.12];
+        \node[lbl, text=ecol] at (-0.48,1.62) {$\tau_y$};
+        \draw[arr, ecol] (-0.38,-0.38) arc[start angle=225, end angle=-45, radius=0.54];
+        \node[lbl, text=ecol] at (0,-0.75) {$\tau_z$};
+        \node[font=\small] at (0,-1.9) {(b) top view};
+    \end{scope}
+\end{tikzpicture}

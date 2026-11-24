@@ -1,0 +1,20 @@
+%% Figure 3.4: timing of the delayed RLS update.
+\begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[arr] (-0.3,0) -- (13.0,0) node[lbl, below] {control step};
+    \foreach \i in {0,...,10} {
+        \draw[ink] (\i*1.1+0.6,0.08) -- (\i*1.1+0.6,-0.08);
+    }
+    \coordinate (a) at (0.6,0);
+    \coordinate (b) at (11.6,0);
+    \node[lbl, below=2pt] at (a) {$t-H$};
+    \node[lbl, below=2pt] at (b) {$t$};
+    % prediction at t-H
+    \node[rblk, text width=44mm, above=8mm of a, anchor=south, xshift=12mm] (pred) {predict $\hat{\mathbf{y}}_{t-H} = \boldsymbol{\theta}_{t-H}\bar{\boldsymbol{\phi}}_{t-H}$\\store $\bar{\boldsymbol{\phi}}_{t-H}$};
+    \draw[arr] (pred.south -| a) -- (a);
+    % observation and update at t
+    \node[rblk, text width=54mm, above=8mm of b, anchor=south, xshift=-14mm] (upd) {observe $\mathbf{v}^E_t$, so $\mathbf{y}_{t-H} = \mathbf{v}^E_t - \mathbf{v}^E_{t-H}$\\error $\mathbf{e}_t$ updates $\boldsymbol{\theta}_t$, then predict $\hat{\mathbf{y}}_t$};
+    \draw[arr] (upd.south -| b) -- (b);
+    \draw[darr, rcol] (pred.east) -- node[lbl, above, text=rcol] {checked $H$ steps later} (upd.west);
+    % horizon brace
+    \draw[decorate, decoration={brace, mirror, amplitude=5pt}, ink] ($(a)+(0,-0.55)$) -- node[lbl, below=5pt] {$H\,\Delta t = 10 \times 0.02\,\text{s} = 0.2\,\text{s}$: every update lags the evader by at least this} ($(b)+(0,-0.55)$);
+\end{tikzpicture}

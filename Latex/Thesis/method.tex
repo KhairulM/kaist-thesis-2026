@@ -1,167 +1,360 @@
 %% ===================================================================
-%% Chapter 3. Proposed Method
+%% Chapter 3. Method
 %% ===================================================================
 
-\chapter{Adaptable Learned Opponent Models for Quadrotor Pursuit--Evasion}
+\chapter{Pursuit with a Learned, Online-Adapted Estimate of Evader Acceleration}
 \label{ch:method}
 
-This chapter formulates the one-versus-one quadrotor pursuit--evasion problem (Section~\ref{sec:problem}) and presents the learned opponent model for predicting evader motion (Section~\ref{sec:opponent-model}), followed by the population-based self-play setup used to train the policies (Section~\ref{sec:selfplay}).
+This chapter specifies the pursuit--evasion game (Section~\ref{sec:problem}), the learned estimator that gives the pursuer a prediction of the evader's acceleration and adapts it online by recursive least squares (Section~\ref{sec:estimator}), and the population self-play procedure that trains both agents (Section~\ref{sec:selfplay}). The baseline pursuer, the evaluation opponents and the metrics are described in Chapter~\ref{ch:results}.
 
 %% -------------------------------------------------------------------
 \section{Problem Formulation}
 \label{sec:problem}
 
-\subsection{Pursuit--Evasion in Markov Model}
+\subsection{Pursuit--Evasion as a Markov Game}
 \label{sec:markov}
 \noindent
-We consider a two-player zero-sum Markov game between a pursuer $P$ and an evader $E$, defined by the tuple $(\mathcal{S}, \mathcal{O}^P, \mathcal{O}^E, \mathcal{A}^P, \mathcal{A}^E, T, r^P, r^E, \gamma)$. At each step $t$, each agent $i \in \{P, E\}$ receives an observation $o^i_t \in \mathcal{O}^i$ and selects an action $a^i_t \sim \pi^i(\cdot \mid o^i_t)$. The environment transitions according to the quadrotor dynamics $T$, and each agent receives a reward $r^i_t$. The pursuer seeks to capture the evader as quickly as possible; the evader seeks to survive until the time limit. When one side is being trained, the other is a fixed policy drawn from a population, so from the learner's point of view the problem reduces to a partially observable MDP whose dynamics depend on the unknown opponent.
+We model one-versus-one pursuit--evasion as a two-player Markov game \cite{shapleyStochasticGames1953, littmanMarkovGamesFramework1994} between a pursuer $P$ and an evader $E$,
+\begin{equation}
+    \mathcal{G} = \big(\mathcal{S},\ \mathcal{O}^P, \mathcal{O}^E,\ \mathcal{A}^P, \mathcal{A}^E,\ T,\ r^P, r^E,\ \gamma\big).
+\end{equation}
+At each control step $t$, agent $i \in \{P, E\}$ receives an observation $o^i_t \in \mathcal{O}^i$ of the joint state $s_t \in \mathcal{S}$ and samples an action $a^i_t \sim \pi^i(\cdot \mid o^i_t)$. The state evolves under the quadrotor dynamics $T(s_{t+1} \mid s_t, a^P_t, a^E_t)$, and each agent receives its own reward $r^i_t$. The rewards are not negatives of each other (Section~\ref{sec:reward}), so the game is general-sum.
 
-\subsection{Vehicle and Arena}
+Neither agent observes the other's policy. During training, one role learns while the other is a frozen policy drawn from a population (Section~\ref{sec:selfplay}). From the learner's point of view, the problem is then a partially observable Markov decision process \cite{kaelblingPlanningActingPartially1998} whose transition dynamics depend on an opponent it cannot identify directly. The estimator of Section~\ref{sec:estimator} gives the pursuer a prediction of one aspect of that hidden opponent: how the evader will accelerate next.
+
+\subsection{Vehicles, Arena and Control}
 \label{sec:arena}
 \noindent
-Both agents are Crazyflie quadrotors simulated in Isaac Sim through the OmniDrones framework \cite{xuOmniDronesEfficientFlexible2023}. The game takes place inside a bounded box of $8\,\text{m} \times 8\,\text{m}$ horizontally and $0.1$--$3.0\,\text{m}$ vertically. The two drones are spawned at random positions with a minimum separation of $1\,\text{m}$. To improve robustness, the mass ($\pm 5\%$), thrust-to-weight ratio ($\pm 15\%$), inertia ($\pm 10\%$), and motor time constants ($0.08$--$0.17\,\text{s}$) of the learning agent are randomized at every episode.
+Both agents are Crazyflie quadrotors simulated in NVIDIA Isaac Sim \cite{gaoNVIDIAIsaacSim2026} through the OmniDrones framework \cite{xuOmniDronesEfficientFlexible2024}. The game takes place in a box of $4 \times 4\,\text{m}$ horizontally, with $x, y \in [-2, 2]\,\text{m}$, and $z \in [0.1, 3.0]\,\text{m}$ vertically (Figure~\ref{fig:arena}). At the start of each episode, both drones are placed uniformly at random at least $0.5\,\text{m}$ inside every boundary and at least $1\,\text{m}$ apart. Their initial roll and pitch are drawn uniformly from $\pm 18^\circ$, and their yaw from $\pm 180^\circ$. Each episode, the mass ($\pm 5\%$), thrust-to-weight ratio ($\pm 15\%$), inertia ($\pm 10\%$) and motor time constants ($0.08$--$0.17\,\text{s}$) are randomized.
 
-\subsection{Observation and Action Spaces}
-\label{sec:obs-act}
-\noindent
-The observation of each agent is expressed in its own body frame so that a policy trained in one role can be replayed as the opponent of the other role. It consists of
+The physics runs at $100\,\text{Hz}$ ($\Delta t_{\text{sim}} = 0.01\,\text{s}$) with two substeps per control step, so the policies act at $50\,\text{Hz}$ ($\Delta t = 0.02\,\text{s}$). An episode lasts at most $T_{\max} = 1500$ control steps, or $30\,\text{s}$. The action of each agent,
 \begin{equation}
-    o^i_t = \big[\, \mathbf{p}^i,\ \mathrm{vec}(\mathbf{R}^i),\ \mathbf{v}^i_b,\ \boldsymbol{\omega}^i_b,\ \Delta\mathbf{p}_b,\ \Delta\mathbf{v}_b,\ a^i_{t-1} \,\big] \in \mathbb{R}^{28},
+    a^i_t = \big[\omega^{\text{cmd}}_x,\ \omega^{\text{cmd}}_y,\ \omega^{\text{cmd}}_z,\ f^{\text{cmd}}\big] \in [-1, 1]^4,
 \end{equation}
-where $\mathbf{p}^i$ is the agent position, $\mathbf{R}^i$ its rotation matrix, $\mathbf{v}^i_b$ and $\boldsymbol{\omega}^i_b$ its body-frame linear and angular velocities, $\Delta\mathbf{p}_b$ and $\Delta\mathbf{v}_b$ the opponent's position and velocity relative to the agent expressed in the agent's body frame, and $a^i_{t-1}$ the previous action. The critic additionally receives a time encoding of the episode progress.
+is a collective-thrust-and-body-rates (CTBR) command. A PID body-rate controller converts it to motor commands, as in a flight controller's innermost loop (Section~\ref{sec:bg_ctbr}). CTBR is the interface that gives learned quadrotor policies both agility and reliable transfer to hardware \cite{kaufmannBenchmarkComparisonLearned2022, chenWhatMattersLearning2025a}.
 
-The action $a^i_t = [\omega_x, \omega_y, \omega_z, T] \in [-1, 1]^4$ specifies desired body rates and normalized collective thrust (CTBR), which an on-board PID rate controller converts to motor commands. CTBR control has been shown to give agile behavior and robust sim-to-real transfer \cite{kaufmannBenchmarkComparisonLearned2022, chenWhatMattersLearning2025a, tangAgilePEAutonomousUAV2026a}.
+\begin{figure}[t]
+    \begin{center}
+        \input{figures/tikz/m_arena}
+    \end{center}
+    \caption[Arena and episode endings]{The $4 \times 4 \times 2.9\,\text{m}$ arena, (a) from above and (b) from the side. Both drones spawn at random positions inside the dashed region, at least $1\,\text{m}$ apart. The pursuer captures the evader when their distance falls to $d_c = 0.1\,\text{m}$. Capture ends the episode as a termination. Crashes and the evader leaving the arena end it as truncations. The pursuer may leave the arena.}
+    \label{fig:arena}
+\end{figure}
 
-\subsection{Reward Function}
-\label{sec:reward}
+\subsection{Observations}
+\label{sec:obs}
 \noindent
-The reward consists of a terminal term shared by both roles and role-specific dense terms. Let $W$ denote the terminal reward magnitude and $s \in (0,1)$ a partial-credit factor. The terminal outcomes, defined in Section~\ref{sec:termination}, are summarized in Table~\ref{tab:terminal}.
+Each agent observes the game from its own body frame, so that a policy trained in one role can be replayed as a frozen opponent of the other. The base observation of agent $i$, with opponent $j$, is
+\begin{equation}
+    o^i_t = \big[\, \mathbf{p}^i,\ \mathrm{vec}(\mathbf{R}^i),\ \mathbf{v}^i_b,\ \boldsymbol{\omega}^i_b,\ \mathbf{R}^{i\top}(\mathbf{p}^j - \mathbf{p}^i),\ \mathbf{R}^{i\top}(\mathbf{v}^j - \mathbf{v}^i),\ a^i_{t-1} \,\big] \in \mathbb{R}^{28},
+    \label{eq:obs}
+\end{equation}
+where $\mathbf{p}^i$ is the agent's position in the arena frame, $\mathbf{R}^i$ its rotation matrix, $\mathbf{v}^i_b$ and $\boldsymbol{\omega}^i_b$ its body-frame linear and angular velocities, and $a^i_{t-1}$ its previous action. The two relative terms give the opponent's position and velocity in the agent's body frame. The pursuer's observation is extended by the three-dimensional acceleration estimate of Section~\ref{sec:estimator}, giving $\mathbb{R}^{31}$. The evader keeps the base observation. Table~\ref{tab:obs} lists every component. Observations are noise-free unless stated otherwise.
 
 \begin{table}[t]
-    \caption[Terminal rewards]{Terminal rewards for each outcome. $W = 100$ and $s = 0.25$ in all experiments.}
-    \label{tab:terminal}
+    \caption[Observation vector]{Observation vector of each agent. All relative quantities are expressed in the agent's body frame.}
+    \label{tab:obs}
     \begin{center}
-        \begin{tabular}{lcc}
+        \begin{tabular}{llc}
             \hline\hline
-            Outcome                   & Pursuer & Evader \\
+            Component                                    & Symbol                                            & Dimension \\
             \hline
-            Capture                   & $+W$    & $-W$   \\
-            Timeout (evader survives) & $-W$    & $+W$   \\
-            Opponent crashes          & $+sW$   & $+sW$  \\
-            Own crash                 & $-W$    & $-W$   \\
-            Evader leaves the arena   & $0$     & $-W$   \\
+            Own position                                 & $\mathbf{p}^i$                                    & 3         \\
+            Own attitude (rotation matrix)               & $\mathrm{vec}(\mathbf{R}^i)$                      & 9         \\
+            Own linear velocity (body frame)             & $\mathbf{v}^i_b$                                  & 3         \\
+            Own angular velocity (body frame)            & $\boldsymbol{\omega}^i_b$                         & 3         \\
+            Opponent relative position                   & $\mathbf{R}^{i\top}(\mathbf{p}^j - \mathbf{p}^i)$ & 3         \\
+            Opponent relative velocity                   & $\mathbf{R}^{i\top}(\mathbf{v}^j - \mathbf{v}^i)$ & 3         \\
+            Previous action                              & $a^i_{t-1}$                                       & 4         \\
+            \hline
+            Predicted evader acceleration (pursuer only) & $0.1\,\mathbf{R}^{P\top}\hat{\mathbf{a}}^E_t$     & 3         \\
             \hline\hline
         \end{tabular}
     \end{center}
 \end{table}
 
-The partial credit for an opponent crash is a deliberate design choice. When an opponent crash was rewarded as a full win, the pursuer learned to keep its distance and wait for a scripted evader to fall out of the sky: most of its ``wins'' came from evader crashes and its true capture rate collapsed. Partial credit keeps a signal for forcing errors while making capture strictly the best outcome.
-
-The pursuer additionally receives an approach reward proportional to the decrease in distance $d_t$ to the evader and a precision potential that pulls it through the final meter:
-\begin{equation}
-    r^{P,\text{dense}}_t = w_a (d_{t-1} - d_t) + w_p\, e^{-k d_t}.
-\end{equation}
-The evader receives a small per-step survival reward $r_s$ and a penalty that ramps up within a margin of the arena walls, so that it learns the boundary before reaching it.
-
-Both agents are penalized for aggressive control through three complementary terms:
-\begin{equation}
-    r^{\text{smooth}}_t = - w_\omega \|\boldsymbol{\omega}_b\| - w_{\Delta} \|a_t - a_{t-1}\| - w_c \|\tanh(a_{t,1:3})\|,
-\end{equation}
-penalizing respectively the actual body rate, the change in action between steps, and the magnitude of the commanded body rate. The third term is essential for deployment: at the training control rate a saturated rate command is never fully realized within one step, so the first term barely penalizes it, and a sustained saturated command has no step-to-step change, so the second term does not either. The real firmware rate loop, however, tracks such commands faithfully and can tumble the vehicle.
-
-\subsection{Episode Termination}
+\subsection{Episode Endings}
 \label{sec:termination}
 \noindent
-The pursuer captures the evader when their distance falls below the capture radius $d_c = 0.1\,\text{m}$. An episode terminates on capture, when either drone falls below the minimum altitude (a crash), when the evader leaves the arena, or on a numerically invalid state; it is truncated after $T_{\max} = 1500$ control steps, which counts as a successful escape for the evader. % TODO: state T_max in seconds once the control period is fixed.
+The pursuer captures the evader when the distance $d_t = \|\mathbf{p}^E_t - \mathbf{p}^P_t\|$ falls to the capture radius $d_c = 0.1\,\text{m}$. A drone crashes when it falls below $z = 0.1\,\text{m}$ or its state becomes numerically invalid. The evader leaves the arena when it crosses a wall or the ceiling, while leaving through the floor counts as a crash. The pursuer may leave the arena: this neither ends the episode nor is it penalized.
+
+With these endings, the neutralization rate $J$ of Section~\ref{sec:bg_marl} counts the episodes that end with the evader captured, crashed or out of the arena. The capture rate counts only the episodes that end in capture.
+
+Following Roncero et al.\ \cite{ronceroLearnedControllersAgile2026}, the endings are split into terminations and truncations. Only capture is a \emph{termination}: the game is decided, and the value of the final state is zero. Pursuer crashes, evader crashes, the evader leaving the arena and the time limit are \emph{truncations}: the episode stops, but the critic still bootstraps from the value of the last state (Section~\ref{sec:ppo}). Their rewards (Table~\ref{tab:terminal}) are unchanged by this choice. The distinction matters for luring. If a pursuer crash were a termination, an evader would gain by ending the episode early, because the end removes its risk of being captured later. As a truncation, the crash leaves the evader's value estimate in place, so steering the pursuer into the floor is worth no more to the evader than continuing to evade.
+
+\subsection{Rewards}
+\label{sec:reward}
+\noindent
+Each agent receives a terminal reward of magnitude $W = 100$ for the outcomes in Table~\ref{tab:terminal}, plus dense terms at every step. Capture is the pursuer's only win. A pursuer crash and the timeout are its losses. An evader crash or departure ends the episode without a terminal reward for the pursuer, so the pursuer cannot profit from waiting for the evader to fail. The evader loses when it is captured, crashes or leaves the arena, and it receives no bonus for surviving to the timeout. Each agent is therefore penalized only for its own failures, and the rewards of the two agents do not sum to zero.
+
+\begin{table}[t]
+    \caption[Terminal rewards and episode endings]{Terminal rewards ($W = 100$) and how each event ends the episode.}
+    \label{tab:terminal}
+    \begin{center}
+        \begin{tabular}{lccc}
+            \hline\hline
+            Event                             & Pursuer & Evader & Ending           \\
+            \hline
+            Capture ($d_t \le 0.1\,\text{m}$) & $+W$    & $-W$   & Termination      \\
+            Pursuer crash                     & $-W$    & $0$    & Truncation       \\
+            Evader crash                      & $0$     & $-W$   & Truncation       \\
+            Evader leaves the arena           & $0$     & $-W$   & Truncation       \\
+            Pursuer leaves the arena          & $0$     & $0$    & None (continues) \\
+            Timeout ($T_{\max} = 1500$ steps) & $-W$    & $0$    & Truncation       \\
+            \hline\hline
+        \end{tabular}
+    \end{center}
+\end{table}
+
+The pursuer's dense reward rewards closing the distance and pulls it through the final approach:
+\begin{equation}
+    r^{P}_t = \underbrace{k_a\,(d_{t-1} - d_t)}_{\text{approach}} + \underbrace{k_p\,\big(e^{-\kappa d_t} - e^{-\kappa d_{t-1}}\big)}_{\text{precision}} - r^{\text{reg}}_t,
+    \label{eq:pursuer-reward}
+\end{equation}
+with $k_a = 7$, $k_p = 10$ and $\kappa = 5\,\text{m}^{-1}$. Both shaping terms are plain differences of a function of the distance. Summed over an episode, they telescope to the change in that function between the first and last step, so they cannot be accumulated by circling the evader \cite{grzesRewardShapingEpisodic2017}. The evader receives a survival reward of $0.1$ per step and a boundary penalty $r^{\text{bnd}}_t \in [0, 1]$. The penalty is zero deeper than $0.5\,\text{m}$ inside the arena and rises linearly to $1$ at a wall, the floor or the ceiling, so the evader learns the boundary before it reaches it:
+\begin{equation}
+    r^{E}_t = 0.1 - r^{\text{bnd}}_t - r^{\text{reg}}_t.
+\end{equation}
+Both agents share the regularization
+\begin{equation}
+    r^{\text{reg}}_t = w_s \,\|a_t - a_{t-1}\| + w_c \,\big\|\big[\omega^{\text{cmd}}_x, \omega^{\text{cmd}}_y, \omega^{\text{cmd}}_z\big]_t\big\|,
+    \label{eq:reg}
+\end{equation}
+with $w_s = 0.5$ on the change of the action between steps and $w_c = 0.2$ on the magnitude of the commanded body rate. The second term matters for deployment. A sustained, saturated rate command has no step-to-step change, so the first term does not penalize it. In simulation, such a command is never fully realized within one control step, but a real firmware rate loop tracks it and can tumble the vehicle.
 
 %% -------------------------------------------------------------------
-\section{Learned Opponent Model}
-\label{sec:opponent-model}
+\section{Learned Acceleration Estimator with Online Adaptation}
+\label{sec:estimator}
 \noindent
-A pursuer trained against a population learns a response to the \emph{mixture} of opponents it has seen. At test time, however, it faces one specific evader, possibly with a strategy that was absent from training or that changes during the episode. The opponent model predicts the evader's motion from the pursuer's observation history, and the predicted motion is appended to the pursuit policy's input. An ESN with an RLS-updated readout is used as a lightweight temporal predictor \cite{yoshimuraOnlineAdaptiveReinforcement2026}; because only a linear readout is adapted, it requires no backpropagation at test time.
-
-\subsection{Acceleration as an Oracle}
-\label{sec:oracle}
-\noindent
-% TODO: write this subsection.
-
-\subsection{Acceleration Prediction Network}
-\label{sec:accel-net}
-\noindent
-% TODO: the text below predicts the evader's relative position and velocity; update the prediction target to acceleration if that is the new design.
-The ESN input is the pursuer's observation $u_t = o^P_t$. A reservoir of $N_x = 500$ leaky-integrator units evolves as
-\begin{equation}
-    \mathbf{x}_t = (1-\alpha)\,\mathbf{x}_{t-1} + \alpha \tanh\!\big(\mathbf{W}_{\text{in}} \mathbf{u}_t + \mathbf{W}_{\text{res}} \mathbf{x}_{t-1}\big),
-\end{equation}
-where $\alpha = 0.3$ is the leak rate. The input weights $\mathbf{W}_{\text{in}}$ are drawn uniformly from $[-0.1, 0.1]$, and the recurrent weights $\mathbf{W}_{\text{res}}$ are drawn uniformly from $[-1, 1]$ and rescaled to a spectral radius of $0.9$. Both are fixed after initialization. With the feature vector $\boldsymbol{\phi}_t = [\mathbf{x}_t; 1]$, the readout predicts
-\begin{equation}
-    \hat{\mathbf{y}}_{t+1} = \mathbf{W}_{\text{out}}\, \boldsymbol{\phi}_t,
-\end{equation}
-where the target $\mathbf{y}_{t+1} = [\Delta\mathbf{p}_b; \Delta\mathbf{v}_b]_{t+1} \in \mathbb{R}^6$ is the evader's relative position and velocity in the pursuer's body frame at the next step. The prediction $\hat{\mathbf{y}}_{t+1}$ is appended to the policy observation.
-
-\subsection{Online Readout Update}
-\label{sec:rls}
-\noindent
-When the true $\mathbf{y}_{t}$ becomes available, the readout is updated by RLS with forgetting factor $\lambda = 0.99$:
-\begin{align}
-    \mathbf{e}_t            & = \mathbf{y}_t - \mathbf{W}_{\text{out}} \boldsymbol{\phi}_{t-1},                                                                   \\
-    \mathbf{k}_t            & = \frac{\mathbf{P}_{t-1} \boldsymbol{\phi}_{t-1}}{\lambda + \boldsymbol{\phi}_{t-1}^\top \mathbf{P}_{t-1} \boldsymbol{\phi}_{t-1}}, \\
-    \mathbf{W}_{\text{out}} & \leftarrow \mathbf{W}_{\text{out}} + \mathbf{e}_t \mathbf{k}_t^\top,                                                                \\
-    \mathbf{P}_t            & = \frac{1}{\lambda}\big(\mathbf{P}_{t-1} - \mathbf{k}_t \boldsymbol{\phi}_{t-1}^\top \mathbf{P}_{t-1}\big),
-\end{align}
-with $\mathbf{P}_0 = \delta \mathbf{I}$ and $\delta = 100$. To prevent wind-up of $\mathbf{P}$ in weakly excited directions, its trace is capped at $10^6$.
-
-We consider three ways of initializing and updating the readout:
-\begin{itemize}
-    \item \textbf{Per-episode (ESN-OA).} Each environment starts every episode with $\mathbf{W}_{\text{out}} = \mathbf{0}$ and adapts it with its own RLS, as in \cite{yoshimuraOnlineAdaptiveReinforcement2026}.
-    \item \textbf{Shared.} A single readout is fitted centrally by ridge regression on reservoir features pooled from all parallel environments, using exponentially forgotten normal equations re-solved periodically. It is frozen at deployment, so the module acts as a learned, non-adaptive predictor.
-    \item \textbf{Shared-adapt.} Each episode starts from the shared readout and then adapts it with per-environment RLS, combining a good prior with online specialization.
-\end{itemize}
-Comparing these modes separates the effect of the extra predictive input from the effect of online adaptation itself.
-
-%% -------------------------------------------------------------------
-\section{Population-Based Self-Play}
-\label{sec:selfplay}
-\noindent
-Training alternates between the two roles over generations: each generation trains one side against frozen opponents sampled from the other side's population. This section describes the difficulty-based opponent sampling procedure (Section~\ref{sec:sampling}) and the generational loop that ties it together (Section~\ref{sec:gen-loop}).
-
-\subsection{Difficulty-Based Opponent Sampling}
-\label{sec:sampling}
-\noindent
-For every matchup between the current reference policy of the learning role and a candidate opponent $\pi^j$, the evaluation stage records five metrics: the pursuer capture rate, the mean time to capture, the mean inter-drone distance, the mean motor effort, and the learner's own error rate (fraction of episodes in which the learner crashed or left the arena). Each metric $m$ is min--max normalized across candidates and oriented by a sign $\sigma_m^i \in \{-1, +1\}$ so that a larger value always indicates an opponent that is harder for the learner of role $i$. For example, a hard evader has a low capture rate and a long capture time, while a hard pursuer has the opposite. The learner's error rate is oriented as harder-when-larger for both roles, since an opponent that forces the learner into risky flight is difficult regardless of which side is learning.
-
-Each candidate's normalized matchup hardness is the weighted sum
-\begin{equation}
-    h(\pi^j) = \sum_{m} w_m\, \sigma^i_m\, \tilde{x}_m(\pi^j), \qquad
-    q(\pi^j) = \frac{\exp\!\big(h(\pi^j)/\tau\big)}{\sum_{k} \exp\!\big(h(\pi^k)/\tau\big)},
-    \label{eq:sampling}
-\end{equation}
-where $\tilde{x}_m$ is the normalized metric, $w_m$ its weight, and $\tau$ is a temperature. A low temperature emphasizes high-scoring opponents and a high temperature makes the distribution more uniform. Without matchup data (cold start), sampling is uniform.
-
-The additional metrics capture aspects of difficulty that win rate alone misses. In particular, the learner's error rate distinguishes an evader that wins by forcing the pursuer to crash from one that wins by clean evasion; both may have similar capture rates but require different counter-strategies. We use $w = (1.0, 0.5, 0.0, 0.25, 1.0)$ for (capture rate, time to capture, distance, motor effort, error rate) and $\tau = 0.9$.
-
-\subsection{Generational Training Loop}
-\label{sec:gen-loop}
-\noindent
-Algorithm~\ref{alg:selfplay} summarizes the training procedure. Two populations $\Pi^P$ and $\Pi^E$ are seeded with scripted heuristics: a pursuing heuristic for the pursuer pool, and hovering, circular-orbit, and fleeing heuristics for the evader pool. Each generation trains one side with PPO \cite{yuSurprisingEffectivenessPPO}, alternating between pursuer and evader. The new policy is warm-started from the latest policy of the same role and trained against frozen opponents sampled from the other population with the distribution of Eq.~\eqref{eq:sampling}. After training, it is evaluated against every opponent in the pool; matchup statistics are stored before adding the policy to its population.
+A pursuer trained against a population learns a response to the \emph{mixture} of evaders it has met. When deployed, it faces one particular evader, which may behave unlike any training opponent or change strategy during the episode. The estimator predicts how that evader will accelerate next, from the recent relative motion, and gives the prediction to the pursuit policy as an additional input. It has two parts. A basis network, trained offline across many evaders, extracts features of the recent motion. A linear readout maps the features to the prediction and is updated online by recursive least squares (RLS) to fit the evader currently being pursued. This structure follows Neural-Fly \cite{oconnellNeuralFlyEnablesRapid2022}, where it adapts to wind, and AGen \cite{siAGenAdaptableGenerative2019} and Cheng et al.\ \cite{chengHumanMotionPrediction2019a}, where it predicts the motion of drivers and humans. Here it predicts an adversarial, learned evader, and its prediction is an input to a reinforcement-learning pursuit policy. Figure~\ref{fig:pursuer-arch} shows the complete pursuer.
 
 \begin{figure}[t]
     \begin{center}
-        \fbox{\begin{minipage}{0.9\linewidth}
-                \textbf{Algorithm 1: Generational population-based self-play}\\[2pt]
-                \textbf{Input:} heuristic seeds $\Pi^P_0$, $\Pi^E_0$; generations $G$; temperature $\tau$; metric weights $\{w_m\}$\\
-                \textbf{for} $g = 0, \dots, G-1$ \textbf{do}\\
-                \hspace*{1em} $i \leftarrow$ pursuer if $g$ is even, else evader; \ $j \leftarrow$ the other role\\
-                \hspace*{1em} compute sampling probabilities $q(\pi^j)$ for all $\pi^j \in \Pi^j$ using Eq.~\eqref{eq:sampling}\\
-                \hspace*{1em} assign each parallel environment an opponent $\pi^j \sim q$\\
-                \hspace*{1em} $\pi^i_g \leftarrow$ PPO$(\text{init} = \pi^i_{g-1})$ against the assigned opponents\\
-                \hspace*{1em} evaluate $\pi^i_g$ against every $\pi^j \in \Pi^j$ and store matchup metrics\\
+        \input{figures/tikz/m_pursuer_arch}
+    \end{center}
+    \caption[Pursuer architecture]{The pursuer. A window of the last $K = 10$ relative-motion vectors $\mathbf{z}_t$ passes through the learned basis $\boldsymbol{\phi}$. The readout $\boldsymbol{\theta}_t$, updated online by RLS, maps the features to the predicted evader velocity change $\hat{\mathbf{y}}_t$ over the next $0.2\,\text{s}$. Its mean acceleration $\hat{\mathbf{a}}^E_t$, in the pursuer's body frame, is appended to the observation of Eq.~\eqref{eq:obs}. The PPO policy outputs a CTBR command to the rate controller. Only $\boldsymbol{\theta}_t$ changes during an episode.}
+    \label{fig:pursuer-arch}
+\end{figure}
+
+\subsection{Prediction Target}
+\label{sec:target}
+\noindent
+The estimator predicts the change in the evader's velocity over the next $H$ control steps,
+\begin{equation}
+    \mathbf{y}_t = \mathbf{v}^E_{t+H} - \mathbf{v}^E_t,
+    \qquad
+    \hat{\mathbf{a}}^E_t = \frac{\hat{\mathbf{y}}_t}{H\,\Delta t},
+    \label{eq:target}
+\end{equation}
+and gives the policy $\hat{\mathbf{a}}^E_t$, the predicted \emph{mean acceleration} of the evader over that horizon. We use $H = 10$, so the horizon is $0.2\,\text{s}$. The horizon was chosen from $H \in \{1, 5, 10\}$ by a rule fixed before the comparison: take the horizon at which the adapted estimator most reduces the error of a finite-difference persistence baseline, which assumes the evader keeps its current acceleration. That reduction was $23\%$ at $H = 10$ (Table~\ref{tab:est-error}). The policy receives the estimate rotated into its body frame and scaled by $0.1$ (Table~\ref{tab:obs}).
+
+We predict acceleration rather than a future position because, in earlier experiments with this simulator and a fixed pool of training evaders, acceleration was the opponent information that the pursuer lacked. Adding the evader's true acceleration to the observation raised the pursuer's neutralization rate from $0.65$ to $0.94$ against the training evaders, from $0.47$ to $0.77$ against held-out learned evaders and from $0.31$ to $0.97$ against evaders trained to exploit it. A learned estimate of the acceleration kept most of this gain. Without sensor noise it matched a finite difference of the evader's velocity, and both improved on the pursuer without the input by $0.18$, $0.23$ and $0.49$ on the same three sets. An estimator that instead predicted the evader's displacement and was adapted online added nothing reliable. These experiments used an earlier version of the game rules and pursuers trained against a fixed pool rather than by self-play. They motivate the design choice, but they are not results of this thesis.
+
+\subsection{Input Window and Learned Basis}
+\label{sec:basis}
+\noindent
+At each step the estimator receives
+\begin{equation}
+    \mathbf{z}_t = \big[\, \mathbf{p}^E_t - \mathbf{p}^P_t,\ \ \mathbf{v}^E_t - \mathbf{v}^P_t,\ \ \mathbf{v}^P_t \,\big] \in \mathbb{R}^{9},
+\end{equation}
+the evader's relative position and velocity and the pursuer's own velocity, all in the arena frame. The pursuer's own velocity is included so that the evader's absolute velocity, whose change is the target, can be recovered from $\mathbf{z}_t$. Each component is normalized by its mean and standard deviation in the training data. The window of the last $K = 10$ normalized vectors, $\mathbf{h}_t \in \mathbb{R}^{90}$, is zero-padded at the start of an episode.
+
+The basis $\boldsymbol{\phi}: \mathbb{R}^{90} \to \mathbb{R}^{32}$ is a multilayer perceptron with two hidden layers of 128 ELU units and a $\tanh$ output layer. A constant feature is appended, giving $\bar{\boldsymbol{\phi}}_t = [\boldsymbol{\phi}(\mathbf{h}_t); 1] \in \mathbb{R}^{33}$. The prediction is linear in these features,
+\begin{equation}
+    \hat{\mathbf{y}}_t = \boldsymbol{\theta}_t\, \bar{\boldsymbol{\phi}}_t, \qquad \boldsymbol{\theta}_t \in \mathbb{R}^{3 \times 33}.
+    \label{eq:readout}
+\end{equation}
+The basis is fixed after offline training. Only the readout $\boldsymbol{\theta}_t$ changes during an episode.
+
+\subsection{Offline Training of the Basis}
+\label{sec:basis-training}
+\noindent
+The basis is trained on recorded trajectories, so the data the estimator learned from must be stated exactly:
+\begin{itemize}
+    \item \textbf{Probing pursuer.} One pursuer without an estimator, trained for $1.5 \times 10^8$ frames against a fixed pool of evaders under an earlier version of this project's game rules, before the endings and timeout reward of Section~\ref{sec:problem} were adopted.
+    \item \textbf{Evaders.} 31 evaders: four scripted ones (hover, circular orbit, flee and weave), 16 learned evaders from two earlier self-play campaigns, and 11 learned evaders from three later campaigns.
+    \item \textbf{Data.} The recording pursuer flew against these evaders in $1024$ parallel environments per recording. A fifth of the environments, chosen at random, were held out for validation.
+    \item \textbf{Separation from evaluation.} No recorded evader shares a checkpoint with any evader used to evaluate the pursuers in Chapter~\ref{ch:results}, as checked by file hash.
+\end{itemize}
+The data were therefore generated by a different pursuer, and under different rules, than those of the self-play training in Section~\ref{sec:selfplay}. We do not correct for this mismatch, and Chapter~\ref{ch:results} returns to it.
+
+Following Neural-Fly's multi-task training \cite{oconnellNeuralFlyEnablesRapid2022}, the basis is trained jointly with one linear head $\boldsymbol{\theta}^{(k)}$ for each recorded evader $k$ and one shared head $\bar{\boldsymbol{\theta}}$:
+\begin{equation}
+    \min_{\boldsymbol{\phi},\ \{\boldsymbol{\theta}^{(k)}\},\ \bar{\boldsymbol{\theta}}}\
+    \mathbb{E}_{(\mathbf{h}, \mathbf{y}, k)}\Big[\,
+        \big\|\mathbf{y} - \boldsymbol{\theta}^{(k)} \bar{\boldsymbol{\phi}}(\mathbf{h})\big\|^2
+        + \big\|\mathbf{y} - \bar{\boldsymbol{\theta}}\, \bar{\boldsymbol{\phi}}(\mathbf{h})\big\|^2 \Big].
+    \label{eq:basis-loss}
+\end{equation}
+The per-evader heads force the features to span the differences between evaders, so that a linear readout can fit any one of them. The shared head is the best single readout across all of them and becomes the starting point $\boldsymbol{\theta}_0 = \bar{\boldsymbol{\theta}}$ of the online adaptation. Training uses Adam with a learning rate of $10^{-3}$, mini-batches of 4096 windows, at most $1.5 \times 10^6$ training windows and eight epochs. Figure~\ref{fig:basis-training} summarizes the procedure.
+
+\begin{figure}[t]
+    \begin{center}
+        \input{figures/tikz/m_basis_training}
+    \end{center}
+    \caption[Offline training of the basis]{Offline training. The recording pursuer flies against 31 evaders. Windows of its relative-motion history and the evader's subsequent velocity change form the dataset. The basis $\boldsymbol{\phi}$ is trained with one head per evader and a shared head $\bar{\boldsymbol{\theta}}$, which initializes the online readout.}
+    \label{fig:basis-training}
+\end{figure}
+
+Table~\ref{tab:est-error} reports the offline prediction error. On held-out environments, the basis with the shared head alone (frozen) reduces the error of the persistence baseline by $16\%$, and online RLS reduces it by a further $8\%$. The same ordering holds on the test evaders, which the basis never saw: scripted and learned evaders held out from training, and evaders trained to exploit a pursuer.
+
+\begin{table}[t]
+    \caption[Offline estimator error]{Mean error $\|\mathbf{y}_t - \hat{\mathbf{y}}_t\|$ (m/s) of the predicted evader velocity change over $H = 10$ steps ($0.2\,\text{s}$). \emph{Validation}: held-out environments with the training evaders. \emph{Test}: evaders not used to train the basis. Zero predicts no change. Persistence assumes the current finite-difference acceleration continues.}
+    \label{tab:est-error}
+    \begin{center}
+        \begin{tabular}{lcc}
+            \hline\hline
+            Predictor                           & Validation & Test  \\
+            \hline
+            Zero                                & 0.368      & 0.317 \\
+            Finite-difference persistence       & 0.143      & 0.174 \\
+            Learned basis, shared head (frozen) & 0.120      & 0.158 \\
+            Learned basis + online RLS          & 0.110      & 0.143 \\
+            \hline\hline
+        \end{tabular}
+    \end{center}
+\end{table}
+
+\subsection{Online Adaptation by Recursive Least Squares}
+\label{sec:rls}
+\noindent
+The target $\mathbf{y}_{t-H}$ of a prediction made at step $t - H$ becomes known at step $t$, once the evader's velocity $\mathbf{v}^E_t$ has been observed. At that step, the readout is updated by RLS with exponential forgetting \cite{haykinAdaptiveFilterTheory2014}, using the features $\bar{\boldsymbol{\phi}}_{t-H}$ stored with that prediction:
+\begin{align}
+    \mathbf{e}_t          & = \mathbf{y}_{t-H} - \boldsymbol{\theta}_{t-1}\, \bar{\boldsymbol{\phi}}_{t-H}, \label{eq:rls-e}                                                                             \\
+    \mathbf{k}_t          & = \frac{\mathbf{P}_{t-1}\, \bar{\boldsymbol{\phi}}_{t-H}}{\lambda + \bar{\boldsymbol{\phi}}_{t-H}^{\top} \mathbf{P}_{t-1}\, \bar{\boldsymbol{\phi}}_{t-H}}, \label{eq:rls-k} \\
+    \boldsymbol{\theta}_t & = \boldsymbol{\theta}_{t-1} + \mathbf{e}_t\, \mathbf{k}_t^{\top}, \label{eq:rls-theta}                                                                                       \\
+    \mathbf{P}_t          & = \frac{1}{\lambda}\Big(\mathbf{P}_{t-1} - \mathbf{k}_t\, \bar{\boldsymbol{\phi}}_{t-H}^{\top} \mathbf{P}_{t-1}\Big). \label{eq:rls-P}
+\end{align}
+The prediction for the current step is then $\hat{\mathbf{y}}_t = \boldsymbol{\theta}_t \bar{\boldsymbol{\phi}}_t$. Each row of $\boldsymbol{\theta}_t$ predicts one component of the velocity change ($x$, $y$ or $z$), so the update is in effect three least-squares problems, one per component. They regress on the same features $\bar{\boldsymbol{\phi}}_{t-H}$ with the same $\lambda$, and Eqs.~\eqref{eq:rls-k} and \eqref{eq:rls-P} depend only on the features, not on the targets. The three problems would therefore produce identical gains and covariances, and a single $\mathbf{k}_t$ and $\mathbf{P}_t \in \mathbb{R}^{33 \times 33}$ serve all three rows. Only the errors $\mathbf{e}_t$ differ between rows.
+
+Each episode starts from $\boldsymbol{\theta}_0 = \bar{\boldsymbol{\theta}}$ and $\mathbf{P}_0 = \delta \mathbf{I}$, so every adaptation begins from the readout that fits the training evaders best on average. For the first $H$ steps no target is available yet, and the readout stays at $\bar{\boldsymbol{\theta}}$. In directions of the feature space that the evader does not excite, Eq.~\eqref{eq:rls-P} divides $\mathbf{P}_t$ by $\lambda$ at every step, and the covariance grows without bound. To prevent this wind-up, $\mathbf{P}_t$ is rescaled after each update so that its trace does not exceed its initial value $\delta \cdot 33$.
+
+The two parameters were tuned once, on the validation environments, over $\delta \in \{0.01, 0.1, 1, 10\}$ and $\lambda \in \{0.98, 0.995, 0.999\}$. The best values are $\delta = 0.01$ and $\lambda = 0.999$. With $\lambda = 0.999$, the effective memory $1/(1 - \lambda)$ is about 1000 steps, or $20\,\text{s}$. The small $\delta$ keeps the readout close to $\bar{\boldsymbol{\theta}}$ unless the evidence accumulates. Together they make the adaptation conservative, a property Chapter~\ref{ch:results} uses to interpret its results. Figure~\ref{fig:rls-timing} illustrates the delayed update.
+
+\begin{figure}[t]
+    \begin{center}
+        \input{figures/tikz/m_rls_timing}
+    \end{center}
+    \caption[Timing of the delayed RLS update]{Timing of the online update. The prediction $\hat{\mathbf{y}}_{t-H}$ made at step $t - H$ is checked at step $t$, when the evader's velocity $\mathbf{v}^E_t$ has been observed, and the error updates the readout. The update therefore lags the evader's behavior by at least $H \Delta t = 0.2\,\text{s}$.}
+    \label{fig:rls-timing}
+\end{figure}
+
+\paragraph{Why recursive least squares.}
+RLS computes, at every step, the exact solution of the exponentially weighted least-squares problem for the readout, given all past targets \cite{haykinAdaptiveFilterTheory2014}. It is the estimator at the core of the self-tuning regulator of adaptive control (Section~\ref{sec:bg_quad}). We use it for three reasons, which Yoshimura and Tanaka give for an RLS readout in online-adaptive reinforcement learning \cite{yoshimuraOnlineAdaptiveReinforcement2026a}:
+\begin{enumerate}
+    \item \textbf{Fast convergence.} As a second-order method, RLS converges within a few updates, without a step size to choose \cite{haykinAdaptiveFilterTheory2014}.
+    \item \textbf{No backpropagation at deployment.} Only the linear readout is updated, so the on-board computation is a fixed sequence of small matrix products with $\mathbf{P}_t$, about $2 \cdot 33^2 \approx 2200$ multiply--adds per update. Adapting the network itself, as test-time training methods do, would instead require a backward pass through the basis, whose weights number about $3.2 \times 10^4$, at every step. Yoshimura and Tanaka measured this difference for their own networks: their RLS readout needed $0.27\,\text{ms}$ per step, against $0.61\,\text{ms}$ for a backpropagation-based test-time method \cite{yoshimuraOnlineAdaptiveReinforcement2026a}. We did not time our implementation.
+    \item \textbf{No forgetting of the basis.} Because the basis is fixed and only a linear readout adapts, adapting to one evader cannot overwrite the features learned from all of them, and the readout is reset to $\bar{\boldsymbol{\theta}}$ every episode.
+\end{enumerate}
+RLS still needs parameters, $\delta$ and $\lambda$, but they were tuned once offline rather than per evader. Yoshimura and Tanaka also note RLS's main weakness, sensitivity to noise. We did not compare RLS with other adaptation laws or with a recurrent estimator under the final training protocol, and this is a limitation of the design.
+
+\paragraph{Sensitivity to sensor noise.}
+Earlier experiments with the fixed evader pool tested the estimator with sensor noise added to the pursuer's observations at evaluation, for policies trained without noise. A finite difference of noisy velocities collapsed (neutralization $0.94 \to 0.33$ against the training evaders), while the learned estimator with RLS held $0.80$ and outperformed the frozen estimator. Two caveats limit this evidence. First, in those noisy evaluations the frozen learned opponents also received noisy observations, which is a defect of the evaluation code. Second, the robustness did not carry over to self-play under the earlier rules. This thesis therefore evaluates all policies without sensor noise and does not claim noise robustness.
+
+%% -------------------------------------------------------------------
+\section{Population Self-Play}
+\label{sec:selfplay}
+
+\subsection{Stages, Populations and Opponent Sampling}
+\label{sec:stages}
+\noindent
+Both roles are trained by population self-play \cite{lanctotUnifiedGametheoreticApproach2017}. Training proceeds in 26 stages of $5 \times 10^7$ environment frames each. Counting stages from 1, the pursuer trains in the odd stages and the evader in the even stages, so each role receives 13 stages, or $6.5 \times 10^8$ frames. Each new policy is warm-started from the latest policy of its role and trained against frozen opponents from the other role's population. When it finishes, it joins its own population. The populations are seeded with scripted policies: pure pursuit and an artificial-potential-field pursuer for the pursuers, and hover, circular-orbit, flee and weave evaders for the evaders. All scripted opponents fly through the same CTBR and rate-controller stack as the learned policies.
+
+Opponents are sampled with the Hedge rule of Roncero et al.\ \cite[Eq.~12]{ronceroLearnedControllersAgile2026} for both roles. Opponent $j$ of a population of $N$ is assigned to a parallel environment with probability
+\begin{equation}
+    p_j = \frac{\gamma_h}{N} + (1 - \gamma_h)\, \frac{c_j^{\,\eta}}{\sum_{l=1}^{N} c_l^{\,\eta}},
+    \label{eq:hedge}
+\end{equation}
+with $\gamma_h = 0.7$ and $\eta = 2$. The challenge $c_j$ is the learner's loss rate against opponent $j$, measured by evaluating the latest policy of the learning role against every opponent. For a learning pursuer, $c_j = 1 - w_j$, where $w_j$ is its win rate (captures over decided episodes) against evader $j$. For a learning evader, $c_j = w_j$ is pursuer $j$'s win rate against the latest evader. Harder opponents are sampled more often, while the uniform term keeps every opponent in the mixture, so the learner retains its response to older strategies.
+
+\subsection{The Estimator During Self-Play}
+\label{sec:selfplay-estimator}
+\noindent
+Every learned pursuer carries the estimator of Section~\ref{sec:estimator}, with the same basis throughout training. When a pursuer is frozen as an opponent in an evader stage, it runs its own estimator with noise-free inputs, exactly as it would when deployed. The evader therefore learns to play against the pursuer as it will actually behave, including its use of the estimate. The evaders do not use an estimator.
+
+To isolate the role of online adaptation during training, we train two arms that differ only in whether RLS runs during self-play:
+\begin{itemize}
+    \item \textbf{RLS-trained:} the readout is adapted online by Eqs.~\eqref{eq:rls-e}--\eqref{eq:rls-P} in every episode, for the learning pursuer and for frozen pursuer opponents alike.
+    \item \textbf{No-RLS-trained:} the readout stays at $\bar{\boldsymbol{\theta}}$ throughout training, for both, so the policy receives the frozen estimate.
+\end{itemize}
+Both arms use the same seeds, rules, schedule and sampling. A third reference arm, the \textbf{plain} pursuer, has no estimator. Chapter~\ref{ch:results} adds a fourth condition at evaluation: the RLS-trained pursuer with its readout frozen at $\bar{\boldsymbol{\theta}}$. Comparing it with the same pursuer running live RLS isolates the effect of online adaptation at deployment.
+
+\begin{figure}[t]
+    \begin{center}
+        \input{figures/tikz/m_selfplay}
+    \end{center}
+    \caption[Population self-play with the two training arms]{Population self-play. Pursuer and evader stages alternate. Each learner trains against opponents from the other population, sampled by Eq.~\eqref{eq:hedge}, and then joins its own population. In the RLS-trained arm the estimator readout adapts online in every episode, while in the no-RLS-trained arm it stays at $\bar{\boldsymbol{\theta}}$. Frozen pursuer opponents run the estimator in the same mode as the learner.}
+    \label{fig:selfplay}
+\end{figure}
+
+\subsection{Policy Optimization}
+\label{sec:ppo}
+\noindent
+Each stage trains the learner with proximal policy optimization (PPO) \cite{schulmanProximalPolicyOptimization2017} in 4096 parallel environments. Actor and critic are separate multilayer perceptrons with three hidden layers of 256 units, LeakyReLU activations and layer normalization. Both receive the observation of Section~\ref{sec:obs}. The actor outputs a diagonal Gaussian over the four action components. Advantages are estimated by generalized advantage estimation (GAE) \cite{schulmanHighDimensionalContinuousControl2016}:
+\begin{align}
+    \delta_t  & = r_t + \gamma\, (1 - \tau_t)\, V(o_{t+1}) - V(o_t),                         \\
+    \hat{A}_t & = \delta_t + \gamma \lambda_{\text{GAE}}\, (1 - \epsilon_t)\, \hat{A}_{t+1},
+    \label{eq:gae}
+\end{align}
+where $\tau_t = 1$ if the episode terminated at step $t$ and $\epsilon_t = 1$ if it ended for any reason, termination or truncation. The two flags implement the distinction of Section~\ref{sec:termination}. After a capture, the bootstrap value is zero. After a truncation, the critic's estimate of the last state is kept, but the advantage recursion still stops, so the advantage of one episode does not leak into the next one in the same environment. Table~\ref{tab:hyper} lists all hyperparameters. Algorithm~\ref{alg:selfplay} summarizes the training procedure.
+
+\begin{table}[t]
+    \caption[Training hyperparameters]{Hyperparameters of PPO, the estimator and self-play.}
+    \label{tab:hyper}
+    \begin{center}
+        \begin{tabular}{llc}
+            \hline\hline
+                      & Parameter                                      & Value                                     \\
+            \hline
+            PPO       & Parallel environments                          & 4096                                      \\
+                      & Rollout length per update                      & 32 steps                                  \\
+                      & Epochs per update / mini-batches               & 4 / 16                                    \\
+                      & Clip ratio                                     & 0.1                                       \\
+                      & Learning rate (Adam, actor and critic)         & $5 \times 10^{-4}$                        \\
+                      & Discount $\gamma$ / GAE $\lambda_{\text{GAE}}$ & 0.99 / 0.95                               \\
+                      & Entropy coefficient                            & 0.001                                     \\
+                      & Critic loss                                    & Huber ($\delta = 10$), normalized values  \\
+                      & Gradient-norm clip                             & 5                                         \\
+                      & Actor / critic hidden layers                   & $3 \times 256$                            \\
+            \hline
+            Estimator & Input window $K$ / horizon $H$                 & 10 / 10 steps ($0.2\,\text{s}$)           \\
+                      & Basis                                          & $90 \to 128 \to 128 \to 32$, ELU, $\tanh$ \\
+                      & RLS $\delta$ / $\lambda$                       & 0.01 / 0.999                              \\
+                      & Covariance trace cap                           & $\delta \cdot 33$                         \\
+            \hline
+            Self-play & Stages / frames per stage                      & 26 / $5 \times 10^7$                      \\
+                      & Hedge $\gamma_h$ / $\eta$                      & 0.7 / 2                                   \\
+                      & Training seeds                                 & 0, 100, 200                               \\
+            \hline\hline
+        \end{tabular}
+    \end{center}
+\end{table}
+
+\begin{figure}[t]
+    \begin{center}
+        \fbox{\begin{minipage}{0.92\linewidth}
+                \textbf{Algorithm 1: Population self-play with the learned acceleration estimator}\\[2pt]
+                \textbf{Input:} scripted populations $\Pi^P_0, \Pi^E_0$, basis $\boldsymbol{\phi}$, shared head $\bar{\boldsymbol{\theta}}$ and RLS mode $m \in \{\text{live}, \text{frozen}\}$\\
+                \textbf{for} stage $g = 1, \dots, 26$ \textbf{do}\\
+                \hspace*{1em} $i \leftarrow$ pursuer if $g$ is odd, else evader, and $j \leftarrow$ the other role\\
+                \hspace*{1em} evaluate the latest policy of role $i$ against every $\pi \in \Pi^j$, and compute $p_j$ by Eq.~\eqref{eq:hedge}\\
+                \hspace*{1em} assign each parallel environment an opponent $\pi^j \sim p$\\
+                \hspace*{1em} \textbf{for} each episode in each environment \textbf{do}\\
+                \hspace*{2em} reset the estimator: $\boldsymbol{\theta} \leftarrow \bar{\boldsymbol{\theta}}$, $\mathbf{P} \leftarrow \delta \mathbf{I}$, empty window\\
+                \hspace*{2em} at each step, the pursuer (learner or opponent) predicts $\hat{\mathbf{a}}^E_t$, and if $m$ = live, update $\boldsymbol{\theta}$ by Eqs.~\eqref{eq:rls-e}--\eqref{eq:rls-P}\\
+                \hspace*{1em} \textbf{end for}\\
+                \hspace*{1em} $\pi^i_g \leftarrow$ PPO (initialized from the latest policy of role $i$) on $5 \times 10^7$ frames\\
                 \hspace*{1em} $\Pi^i \leftarrow \Pi^i \cup \{\pi^i_g\}$\\
-                \textbf{end for}
+                \textbf{end for}\\
+                \textbf{Output:} the final pursuer $\pi^P_{25}$
             \end{minipage}}
     \end{center}
-    \caption[Generational self-play algorithm]{Generational population-based self-play.}
+    \caption[Self-play algorithm]{Population self-play with the learned acceleration estimator. The RLS-trained and no-RLS-trained arms differ only in the mode $m$.}
     \label{alg:selfplay}
 \end{figure}
 
-Heuristic opponents are flown through the same CTBR and rate-controller stack as the learned policies. Their targets are clamped inside the arena and their tilt is limited, so that they remain physically feasible. The fleeing heuristic in particular escapes horizontally at a fixed altitude and brakes before the walls; a naive three-dimensional flee frequently dived into the ground or crashed into a wall, removing itself from the game before any interception could occur.
+%% -------------------------------------------------------------------
+\section{Summary}
+\label{sec:method-summary}
+\noindent
+The pursuer plays a general-sum game in which only capture is a decided outcome and each agent is penalized only for its own failures. It receives a prediction of the evader's mean acceleration over the next $0.2\,\text{s}$, from a basis trained offline on 31 evaders and a linear readout adapted online by RLS. It is trained by population self-play with Hedge sampling for 26 stages, either with the readout adapting during training or frozen at its initial value. Chapter~\ref{ch:results} compares the resulting pursuers with a pursuer trained with AMSPBH, the method of Roncero et al., against evaders trained under other rules, against evaders that switch strategy mid-episode and against attackers trained to exploit each pursuer.

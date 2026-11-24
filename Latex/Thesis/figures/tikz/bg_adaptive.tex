@@ -1,0 +1,36 @@
+%% Figure 2.3: MRAC versus a self-tuning regulator with an RLS identifier.
+\begin{tikzpicture}[node distance=8mm]
+    % ---------------- (a) MRAC ----------------
+    \begin{scope}
+        \node[blk, text width=18mm] (rm) {Reference\\model};
+        \node[blk, text width=18mm, below=6mm of rm] (ctl) {Controller\\$\boldsymbol{\theta}_c$};
+        \node[blk, text width=12mm, right=of ctl] (pl) {Plant};
+        \node[sumnode, right=8mm of pl] (sum) {$-$};
+        \node[blk, text width=18mm, below=7mm of pl] (ad) {Adaptation\\law};
+        \coordinate (j) at ($(ctl.west)+(-5mm,0)$);
+        \fill[ink] (j) circle (1.2pt);
+        \draw[line width=0.6pt, ink] ($(j)+(-6mm,0)$) node[lbl, left] {$r$} -- (j);
+        \draw[arr] (j) -- (ctl);
+        \draw[arr] (j) |- (rm);
+        \draw[arr] (ctl) -- node[lbl, above] {$u$} (pl);
+        \draw[arr] (pl) -- node[lbl, above] {$y$} (sum);
+        \draw[arr] (rm) -| node[lbl, pos=0.25, above] {$y_m$} (sum);
+        \draw[arr] (sum) |- node[lbl, pos=0.25, right] {$e = y - y_m$} (ad);
+        \draw[arr] (ad) -| node[lbl, pos=0.3, below] {update $\boldsymbol{\theta}_c$} (ctl);
+        \node[font=\small] at ($(pl.south)+(0,-20mm)$) {(a) MRAC};
+    \end{scope}
+    % ---------------- (b) STR ----------------
+    \begin{scope}[shift={(7.3,0)}]
+        \node[blk, text width=18mm] (des) {Controller\\synthesis};
+        \node[blk, text width=18mm, below=6mm of des] (ctl2) {Controller};
+        \node[blk, text width=12mm, right=16mm of ctl2] (pl2) {Plant};
+        \node[rblk, text width=24mm, anchor=west] (rls) at ($(des.east)+(6mm,0)$) {RLS\\identifier};
+        \draw[arr] ($(ctl2.west)+(-8mm,0)$) node[lbl, left] {$r$} -- (ctl2);
+        \draw[arr] (ctl2) -- node[lbl, below] {$u$} (pl2);
+        \draw[arr] (pl2.east) -- ($(pl2.east -| rls.east)+(5mm,0)$) node[lbl, below] {$y$} |- (rls.east);
+        \coordinate (tap) at ($(ctl2.east)+(9mm,0)$); \fill[ink] (tap) circle (1.2pt); \draw[arr] (tap) -- (tap |- rls.south);
+        \draw[arr, rcol] (rls) -- node[lbl, above, text=rcol] {$\hat{\boldsymbol{\theta}}$} (des);
+        \draw[arr] (des) -- (ctl2);
+        \node[font=\small] at ($(ctl2.south)!0.5!(pl2.south)+(0,-20mm)$) {(b) STR};
+    \end{scope}
+\end{tikzpicture}

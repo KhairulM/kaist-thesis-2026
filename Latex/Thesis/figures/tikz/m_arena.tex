@@ -1,0 +1,40 @@
+%% Figure 3.1: the arena, the spawn region and the episode endings.
+%% (a) top view, (b) side view, both at 0.75 cm per metre.
+\begin{tikzpicture}[x=0.75cm, y=0.75cm]
+    % ---------------- (a) top view ----------------
+    \begin{scope}
+        \fill[black!4] (-2,-2) rectangle (2,2);
+        \draw[ink, line width=0.8pt] (-2,-2) rectangle (2,2);
+        \draw[pcol!80, dashed, line width=0.6pt] (-1.5,-1.5) rectangle (1.5,1.5);
+        \node[lbl, text=pcol, anchor=north west] at (-1.5,1.5) {spawn region};
+        \coordinate (P) at (-0.7,-0.6);
+        \coordinate (E) at (0.6,0.5);
+        \draw[ink!70, <->, >={Stealth[length=1.3mm]}, shorten <=2.5pt, shorten >=2.5pt] (P) -- node[lbl, below right=-1pt] {$\ge 1\,\text{m}$} (E);
+        \fill[pcol] (P) circle (2.6pt) node[lbl, below=2pt, text=pcol] {pursuer};
+        \fill[ecol] (E) circle (2.6pt) node[lbl, right=6pt, text=ecol] {evader};
+        \draw[ecol, line width=0.5pt] (E) circle (7pt);
+        \draw[ink!70, |<->|, >={Stealth[length=1.2mm]}] (-2,-2.45) -- node[lbl, below] {$x \in [-2, 2]\,\text{m}$} (2,-2.45);
+        \draw[ink!70, |<->|, >={Stealth[length=1.2mm]}] (-2.45,-2) -- node[lbl, above, rotate=90] {$y \in [-2, 2]\,\text{m}$} (-2.45,2);
+        \node[font=\small] at (0,-3.6) {(a) top view};
+    \end{scope}
+    % ---------------- (b) side view ----------------
+    \begin{scope}[shift={(6.6,-2.0)}]
+        \fill[ecol!12] (-2,0) rectangle (2,0.1);
+        \fill[black!4] (-2,0.1) rectangle (2,3.0);
+        \draw[ink, line width=1.2pt] (-2.3,0) -- (2.3,0);
+        \node[lbl, anchor=north west] at (-2.3,0) {ground};
+        \draw[ink, line width=0.8pt] (-2,0.1) rectangle (2,3.0);
+        \draw[pcol!80, dashed, line width=0.6pt] (-1.5,0.6) rectangle (1.5,2.5);
+        \fill[pcol] (-0.7,1.2) circle (2.6pt);
+        \fill[ecol] (0.6,1.9) circle (2.6pt);
+        \draw[ecol, line width=0.5pt] (0.6,1.9) circle (7pt);
+        \node[lbl, text=ecol, anchor=south west] at (-1.95,0.1) {crash below $z = 0.1\,\text{m}$};
+        \draw[ink!70, |<->|, >={Stealth[length=1.2mm]}] (2.45,0.1) -- node[lbl, below, rotate=90] {$z \in [0.1, 3.0]\,\text{m}$} (2.45,3.0);
+        \node[font=\small] at (0,-1.6) {(b) side view};
+    \end{scope}
+    % ---------------- endings ----------------
+    \node[lbl, align=left, anchor=north west, text width=48mm, execute at begin node={\hyphenpenalty=10000\relax}] at (9.9,2.1) {%
+        \textbf{Termination:} capture, when the distance falls to $d_c = 0.1\,\text{m}$ (circle, not to scale).\\[3pt]
+        \textbf{Truncation:} a crash of either drone, the evader leaving through a wall or the ceiling, or the timeout after $30\,\text{s}$.\\[3pt]
+        The pursuer may leave the arena.};
+\end{tikzpicture}

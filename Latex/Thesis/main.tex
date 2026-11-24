@@ -44,6 +44,8 @@
 % 추가로 필요한 패키지가 있다면 주석을 풀고 적어넣으십시오,
 %\usepackage{...}
 \usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\input{figures/tikz/styles}
 
 
 % @command title 논문 제목(title of thesis)
@@ -117,7 +119,7 @@
 % a: it represents only the name of department. (if you aren't in the program under the department, must choose a)
 % b: it represents the names of department and the program that is under the department (consider this when you are in the program not only department)
 % c: it represents only the name of program that is under the department (consider this when you are in the program not only department)
-\department{PH}{engineering}{a}
+\department{RE}{engineering}{a}
 
 % @command referee 심사위원 (석사과정 3인, 박사과정 5인)
 \referee[1]{송 익 호}
@@ -152,21 +154,21 @@
 %% Number of keywords must be less than 6.
 %% Don't write english letters in the abstract in korean.
 \begin{summary}
-    이 논문에서는 부 쓰는이가 여러 안테나를 쓰는 협력 인지 무선통신망을 다루었다. 안테나 개수는 이제까지의 방법과 같도록 유지하면서 부 쓰는이가 다다를 수 있는 전송률을 높이는 방안을 제시하였다. 좀 더 자세히 말하면, 동시 송수신 안테나를 써서 부 쓰는이끼리 전 이중으로 신호를 주고받을 수 있게 하여 부 쓰는이가 다다를 수 있는 전송률을 높이는 방안을 제시하고 그 성능을 살펴보았다. 제안한 협력 인지 무선통신망이 나타내는 다다를 수 있는 전송률이 이제까지의 다른 협력 인지 무선통신망에서 얻을 수 있는 것과 견주어 꽤 높음을 해석적인 방법과 계산적인 방법으로 보였다.
+    학습하는 표적을 요격하는 문제는 두 행위자 사이의 게임이다. 본 논문은 일대일 쿼드로터 추적-회피를 모의실험에서 다루며, 추적자에게 회피자의 향후 $0.2$초 동안의 평균 가속도 추정치를 제공한다. 추정치는 사전에 학습한 기저 신경망과, 훈련과 배치 모두에서 재귀 최소제곱법으로 온라인 적응하는 선형 출력층으로 계산된다. 두 역할은 집단 기반 자가 대전으로 훈련되며, 기존 집단 기반 학습 방법을 재구현한 기준 방법과 세 개의 시드에서 비교한다. 경기 도중 전략을 바꾸는 회피자에 대해 제안한 추적자는 전환 이후 71\%의 에피소드에서 포획하여 기준 방법의 59\%보다 많고 빠르다. 보류된 회피자에 대한 일반화 성능은 평균 $0.035$ 낮아 실질적 손실이 거의 없다. 같은 훈련 예산에서 자기 게임의 최적 대응으로 훈련한 공격자는 5\%의 에피소드에서만 무력화를 피하며, 기준 방법에서는 37\%이다. 이는 평형에 더 가까워졌음을 시사하지만, 다른 목적을 가진 상대에 대한 강건성을 뜻하지는 않는다.
 
 \end{summary}
 
 \begin{Korkeyword}
-    인지 무선 통신, 협력 통신, 중계, 전 이중, 동시 송수신
+    쿼드로터 추적-회피, 다중 에이전트 강화학습, 집단 기반 자가 대전, 상대 모델링, 재귀 최소제곱법
 \end{Korkeyword}
 
 
 \begin{abstract}
-    We address cooperative cognitive radio networks (CCRNs) with secondary users (SUs) exploiting multiple antennas. In order to expand the achievable rate region by enabling full-duplex communication between SUs, we adopt simultaneous transmitting and receiving antennas for the SUs. The link capacities of the proposed framework are analyzed theoretically. It is shown through numerical analysis that the proposed framework can provide a considerable performance gain over the conventional CCRN framework.
+    Small drones are a growing security threat, and interceptor drones trained with reinforcement learning (RL) are a promising countermeasure. When the target is itself a learning agent, interception becomes a two-player game, and population self-play can train a pursuer against many evaders. This thesis studies one-versus-one quadrotor pursuit--evasion in simulation and gives the pursuer a learned estimate of the evader's mean acceleration over the next $0.2\,\text{s}$. The estimate comes from a basis network trained offline on the motion of many evaders and a linear readout adapted online by recursive least squares (RLS), both during self-play training and at deployment. Pursuers and evaders are trained by population self-play with Hedge sampling, and the pursuer is compared over three seeds with a reimplementation of the population-based training of Roncero et al.\ (AMSPBH). Against learned evaders that switch strategy mid-episode, the RLS-trained pursuer captures in $71\%$ of episodes after the switch, against $59\%$ for AMSPBH, and captures faster, although the gain also appears without a switch. Its generalization to held-out evaders is $0.035$ lower on average, which we read as practically no loss. At the same training budget, an attacker trained as a best response in the pursuer's own game avoids neutralization in only $5\%$ of episodes, against $37\%$ for AMSPBH and for a pursuer trained under the same rules without the estimator. This indicates that training with the estimator progresses further toward an equilibrium of its game, although it does not imply robustness to opponents with other objectives. Most of the benefits come from the estimator with RLS, and live RLS updates at deployment add a small gain.
 \end{abstract}
 
 \begin{Engkeyword}
-    Cognitive radio, cooperation communication, relay, full-duplex, simultaneous transmission and reception
+    Quadrotor pursuit--evasion, multi-agent reinforcement learning, population self-play, opponent modeling, recursive least squares
 \end{Engkeyword}
 
 

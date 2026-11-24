@@ -1,0 +1,21 @@
+%% Shared TikZ styles for the thesis diagrams.
+%% Colors (Okabe--Ito, colorblind-safe): pursuer blue, evader vermillion,
+%% online adaptation (RLS) green. Loaded once from main.tex.
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,shapes.misc}
+\definecolor{pcol}{HTML}{0072B2}   % pursuer
+\definecolor{ecol}{HTML}{D55E00}   % evader
+\definecolor{rcol}{HTML}{009E73}   % RLS / online adaptation
+\definecolor{ink}{HTML}{333333}    % lines and text
+\tikzset{
+    every picture/.append style={font=\small, line join=round},
+    blk/.style={draw=ink, line width=0.6pt, rounded corners=2pt, fill=black!4,
+        align=center, minimum height=8mm, inner sep=3pt},
+    pblk/.style={blk, draw=pcol, fill=pcol!8},
+    eblk/.style={blk, draw=ecol, fill=ecol!8},
+    rblk/.style={blk, draw=rcol, fill=rcol!10},
+    arr/.style={-{Stealth[length=2mm,width=1.6mm]}, line width=0.6pt, draw=ink},
+    darr/.style={arr, dashed},
+    lbl/.style={font=\footnotesize, text=ink, inner sep=1.5pt},
+    grp/.style={draw=ink!60, dashed, rounded corners=4pt, inner sep=6pt},
+    sumnode/.style={draw=ink, line width=0.6pt, circle, minimum size=4.5mm, inner sep=0pt},
+}

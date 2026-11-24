@@ -1,0 +1,24 @@
+%% Figure 3.5: population self-play with the two training arms.
+\begin{tikzpicture}[node distance=3mm]
+    % stage strip
+    \foreach \g/\x in {1/0, 2/1, 3/2, 4/3} {
+        \ifodd\g
+            \node[pblk, minimum width=9mm, minimum height=6mm, inner sep=1pt] (s\g) at (\x*1.15,0) {$g{=}\g$};
+        \else
+            \node[eblk, minimum width=9mm, minimum height=6mm, inner sep=1pt] (s\g) at (\x*1.15,0) {$g{=}\g$};
+        \fi
+    }
+    \node[lbl] (dots) at (4*1.15,0) {$\cdots$};
+    \node[pblk, minimum width=9mm, minimum height=6mm, inner sep=1pt] (s25) at (5*1.15,0) {$g{=}25$};
+    \node[eblk, minimum width=9mm, minimum height=6mm, inner sep=1pt] (s26) at (6*1.15,0) {$g{=}26$};
+    \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/dots, dots/s25, s25/s26} \draw[arr] (\a) -- (\b);
+    \node[lbl, anchor=west] at ($(s26.east)+(4mm,1.5mm)$) {\textcolor{pcol}{pursuer stage}};
+    \node[lbl, anchor=west] at ($(s26.east)+(4mm,-1.5mm)$) {\textcolor{ecol}{evader stage}};
+    \node[lbl, above=1mm of s1, anchor=south west, xshift=-4.5mm] {26 stages of $5 \times 10^7$ frames; final pursuer $\pi^P_{25}$};
+    % one stage
+    \node[blk, text width=54mm, below=9mm of s3.south west, anchor=north west, xshift=-22mm] (stage) {Each stage: the learner starts from the latest policy of its role, trains with PPO against frozen opponents sampled by Eq.~\eqref{eq:hedge}, then joins its own population};
+    % arms
+    \node[rblk, text width=58mm, right=6mm of stage, yshift=6mm] (rlsarm) {\textbf{RLS-trained arm:} the readout adapts online by RLS in every episode, for the learning pursuer and for frozen pursuer opponents alike};
+    \node[blk, text width=58mm, below=3mm of rlsarm] (frzarm) {\textbf{No-RLS-trained arm:} the readout stays at $\bar{\boldsymbol{\theta}}$ throughout training, for both};
+    \node[lbl, below=1.5mm of frzarm, align=center] {same seeds, rules, schedule and sampling};
+\end{tikzpicture}
