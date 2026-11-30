@@ -44,7 +44,27 @@
 % 추가로 필요한 패키지가 있다면 주석을 풀고 적어넣으십시오,
 %\usepackage{...}
 \usepackage{amsmath,amssymb}
+% CJKutf8's older font selector ignores LaTeX's delayed bold/italic changes.
+% On newer formats, restore the original selector and CJK's font-shape hook.
+\usepackage{letltxmacro}
+\makeatletter
+\@ifundefined{delayed@f@adjustment}{}{%
+    \LetLtxMacro{\thesisSelectFont}{\selectfont}%
+}
+\makeatother
 \usepackage{CJKutf8}
+\makeatletter
+\@ifundefined{delayed@f@adjustment}{}{%
+    \LetLtxMacro{\selectfont}{\thesisSelectFont}%
+    \AddToHook{selectfont}{%
+        \expandafter\ifx\csname CJK@\curr@fontshape\endcsname\relax
+        \else
+            \CJK@bold@false
+            \csname CJK@\curr@fontshape\endcsname
+        \fi
+    }%
+}
+\makeatother
 \usepackage{float}
 \usepackage{tikz}
 \input{figures/tikz/styles}
@@ -166,7 +186,7 @@
 
 
 \begin{abstract}
-    Small drones are a growing security threat, and interceptor drones trained with reinforcement learning (RL) are a promising countermeasure. When the target is itself a learning agent, interception becomes a two-player game, and population self-play can train a pursuer against many evaders. This thesis studies one-versus-one quadrotor pursuit--evasion in simulation and gives the pursuer a learned estimate of the evader's mean acceleration over the next $0.2\,\text{s}$. The estimate comes from a basis network trained offline on the motion of many evaders and a linear readout adapted online by recursive least squares (RLS), both during self-play training and at deployment. Pursuers and evaders are trained by population self-play with Hedge sampling, and the pursuer is compared over three seeds with a reimplementation of the population-based training of Roncero et al.\ (AMSPBH). Against learned evaders that switch strategy mid-episode, the RLS-trained pursuer captures in $71\%$ of episodes after the switch, against $59\%$ for AMSPBH, and captures faster, although the gain also appears without a switch. Its generalization to held-out evaders is $0.035$ lower on average, which we read as practically no loss. At the same training budget, an attacker trained as a best response in the pursuer's own game avoids neutralization in only $5\%$ of episodes, against $37\%$ for AMSPBH and for a pursuer trained under the same rules without the estimator. This indicates that training with the estimator progresses further toward an equilibrium of its game, although it does not imply robustness to opponents with other objectives. Most of the benefits come from the estimator with RLS, and live RLS updates at deployment add a small gain.
+    Small drones are a growing security threat, and interceptor drones trained with reinforcement learning (RL) are a promising countermeasure. When the target is itself a learning agent, interception becomes a two-player game, and population self-play can train a pursuer against many evaders. We studies one-versus-one quadrotor pursuit--evasion in simulation and gives the pursuer a learned estimate of the evader's mean acceleration over the next $0.2\,\text{s}$. The estimate comes from a basis network trained offline on the motion of many evaders and a linear readout adapted online by recursive least squares (RLS), both during self-play training and at deployment. Pursuers and evaders are trained by population self-play with Hedge sampling, and the pursuer is compared over three seeds with a reimplementation of the population-based training of Roncero et al.\ (AMSPBH). Against learned evaders that switch strategy mid-episode, the RLS-trained pursuer captures in $71\%$ of episodes after the switch, against $59\%$ for AMSPBH, and captures faster, although the gain also appears without a switch. Its generalization to held-out evaders is $0.035$ lower on average, which we read as practically no loss. At the same training budget, an attacker trained as a best response in the pursuer's own game avoids neutralization in only $5\%$ of episodes, against $37\%$ for AMSPBH and for a pursuer trained under the same rules without the estimator. This indicates that training with the estimator progresses further toward an equilibrium of its game, although it does not imply robustness to opponents with other objectives. Most of the benefits come from the estimator with RLS, and live RLS updates at deployment add a small gain.
 \end{abstract}
 
 \begin{Engkeyword}

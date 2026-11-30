@@ -31,55 +31,46 @@ Many RL interception studies train against targets whose behavior is fixed in ad
 
 Recent work applies population self-play to agile quadrotor pursuit--evasion. Roncero et al.\ \cite{ronceroLearnedControllersAgile2026} train pursuers and evaders with asynchronous multi-stage population-based training with Hedge sampling, which we call AMSPBH, and fly the resulting policies on real quadrotors. Tang et al.\ \cite{tangAgilePEAutonomousUAV2026a} and Gavin et al.\ \cite{gavinAgileInterceptionFlying2026, gavinInterceptingAgileTarget2026} train pursuers against learned evaders with related schemes. These studies leave two gaps, which Section~\ref{sec:bg_intercept} establishes in detail.
 
-\textbf{First, the pursuers have no opponent model that adapts online.} Roncero et al.\ and the pursuers of Gavin et al.\ observe only the current relative state \cite{ronceroLearnedControllersAgile2026, gavinAgileInterceptionFlying2026}.  Tang et al.\ adds a window of recent observations \cite{tangAgilePEAutonomousUAV2026a}. Where learned evader prediction exists, as in OPEN \cite{chenOnlinePlanningMultiUAV2025}, the predictor is trained offline against scripted evaders and was not adapted during the episode. A pursuer trained against a population learns a response to the mixture of evaders it met. When deployed, it faces one particular evader, which may behave unlike any of them or switch strategy mid-episode. Roncero et al.\ name online adaptation as one way to address the strategy differences between policies they observe \cite{ronceroLearnedControllersAgile2026}, but leave it to future work.
+\textbf{First, the pursuers have no opponent model that can adapts online.} Roncero et al.\ and the pursuers of Gavin et al.\ observe only the current relative state \cite{ronceroLearnedControllersAgile2026, gavinAgileInterceptionFlying2026}.  Tang et al.\ adds a window of recent observations \cite{tangAgilePEAutonomousUAV2026a}. Chen et al. did have an Evader-enhanced prediction network for their OPEN framework \cite{chenOnlinePlanningMultiUAV2025}, however, the predictor is trained offline against scripted evaders to predict future trajectories and can not adapt to evaders that can switch its strategy mid-flight. A pursuer trained against a population learns a response to the mixture of evaders it met. When deployed, it faces one particular evader, which may switch strategy during the interception. Roncero et al.\ name online adaptation as one way to address the strategy differences between policies they observe \cite{ronceroLearnedControllersAgile2026}, but leave it to future work.
 
-\textbf{Second, the exploitability of the resulting pursuers is not measured.} The reviewed studies describe their pursuers as robust, or their training as approaching an equilibrium, on the basis of results against fixed opponents or of training curves that level off. None of them trains a new evader against the final pursuer to see how often it can escape. This test, the pursuer's \emph{exploitability}, measures how far training has progressed toward a Nash equilibrium, in which no evader could gain by changing its strategy. Without it, a pursuer that beats every opponent in its training population may still have a weakness that a best-responding evader can find.
+\textbf{Second, the exploitability of the resulting pursuers is not measured.} The reviewed studies describe their pursuers as robust, or their training as approaching an equilibrium, on the basis of results against fixed opponents or of training curves that level off. None of them trains a new evader against the final pursuer to see how often it can escape. This test, the pursuer's \emph{exploitability}, can be a proxy to measures how far training has progressed toward a Nash equilibrium, in which no evader could gain by changing its strategy. Without it, a pursuer that beats every opponent in its training population may still have a weakness that a best-responding evader can exploit.
 
 %% -------------------------------------------------------------------
-\section{This Thesis}
+\section{Objectives}
 \label{sec:intro-thesis}
 \noindent
-This thesis addresses both gaps in one-versus-one quadrotor pursuit--evasion, simulated in Isaac Sim with OmniDrones \cite{xuOmniDronesEfficientFlexible2024}. Both agents are Crazyflie quadrotors whose PPO policies \cite{schulmanProximalPolicyOptimization2017} output CTBR commands at $50\,\text{Hz}$. The pursuer receives, in addition to its usual observation, an estimate of the evader's mean acceleration over the next $0.2\,\text{s}$. The estimate comes from a basis network, trained offline on the recorded motion of many evaders, followed by a linear readout that recursive least squares (RLS) adapts online to the evader currently being pursued. RLS runs both while the pursuer is trained and when it is deployed. Pursuers and evaders are trained by population self-play with Hedge sampling \cite{ronceroLearnedControllersAgile2026}. The baseline is AMSPBH, which we reimplemented in the same simulator with Roncero et al.'s rewards, episode endings, sampler and training budget. Every pursuer is trained with three seeds.
+We addresses both gaps in one-versus-one quadrotor pursuit--evasion. Both agents are Crazyflie quadrotors whose policies \cite{schulmanProximalPolicyOptimization2017} output CTBR commands at $50\,\text{Hz}$. The pursuer receives an estimate of the evader's mean acceleration over the next $0.2\,\text{s}$ in addition to the usual observation in drone pursuit-evasion studies. The estimate comes from a basis network, trained offline on the recorded motion of many evaders, followed by a linear readout that adapts online to the evader currently being pursued by recursive least squares (RLS). RLS runs both in training-time and test-time. Pursuers and evaders are trained by population self-play with Hedge sampling which combined hardness-based opponent sampling with a uniform floor \cite{ronceroLearnedControllersAgile2026}. The baseline is AMSPBH, which we reimplemented in the same simulator with Roncero et al.'s rewards, episode endings, sampler and training budget. Every pursuer is trained with three seeds.
 
 The thesis statement is:
 \begin{quote}
-    In one-versus-one quadrotor pursuit--evasion, a pursuer that is given a learned estimate of the evader's acceleration, adapted online by recursive least squares (RLS), captures learned evaders which has not been seen and who switched strategy mid-episode more often or better than a pursuer trained with Roncero et al.'s training protocol, with practically no loss of generalization relative to that baseline. Within the same training budget, it is also less exploitable in its own training game, an indication that its training has progressed further toward an equilibrium of that game. Most of the benefits come from the learned estimator and RLS.
+    In one-versus-one quadrotor pursuit--evasion, a pursuer that is given a learned estimate of the evader's acceleration, adapted online by recursive least squares (RLS), captures learned evaders who switched strategy mid-flight more often or better than a pursuer trained with Roncero et al.'s training protocol, with practically no loss of generalization relative to that baseline. Within the same training budget, under our framework, it has lower exploitability, an indication that its training has progressed further toward a Nash equilibrium of that game.
 \end{quote}
 
 \noindent
 Three research questions test it:
 \begin{itemize}
     \item \textbf{RQ1.} Does the pursuer capture evaders that is not seen before and switch strategy mid-episode more often than AMSPBH, without losing generalization to held-out evaders?
-    \item \textbf{RQ2.} At the same training budget, is it closer to an equilibrium of its own training game, as measured by its exploitability?
+    \item \textbf{RQ2.} At the same training budget, is it closer to an equilibrium as measured by its own exploitability?
     \item \textbf{RQ3.} Does RLS help through training, at deployment, or both?
-\end{itemize}
-
-Apart from the cross-campaign evaders, which come from other campaigns under the same rules as the pursuer being tested, the evaluation evaders were trained earlier, under other rules and rewards. We call a difference practically notable when its mean is at least greater than or equal to $0.05$ and all three seeds share its sign, and inconclusive otherwise, which means that the two pursuer are equal.
-
-The main results, after 26 training stages, are as follows.
-\begin{itemize}
-    \item \textbf{Switching evaders.} After the evader switches strategy, the RLS-trained pursuer captures it in $71\%$ of episodes on average, against $59\%$ for AMSPBH, and captures more often on every seed. Counting failures as the full episode length, it captures in $10.0\,\text{s}$ on average, against $14.6\,\text{s}$. The gain also appears against each evader without a switch, so it reflects better pursuit of these evaders in general, not a specific response to the switch.
-    \item \textbf{Generalization.} Against held-out evaders, its neutralization rate only differs by $0.035$ with AMSPBH's on average. A difference we treat as practically no loss.
-    \item \textbf{Exploitability.} An attacker trained against AMSPBH under its own rules avoids neutralization in $37\%$ of episodes on average, and AMSPBH is exploitable on every seed. Against the RLS-trained pursuer, its own-rules attacker avoids neutralization in only $5\%$, so a best-responding evader gains little against it. Because the game is general-sum, this shows how close each pursuer is to an equilibrium of its own game.
-    \item \textbf{Where the benefits come from.} A pursuer trained under our rules for the same budget but without the estimator is neither less exploitable than AMSPBH nor better against switching evaders, so the gains come from the estimator with RLS rather than from our rules. Training with RLS raises the neutralization rate after a switch by $0.156$ over training with the readout frozen. Running RLS live at deployment, compared with freezing it, adds only $0.009$.
 \end{itemize}
 
 %% -------------------------------------------------------------------
 \section{Contributions}
 \label{sec:intro-contrib}
 \noindent
-This thesis makes three contributions.
+This thesis makes four contributions.
 \begin{enumerate}
-    \item \textbf{Online adaptation of an opponent model in adversarial pursuit.} It shows that online adaptation for a learned model of the opponent, applied during training and at deployment, can improve a pursuer's performance against opponents that change strategy and, within the same training budget, bring self-play closer to an equilibrium of its training game, as measured by exploitability. The evidence includes a measurement of exploitability for population self-play pursuers, which the reviewed studies do not report.
-    \item \textbf{A learned acceleration estimator for drone interception.} It presents an estimator that predicts the acceleration of a learned quadrotor evader, rather than its trajectory, from a learned basis with a linear readout adapted by RLS, and supplies the estimate as an input to an RL pursuit policy.
-    \item \textbf{Evidence for those building autonomous drone interceptors.} It reports, per seed, where the gains come from, where they stop holding and how the estimator's accuracy changes during self-play, so that builders of autonomous interceptors can judge which parts to adopt.
+    \item \textbf{Online adaptation of an opponent model in adversarial pursuit.} We show that online adaptation for a learned model of the opponent, applied during training and at deployment, can improve a pursuer's performance against opponents that change strategy.
+    \item \textbf{A learned acceleration estimator for drone interception.} We present an estimator that predicts the acceleration of a learned quadrotor evader, rather than its trajectory, from a learned basis with a linear readout adapted by RLS, and supplies the estimate as an input to an RL pursuit policy.
+    \item \textbf{Measuring exploitability as progress towards Nash Equilibrium.} We propose to use the pursuer exploitability rather than the delta of the pursuer win-rate to bring self-play closer to a Nash Equilibrium. The evidence includes a measurement of exploitability for population self-play pursuers, which the reviewed studies do not report.
+    \item \textbf{Evidence for those building autonomous drone interceptors.} We reports, per seed, where the gains come from, where they stop holding and how the estimator's accuracy changes during self-play, so that builders of autonomous interceptors can judge which parts to adopt.
 \end{enumerate}
 
 %% -------------------------------------------------------------------
 \section{Thesis Organization}
 \label{sec:intro-org}
 \noindent
-The thesis is organize as follows:
+This thesis is organize as follows:
 \begin{itemize}
     \item \textbf{Chapter~\ref{ch:related}} gives the background the thesis relies on, from quadrotor dynamics, adaptive control and RLS to reinforcement learning, Markov games, exploitability and population self-play, and reviews autonomous drone interception.
     \item \textbf{Chapter~\ref{ch:method}} defines the pursuit--evasion game, the learned acceleration estimator with online RLS adaptation, and the population self-play procedure.

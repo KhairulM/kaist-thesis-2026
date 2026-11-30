@@ -218,14 +218,9 @@ Table~\ref{tab:est-error} reports the offline prediction error. On held-out envi
 \subsection{Online Adaptation by Recursive Least Squares}
 \label{sec:rls}
 \noindent
-The target $\mathbf{y}_{t-H}$ of a prediction made at step $t - H$ becomes known at step $t$, once the evader's velocity $\mathbf{v}^E_t$ has been observed. At that step, the readout is updated by RLS with exponential forgetting \cite{haykinAdaptiveFilterTheory2014}, using the features $\bar{\boldsymbol{\phi}}_{t-H}$ stored with that prediction:
-\begin{align}
-    \mathbf{e}_t          & = \mathbf{y}_{t-H} - \boldsymbol{\theta}_{t-1}\, \bar{\boldsymbol{\phi}}_{t-H}, \label{eq:rls-e}                                                                             \\
-    \mathbf{k}_t          & = \frac{\mathbf{P}_{t-1}\, \bar{\boldsymbol{\phi}}_{t-H}}{\lambda + \bar{\boldsymbol{\phi}}_{t-H}^{\top} \mathbf{P}_{t-1}\, \bar{\boldsymbol{\phi}}_{t-H}}, \label{eq:rls-k} \\
-    \boldsymbol{\theta}_t & = \boldsymbol{\theta}_{t-1} + \mathbf{e}_t\, \mathbf{k}_t^{\top}, \label{eq:rls-theta}                                                                                       \\
-    \mathbf{P}_t          & = \frac{1}{\lambda}\Big(\mathbf{P}_{t-1} - \mathbf{k}_t\, \bar{\boldsymbol{\phi}}_{t-H}^{\top} \mathbf{P}_{t-1}\Big). \label{eq:rls-P}
-\end{align}
-The prediction for the current step is then $\hat{\mathbf{y}}_t = \boldsymbol{\theta}_t \bar{\boldsymbol{\phi}}_t$. Each row of $\boldsymbol{\theta}_t$ predicts one component of the velocity change ($x$, $y$ or $z$), so the update is in effect three least-squares problems, one per component. They regress on the same features $\bar{\boldsymbol{\phi}}_{t-H}$ with the same $\lambda$, and Eqs.~\eqref{eq:rls-k} and \eqref{eq:rls-P} depend only on the features, not on the targets. The three problems would therefore produce identical gains and covariances, and a single $\mathbf{k}_t$ and $\mathbf{P}_t \in \mathbb{R}^{33 \times 33}$ serve all three rows. Only the errors $\mathbf{e}_t$ differ between rows.
+We apply the RLS recursion of Eqs.~\eqref{eq:rls-e}--\eqref{eq:rls-P} to the readout in Eq.~\eqref{eq:readout}. The target $\mathbf{y}_{t-H}$ of a prediction made at step $t-H$ becomes known at step $t$, once the evader's velocity $\mathbf{v}^E_t$ has been observed. We therefore use $\mathbf{y}_{t-H}$ and the stored features $\bar{\boldsymbol{\phi}}_{t-H}$ in place of $\mathbf{y}_t$ and $\bar{\boldsymbol{\phi}}_t$ in the Chapter~2 equations. The update uses the current pre-update readout $\boldsymbol{\theta}_{t-1}$ and covariance $\mathbf{P}_{t-1}$, rather than restoring their values from $t-H$. The resulting $\boldsymbol{\theta}_t$ is used with the current features $\bar{\boldsymbol{\phi}}_t$ to produce $\hat{\mathbf{y}}_t$.
+
+The three velocity-change components share the same features and forgetting factor, so we use one gain $\mathbf{k}_t$ and covariance $\mathbf{P}_t \in \mathbb{R}^{33 \times 33}$ for all three rows of the readout. The residual $\mathbf{e}_t$ contains one error per component.
 
 Each episode starts from $\boldsymbol{\theta}_0 = \bar{\boldsymbol{\theta}}$ and $\mathbf{P}_0 = \delta \mathbf{I}$, so every adaptation begins from the readout that fits the training evaders best on average. For the first $H$ steps no target is available yet, and the readout stays at $\bar{\boldsymbol{\theta}}$. In directions of the feature space that the evader does not excite, Eq.~\eqref{eq:rls-P} divides $\mathbf{P}_t$ by $\lambda$ at every step, and the covariance grows without bound. To prevent this wind-up, $\mathbf{P}_t$ is rescaled after each update so that its trace does not exceed its initial value $\delta \cdot 33$.
 
@@ -235,12 +230,12 @@ The two parameters were tuned once, on the validation environments, over $\delta
     \begin{center}
         \input{figures/tikz/m_rls_timing}
     \end{center}
-    \caption[Timing of the delayed RLS update]{Timing of the online update. The prediction $\hat{\mathbf{y}}_{t-H}$ made at step $t - H$ is checked at step $t$, when the evader's velocity $\mathbf{v}^E_t$ has been observed, and the error updates the readout. The update therefore lags the evader's behavior by at least $H \Delta t = 0.2\,\text{s}$.}
+    \caption[Timing of the delayed RLS update]{Timing of the online update. The features used for the prediction at step $t-H$ are stored until step $t$, when the evader's observed velocity $\mathbf{v}^E_t$ provides the target $\mathbf{y}_{t-H}$. RLS uses that target and the stored features to update the current readout. The update therefore lags the evader's behavior by at least $H \Delta t = 0.2\,\text{s}$.}
     \label{fig:rls-timing}
 \end{figure}
 
 \paragraph{Why recursive least squares.}
-RLS computes, at every step, the exact solution of the exponentially weighted least-squares problem for the readout, given all past targets \cite{haykinAdaptiveFilterTheory2014}. It is the estimator at the core of the self-tuning regulator of adaptive control (Section~\ref{sec:bg_quad}). We use it for three reasons, which Yoshimura and Tanaka give for an RLS readout in online-adaptive reinforcement learning \cite{yoshimuraOnlineAdaptiveReinforcement2026a}:
+We use RLS for three reasons, which Yoshimura and Tanaka give for an RLS readout in online-adaptive reinforcement learning \cite{yoshimuraOnlineAdaptiveReinforcement2026a}:
 \begin{enumerate}
     \item \textbf{Fast convergence.} As a second-order method, RLS converges within a few updates, without a step size to choose \cite{haykinAdaptiveFilterTheory2014}.
     \item \textbf{No backpropagation at deployment.} Only the linear readout is updated, so the on-board computation is a fixed sequence of small matrix products with $\mathbf{P}_t$, about $2 \cdot 33^2 \approx 2200$ multiply--adds per update. Adapting the network itself, as test-time training methods do, would instead require a backward pass through the basis, whose weights number about $3.2 \times 10^4$, at every step. Yoshimura and Tanaka measured this difference for their own networks: their RLS readout needed $0.27\,\text{ms}$ per step, against $0.61\,\text{ms}$ for a backpropagation-based test-time method \cite{yoshimuraOnlineAdaptiveReinforcement2026a}. We did not time our implementation.
@@ -249,7 +244,7 @@ RLS computes, at every step, the exact solution of the exponentially weighted le
 RLS still needs parameters, $\delta$ and $\lambda$, but they were tuned once offline rather than per evader. Yoshimura and Tanaka also note RLS's main weakness, sensitivity to noise. We did not compare RLS with other adaptation laws or with a recurrent estimator under the final training protocol, and this is a limitation of the design.
 
 \paragraph{Sensitivity to sensor noise.}
-Earlier experiments with the fixed evader pool tested the estimator with sensor noise added to the pursuer's observations at evaluation, for policies trained without noise. A finite difference of noisy velocities collapsed (neutralization $0.94 \to 0.33$ against the training evaders), while the learned estimator with RLS held $0.80$ and outperformed the frozen estimator. Two caveats limit this evidence. First, in those noisy evaluations the frozen learned opponents also received noisy observations, which is a defect of the evaluation code. Second, the robustness did not carry over to self-play under the earlier rules. This thesis therefore evaluates all policies without sensor noise and does not claim noise robustness.
+Earlier experiments with the fixed evader pool tested the estimator with sensor noise added to the pursuer's observations at evaluation, for policies trained without noise. A finite difference of noisy velocities collapsed (neutralization $0.94 \to 0.33$ against the training evaders), while the learned estimator with RLS held $0.80$ and outperformed the frozen estimator. Two caveats limit this evidence. First, in those noisy evaluations the frozen learned opponents also received noisy observations, which is a defect of the evaluation code. Second, the robustness did not carry over to self-play under the earlier rules. We therefore evaluates all policies without sensor noise and does not claim noise robustness.
 
 %% -------------------------------------------------------------------
 \section{Population Self-Play}

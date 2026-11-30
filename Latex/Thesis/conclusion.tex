@@ -6,7 +6,7 @@
 \label{ch:conclusion}
 
 \noindent
-This thesis studied one-versus-one quadrotor pursuit--evasion in simulation, with pursuers and evaders trained by population self-play. It gave the pursuer a learned estimate of the evader's mean acceleration over the next $0.2\,\text{s}$, produced by a basis network trained offline and a linear readout adapted online by RLS during both training and deployment.  We compared our results with Roncero et al. AMSPBH pursuer policy \cite{ronceroLearnedControllersAgile2026}. This chapter summarizes the answers to the three research questions, restates the contributions and outlines future work.
+We studied one-versus-one quadrotor pursuit--evasion in simulation, with pursuers and evaders trained by population self-play. It gave the pursuer a learned estimate of the evader's mean acceleration over the next $0.2\,\text{s}$, produced by a basis network trained offline and a linear readout adapted online by RLS during both training and deployment.  We compared our results with Roncero et al. AMSPBH pursuer policy \cite{ronceroLearnedControllersAgile2026}. This chapter summarizes the answers to the three research questions, restates the contributions and outlines future work.
 
 %% -------------------------------------------------------------------
 \section{Summary of Findings}
@@ -24,7 +24,7 @@ Taken together, the results support the thesis statement with its qualifiers. Th
 \section{Contributions}
 \label{sec:conc-contrib}
 \noindent
-The thesis makes three contributions.
+We summarize our makes three contributions as below,
 \begin{enumerate}
     \item \textbf{Online adaptation of a learned opponent estimate in adversarial pursuit.} Online adaptation of a learned estimator of the opponent, used during training and at deployment, improved the pursuer's capture of opponents that change strategy and, within the same budget, lowered its exploitability in its own training game. Most of this effect comes from adapting the estimate during training. The evaluation includes a measurement of exploitability for population self-play pursuers, which the studies reviewed in Chapter~\ref{ch:related} do not report, and it found the AMSPBH pursuer exploitable on every seed.
     \item \textbf{A learned estimator with an online adaptation layer for drone interception.} The estimator predicts the acceleration of a learned quadrotor evader, rather than its trajectory, from a learned basis with a linear readout adapted by RLS, and supplies the estimate as an input to an RL pursuit policy (Chapter~\ref{ch:method}).
@@ -44,7 +44,7 @@ Driving both the policy and the estimator from these measurements changes what t
 
 \textbf{Online learners other than RLS.} The RLS configuration used here moves the readout only slightly within an episode (Section~\ref{sec:disc-rls}). Faster forgetting, a larger initial covariance or a different adaptation law, such as the composite adaptation of Neural-Fly \cite{oconnellNeuralFlyEnablesRapid2022}, may follow a switching evader more closely. Whether a faster-moving estimate helps the policy, or only makes its input less stable, needs to be tested in full self-play.
 
-\textbf{Both sides of the equilibrium condition.} This thesis measures only the evader side of the equilibrium condition, at the final stage, and as an outcome proxy. Training a new pursuer against each frozen final evader would measure the pursuer side, and evaluating each final pursuer against the evader actually paired with it would turn the outcome proxy into a gap, together giving an estimate of NashConv (Section~\ref{sec:bg_marl}). Repeating the measurement at several stages would show how fast each method approaches an equilibrium, not only how close it gets within one budget.
+\textbf{Both sides of the equilibrium condition.} We measures only the evader side of the equilibrium condition, at the final stage, and as an outcome proxy. Training a new pursuer against each frozen final evader would measure the pursuer side, and evaluating each final pursuer against the evader actually paired with it would turn the outcome proxy into a gap, together giving an estimate of NashConv (Section~\ref{sec:bg_marl}). Repeating the measurement at several stages would show how fast each method approaches an equilibrium, not only how close it gets within one budget.
 
 \textbf{More training seeds.} Self-play outcomes vary strongly between seeds, as Roncero et al.\ also observe \cite{ronceroLearnedControllersAgile2026}, and several results in this thesis are consistent on two seeds but not on the third. More seeds would make the decision rule less sensitive to a single campaign and would allow statistical tests in place of descriptive comparisons.
 

@@ -14,7 +14,7 @@ This chapter introduces the control, learning, and game-theoretic foundations us
 \subsection{Newton--Euler Dynamics}
 \label{sec:bg_quad_dyn}
 \noindent
-A quadrotor is an under-actuated rigid body actuated by four rotors. Let $\mathcal{W}$ be an inertial world frame and $\mathcal{B}$ a body-fixed frame. Its position and velocity in $\mathcal{W}$ are $\mathbf{p},\mathbf{v}\in\mathbb{R}^3$, its attitude is represented by unit quaternion $\mathbf{q}$ and rotation matrix $\mathbf{R}(\mathbf{q})$, and its body angular velocity is $\boldsymbol{\omega}\in\mathbb{R}^3$. With rotor speeds $\boldsymbol{\Omega}\in\mathbb{R}^4$, a standard Newton--Euler model is \cite{mahonyMultirotorAerialVehicles2012,hanoverAutonomousDroneRacing2024}
+A quadrotor is an under-actuated rigid body actuated by four rotors. Let $\mathcal{W}$ be an inertial world frame and $\mathcal{B}$ a body-fixed frame. Its position and velocity in $\mathcal{W}$ are $\mathbf{p},\mathbf{v}\in\mathbb{R}^3$, its attitude is represented by unit quaternion $\mathbf{q}$ and rotation matrix $\mathbf{R}(\mathbf{q})$, and its body angular velocity is $\boldsymbol{\omega}\in\mathbb{R}^3$. With rotor speeds $\boldsymbol{\Omega}\in\mathbb{R}^4$, a standard Newton--Euler model for a quadcopter is \cite{mahonyMultirotorAerialVehicles2012,hanoverAutonomousDroneRacing2024}
 \begin{equation}
     \begin{bmatrix}
         \dot{\mathbf{p}}          \\
@@ -35,7 +35,7 @@ A quadrotor is an under-actuated rigid body actuated by four rotors. Let $\mathc
     \end{bmatrix},
     \label{eq:quad_dyn}
 \end{equation}
-where $m$ is the mass, $\mathbf{I}_{\mathrm{b}}$ the body inertia matrix, $\otimes$ denotes quaternion multiplication, and $\mathbf{g}=[0,0,-g]^\top$. The propellers generate collective thrust and body torque, and $\mathbf{f}_{\mathrm{aero}}$ groups aerodynamic forces such as rotor drag. The motor model has time constant $\tau_{\mathrm{mot}}$. Each rotor's thrust is approximately proportional to the square of its speed, and the four thrusts combine into total thrust and torque according to rotor geometry \cite{mahonyMultirotorAerialVehicles2012}.
+where $m$ is the mass, $\mathbf{I}_{\mathrm{b}}$ the body inertia matrix, $\otimes$ denotes quaternion multiplication, and $\mathbf{g}=[0,0,-g]^\top$, where $g=9.81\, \mathrm{m/s^2}$. The propellers generate collective thrust and body torque, and $\mathbf{f}_{\mathrm{aero}}$ groups aerodynamic forces such as rotor drag. The motor model has time constant $\tau_{\mathrm{mot}}$. Each rotor's thrust is approximately proportional to the square of its speed, and the four thrusts combine into total thrust and torque according to rotor geometry \cite{mahonyMultirotorAerialVehicles2012}.
 
 All propellers push along the body Z-axis. The vehicle therefore cannot directly command lateral acceleration, because it have to tilt the thrust vector to accelerate sideways. This couples attitude and translation and makes aggressive maneuvers dependent on both rotational authority and available thrust. Quadrotor models are differentially flat under common assumptions, so position and heading trajectories can be used to calculate corresponding thrust and attitude references.
 
@@ -57,7 +57,7 @@ The proportional--integral--derivative (PID) controller is a widely used feedbac
 \end{equation}
 where $K_p,K_i,K_d$ weight proportional, integral, and derivative action \cite{astromAdvancedPIDControl2006,angPIDControlSystem2005}. Proportional action reacts to current error, integral action removes steady-state error, and derivative action adds damping. Implementations typically filter the derivative term because differentiation amplifies measurement noise and limit the integrator when actuators saturate to prevent windup.
 
-On a quadrotor, PID loops are commonly nested according to the response speed of the physical system. An outer position loop produces a velocity reference, this velocity reference is then passed on to the velocity controller to produce a desired acceleration and thrust direction. An attitude loop tracks that direction and provides body-rate references. Finally, an inner angular-rate loop produces torque or motor commands. The inner loop must respond faster than the outer loops for this separation to be useful. This architecture is reflected in widely used flight-control stacks such as PX4 \cite{meierPX4NodebasedMultithreaded2015} and Crazyflie \cite{forsterSystemIdentificationCrazyflie2015}. A learned controller need not replace every loop; the point at which it enters the cascade determines which dynamics it must handle.
+On a quadrotor, PID controller are commonly nested according to the response speed of the physical system. An outer position controller produces a velocity reference, this velocity reference is then passed on to the velocity controller to produce a desired acceleration and thrust direction. An attitude controller tracks that direction and provides body-rate references. Finally, an inner angular-rate loop produces torque or motor commands. The inner loop must respond faster than the outer loops for this separation to be useful. This architecture is reflected in widely used flight-control stacks such as PX4 \cite{meierPX4NodebasedMultithreaded2015} and Crazyflie \cite{forsterSystemIdentificationCrazyflie2015}. A learned controller does not need to replace every loop, only the point at which it enters the cascade determines which dynamics it must handle.
 
 \begin{figure}[t]
     \begin{center}
@@ -69,43 +69,34 @@ On a quadrotor, PID loops are commonly nested according to the response speed of
 
 \subsection{Geometric and Adaptive Control}
 \noindent
-Euler-angle controllers are convenient near hover but introduce coordinate singularities. Geometric control formulates attitude directly on the rotation group $SO(3)$ and rigid-body motion on $SE(3)$, avoiding a local angle parameterization. Lee et al.\ derive tracking controllers with an almost-global region of attraction, and subsequent trajectory-tracking work combines geometric feedback with minimum-snap references and aerodynamic feedforward \cite{leeGeometricTrackingControl2010,mellingerMinimumSnapTrajectory2011,faesslerDifferentialFlatnessQuadrotor2018}. These methods address tracking when the dynamics are sufficiently well modeled. However, it did not manage well under unmodeled wind, payload variation, and other disturbances.
+Euler-angle controllers are convenient to implement, but introduce coordinate singularities. Geometric control formulates attitude directly on the rotation group $SO(3)$ and rigid-body motion on $SE(3)$, avoiding a local angle parameterization. Lee et al.\ derive tracking controllers with an almost-global region of attraction, and subsequent trajectory-tracking work combines geometric feedback with minimum-snap references and aerodynamic feedforward \cite{leeGeometricTrackingControl2010,mellingerMinimumSnapTrajectory2011,faesslerDifferentialFlatnessQuadrotor2018}. These methods address tracking when the dynamics are sufficiently well modeled. However, it did not manage well under unmodeled wind, payload variation, and other disturbances.
 
 Adaptive controllers updates the controller parameters itself from observing the tracking error of the current state with the reference model. In model-reference adaptive control (MRAC), a reference model specifies the desired response and controller parameters change online to reduce the discrepancy between the plant and that response. A self-tuning regulator (STR) instead estimates unknown plant parameters online and recalculates a controller from the updated model. An STR therefore separates identification from control synthesis. Recursive least squares is a standard way to update an adaptive controller efficiently as new data arrive \cite{haykinAdaptiveFilterTheory2014}.
 
-To see the RLS recursion, let $\bar{\boldsymbol{\phi}}_t\in\mathbb{R}^d$ be a feature vector and let $\mathbf{y}_t\in\mathbb{R}^q$ be a target from the reference model. A linear readout $\boldsymbol{\theta}\in\mathbb{R}^{q\times d}$ predicts the current target $\boldsymbol{\theta}\bar{\boldsymbol{\phi}}_t$. With forgetting factor $\lambda\in(0,1]$, exponentially weighted least squares minimizes
+RLS estimates the unknown parameters of a system recursively, updating them as new observations arrive. Let $\bar{\boldsymbol{\phi}}_t\in\mathbb{R}^d$ be a feature vector and let $\mathbf{y}_t\in\mathbb{R}^q$ be an observed target. A linear readout $\boldsymbol{\theta}\in\mathbb{R}^{q\times d}$ predicts the current target $\boldsymbol{\theta}\bar{\boldsymbol{\phi}}_t$. With forgetting factor $\lambda\in(0,1]$, the data-fit term of the exponentially weighted least-squares objective is
 \[
     \sum_{i=1}^{t}\lambda^{t-i}
     \left\|\mathbf{y}_i-\boldsymbol{\theta}
     \bar{\boldsymbol{\phi}}_i\right\|^2.
 \]
-The normal equations use the feature information matrix
-$\mathbf{R}_t=\lambda\mathbf{R}_{t-1}
-    +\bar{\boldsymbol{\phi}}_t\bar{\boldsymbol{\phi}}_t^\top$ and the
-cross-correlation matrix
-$\mathbf{C}_t=\lambda\mathbf{C}_{t-1}
-    +\mathbf{y}_t\bar{\boldsymbol{\phi}}_t^\top$, and the batch solution is
-$\boldsymbol{\theta}_t=\mathbf{C}_t\mathbf{R}_t^{-1}$. Define the covariance
-$\mathbf{P}_t=\mathbf{R}_t^{-1}$. Applying the matrix inversion lemma gives
-the recursive gain and covariance updates, and updating the readout with
-the prediction residual gives
+Applying the matrix inversion lemma gives the recursive gain and covariance updates, and updating the readout with the prediction residual gives
 \begin{align}
     \mathbf{e}_t          & =
     \mathbf{y}_t-\boldsymbol{\theta}_{t-1}
-    \bar{\boldsymbol{\phi}}_t,                               \\
+    \bar{\boldsymbol{\phi}}_t, \label{eq:rls-e}              \\
     \mathbf{k}_t          & =
     \frac{\mathbf{P}_{t-1}\bar{\boldsymbol{\phi}}_t}
     {\lambda+\bar{\boldsymbol{\phi}}_t^\top
-        \mathbf{P}_{t-1}\bar{\boldsymbol{\phi}}_t},          \\
+    \mathbf{P}_{t-1}\bar{\boldsymbol{\phi}}_t}, \label{eq:rls-k} \\
     \boldsymbol{\theta}_t & =
-    \boldsymbol{\theta}_{t-1}+\mathbf{e}_t\mathbf{k}_t^\top, \\
+    \boldsymbol{\theta}_{t-1}+\mathbf{e}_t\mathbf{k}_t^\top, \label{eq:rls-theta} \\
     \mathbf{P}_t          & =
     \frac{1}{\lambda}
     \left(\mathbf{P}_{t-1}
     -\mathbf{k}_t\bar{\boldsymbol{\phi}}_t^\top
-    \mathbf{P}_{t-1}\right).
+    \mathbf{P}_{t-1}\right). \label{eq:rls-P}
 \end{align}
-Here $\mathbf{k}_t$ is the RLS gain, and $\mathbf{P}_t$ tracks uncertainty in the linear fit. When $\lambda=1$, all observations have equal weight, while a smaller $\lambda$ discounts older observations and permits tracking a changing process. The thesis initializes this covariance as $\mathbf{P}_0=\delta\mathbf{I}$, with $\delta>0$, and uses the same notation and readout update in Section~\ref{sec:rls}. RLS thus provides an adaptive linear layer without repeatedly solving the full batch problem. Its role here is not to adapt the quadrotor's flight dynamics but to adapt a predictor of the other vehicle.
+Here $\mathbf{k}_t$ is the RLS gain, and $\mathbf{P}_t$ tracks uncertainty in the linear fit. With a finite initial covariance, the objective also includes a regularization term centered on the initial readout and weighted by $\lambda^t$. When $\lambda=1$, all observations have equal weight, while a smaller $\lambda$ discounts older observations and permits tracking a changing process. We initialize this covariance as $\mathbf{P}_0=\delta\mathbf{I}$, with $\delta>0$, and use the same notation and readout update in Section~\ref{sec:rls}. RLS thus provides an adaptive linear layer without repeatedly solving the full batch problem. Its role here is not to adapt the quadrotor's flight dynamics but to adapt a predictor of the other vehicle.
 
 \begin{figure}[t]
     \begin{center}
@@ -356,7 +347,7 @@ pursuit--evasion.
     \begin{center}
         \input{figures/tikz/bg_population}
     \end{center}
-    \caption[Population self-play with Hedge sampling]{Population self-play. Each learner is trained against frozen opponents sampled from the opposing population using a challenge-weighted distribution, and the updated policy is added to its own population.}
+    \caption[Population self-play with Hedge sampling]{Alternating population self-play, progressing from left to right. Each stage starts from the latest policy of the learning role, evaluates it against every frozen opponent, and uses Hedge probabilities (Eq.~\eqref{eq:bg_hedge}) to sample opponents for PPO. The trained policy is appended to its role's population, retaining older policies, and becomes available as a frozen opponent in the next stage. $\Pi^P$ and $\Pi^E$ denote the pursuer and evader populations.}
     \label{fig:bg-population}
 \end{figure}
 
@@ -500,7 +491,7 @@ brushless quadrotors. The policies use memoryless networks, and the authors
 identify online adaptation as a possible response to different strategies
 across training seeds. Their study motivates population self-play as a
 direct baseline, but it does not report an attacker-trained exploitability
-measure. The thesis uses AMSPBH as its direct comparison method and
+measure. We used AMSPBH as its direct comparison method and
 reimplements the protocol rather than reusing the authors' released policy.
 
 AgilePE by Tang et al.\ combines self-play, PFSP, and CTBR in an autonomous
@@ -618,7 +609,7 @@ real pursuer flying against a simulated target (hardware in the loop).
             Gavin and Bronz (3v1) & Learned       & None           & No                & No                      & No                   \\
             OPEN                  & Scripted      & Prediction     & No                & No                      & Yes                  \\
             PSTO                  & Scripted      & Prediction     & No                & No                      & Yes                  \\
-            This thesis           & Learned       & Prediction     & Yes               & Yes                     & No                   \\
+            Ours                  & Learned       & Prediction     & Yes               & Yes                     & No                   \\
             \hline\hline
         \end{tabular}
     \end{center}

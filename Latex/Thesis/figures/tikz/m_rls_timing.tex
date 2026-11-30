@@ -14,7 +14,7 @@
     % observation and update at t
     \node[rblk, text width=54mm, above=8mm of b, anchor=south, xshift=-14mm] (upd) {observe $\mathbf{v}^E_t$, so $\mathbf{y}_{t-H} = \mathbf{v}^E_t - \mathbf{v}^E_{t-H}$\\error $\mathbf{e}_t$ updates $\boldsymbol{\theta}_t$, then predict $\hat{\mathbf{y}}_t$};
     \draw[arr] (upd.south -| b) -- (b);
-    \draw[darr, rcol] (pred.east) -- node[lbl, above, text=rcol] {checked $H$ steps later} (upd.west);
+    \draw[darr, rcol] (pred.east) -- node[lbl, above, text=rcol] {stored features} (upd.west);
     % horizon brace
     \draw[decorate, decoration={brace, mirror, amplitude=5pt}, ink] ($(a)+(0,-0.55)$) -- node[lbl, below=5pt] {$H\,\Delta t = 10 \times 0.02\,\text{s} = 0.2\,\text{s}$: every update lags the evader by at least this} ($(b)+(0,-0.55)$);
 \end{tikzpicture}

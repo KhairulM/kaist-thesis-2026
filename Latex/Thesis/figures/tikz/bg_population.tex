@@ -1,25 +1,26 @@
-%% Figure 2.5: population self-play with challenge-weighted (Hedge) sampling.
-\begin{tikzpicture}[node distance=6mm]
-    % populations
-    \foreach \k/\t in {0/{\pi^P_0}, 1/{\pi^P_1}, 2/{\cdots}, 3/{\pi^P_{g-2}}} {
-        \node[pblk, minimum width=15mm, minimum height=6mm, inner sep=1pt] (P\k) at (0,-\k*0.85) {$\t$};
-    }
-    \node[lbl, text=pcol, above=1mm of P0] {pursuer population $\Pi^P$};
-    \foreach \k/\t in {0/{\pi^E_0}, 1/{\pi^E_1}, 2/{\cdots}, 3/{\pi^E_{g-1}}} {
-        \node[eblk, minimum width=15mm, minimum height=6mm, inner sep=1pt] (E\k) at (10.6,-\k*0.85) {$\t$};
-    }
-    \node[lbl, text=ecol, above=1mm of E0] {evader population $\Pi^E$};
-    % one stage of a learning pursuer
-    \node[blk, text width=54mm] (ev) at (5.3,0.1) {1. Evaluate the learner against every\\evader $j$ and compute its challenge $c_j$};
-    \node[blk, text width=54mm, below=5mm of ev] (hd) {2. Hedge sampling\\[1pt] $p_j=\dfrac{\gamma_h}{N}+(1-\gamma_h)\dfrac{c_j^{\eta}}{\sum_\ell c_\ell^{\eta}}$};
-    \node[pblk, text width=54mm, below=5mm of hd] (tr) {3. Train the learner $\pi^P_g$ with PPO\\against frozen evaders $\pi^E_j \sim p$};
-    \draw[arr] (ev) -- (hd);
-    \draw[arr] (hd) -- (tr);
-    \coordinate (ecol-x) at ($(E0.west)+(-4mm,0)$);
-    \draw[line width=0.6pt, ecol] (E0.west) -- (ecol-x) -- (ecol-x |- E3.west) -- (E3.west);
-    \foreach \k in {1,2} \draw[line width=0.6pt, ecol] (E\k.west) -- (ecol-x |- E\k.west);
-    \draw[arr, ecol] (ecol-x |- ev) -- (ev.east);
-    \draw[arr, ecol] (ecol-x |- tr) -- (tr.east);
-    \draw[arr, pcol] (tr.west) -| node[lbl, pos=0.3, below, text=pcol] {4. append $\pi^P_g$} (P3.south);
-    \node[lbl, text=ink!80, below=6mm of tr] {In the next stage the roles swap: an evader learns against frozen pursuers.};
+%% Figure 2.5: alternating population self-play with Hedge sampling.
+\begin{tikzpicture}
+    \node[pblk, text width=40mm, minimum height=34mm] (sp) {
+        \textbf{Stage $g$ (odd)}\\
+        \textbf{Train pursuer $\pi^P_g$}\\[4pt]
+        Frozen evaders $\Pi^E$\\
+        (all retained policies)\\[4pt]
+        Append $\pi^P_g$ to $\Pi^P$};
+    \node[eblk, text width=40mm, minimum height=34mm, right=6mm of sp] (se) {
+        \textbf{Stage $g+1$ (even)}\\
+        \textbf{Train evader $\pi^E_{g+1}$}\\[4pt]
+        Frozen pursuers $\Pi^P$\\
+        (including $\pi^P_g$)\\[4pt]
+        Append $\pi^E_{g+1}$ to $\Pi^E$};
+    \node[pblk, text width=40mm, minimum height=34mm, right=6mm of se] (sn) {
+        \textbf{Stage $g+2$ (odd)}\\
+        \textbf{Train pursuer $\pi^P_{g+2}$}\\[4pt]
+        Frozen evaders $\Pi^E$\\
+        (including $\pi^E_{g+1}$)\\[4pt]
+        Append $\pi^P_{g+2}$ to $\Pi^P$};
+    \node[lbl, right=5mm of sn] (more) {$\cdots$};
+
+    \draw[arr] (sp.east) -- (se.west);
+    \draw[arr] (se.east) -- (sn.west);
+    \draw[arr] (sn.east) -- (more.west);
 \end{tikzpicture}
