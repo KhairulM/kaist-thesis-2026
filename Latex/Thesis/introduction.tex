@@ -7,7 +7,7 @@
 
 \begin{figure}[t]
     \begin{center}
-        \includegraphics[width=\linewidth]{figures/drone_interception_diagram.png}
+        \includegraphics[width=0.8\linewidth,keepaspectratio]{figures/drone_interception_diagram.png}
     \end{center}
     \caption[Drone interception using Crazyflie drone]{Illustration of drone interception using Crazyflie drone}
     \label{fig:drone-interception-diagram}
@@ -59,9 +59,9 @@ Apart from the cross-campaign evaders, which come from other campaigns under the
 The main results, after 26 training stages, are as follows.
 \begin{itemize}
     \item \textbf{Switching evaders.} After the evader switches strategy, the RLS-trained pursuer captures it in $71\%$ of episodes on average, against $59\%$ for AMSPBH, and captures more often on every seed. Counting failures as the full episode length, it captures in $10.0\,\text{s}$ on average, against $14.6\,\text{s}$. The gain also appears against each evader without a switch, so it reflects better pursuit of these evaders in general, not a specific response to the switch.
-    \item \textbf{Generalization.} Against held-out evaders, its neutralization rate is $0.035$ below AMSPBH's on average and lower on two of three seeds, a difference we treat as practically no loss.
-    \item \textbf{Exploitability.} An attacker trained against AMSPBH under its own rules avoids neutralization in $37\%$ of episodes on average, and AMSPBH is exploitable on every seed. Against the RLS-trained pursuer, its own-rules attacker avoids neutralization in only $5\%$, so a best-responding evader gains little against it. Because the game is general-sum, this shows how close each pursuer is to an equilibrium of its own game, not that it is harder to beat for opponents that pursue other objectives.
-    \item \textbf{Where the benefits come from.} A pursuer trained under our rules for the same budget but without the estimator is neither less exploitable than AMSPBH nor better against switching evaders, so the gains come from the estimator with RLS rather than from our rules. Training with RLS raises the neutralization rate after a switch by $0.156$ over training with the readout frozen. Running RLS live at deployment, compared with freezing it, adds only $0.009$, although the gain is positive on every seed.
+    \item \textbf{Generalization.} Against held-out evaders, its neutralization rate only differs by $0.035$ with AMSPBH's on average. A difference we treat as practically no loss.
+    \item \textbf{Exploitability.} An attacker trained against AMSPBH under its own rules avoids neutralization in $37\%$ of episodes on average, and AMSPBH is exploitable on every seed. Against the RLS-trained pursuer, its own-rules attacker avoids neutralization in only $5\%$, so a best-responding evader gains little against it. Because the game is general-sum, this shows how close each pursuer is to an equilibrium of its own game.
+    \item \textbf{Where the benefits come from.} A pursuer trained under our rules for the same budget but without the estimator is neither less exploitable than AMSPBH nor better against switching evaders, so the gains come from the estimator with RLS rather than from our rules. Training with RLS raises the neutralization rate after a switch by $0.156$ over training with the readout frozen. Running RLS live at deployment, compared with freezing it, adds only $0.009$.
 \end{itemize}
 
 %% -------------------------------------------------------------------
@@ -70,8 +70,8 @@ The main results, after 26 training stages, are as follows.
 \noindent
 This thesis makes three contributions.
 \begin{enumerate}
-    \item \textbf{Online adaptation of a learned opponent estimate in adversarial pursuit.} It shows that online adaptation of a learned estimator of the opponent, applied during training and at deployment, can improve a pursuer's performance against opponents that change strategy and, within the same training budget, bring self-play closer to an equilibrium of its training game, as measured by exploitability. The evidence includes a measurement of exploitability for population self-play pursuers, which the reviewed studies do not report.
-    \item \textbf{A learned estimator with an online adaptation layer for drone interception.} It presents an estimator that predicts the acceleration of a learned quadrotor evader, rather than its trajectory, from a learned basis with a linear readout adapted by RLS, and supplies the estimate as an input to an RL pursuit policy.
+    \item \textbf{Online adaptation of an opponent model in adversarial pursuit.} It shows that online adaptation for a learned model of the opponent, applied during training and at deployment, can improve a pursuer's performance against opponents that change strategy and, within the same training budget, bring self-play closer to an equilibrium of its training game, as measured by exploitability. The evidence includes a measurement of exploitability for population self-play pursuers, which the reviewed studies do not report.
+    \item \textbf{A learned acceleration estimator for drone interception.} It presents an estimator that predicts the acceleration of a learned quadrotor evader, rather than its trajectory, from a learned basis with a linear readout adapted by RLS, and supplies the estimate as an input to an RL pursuit policy.
     \item \textbf{Evidence for those building autonomous drone interceptors.} It reports, per seed, where the gains come from, where they stop holding and how the estimator's accuracy changes during self-play, so that builders of autonomous interceptors can judge which parts to adopt.
 \end{enumerate}
 
@@ -79,4 +79,10 @@ This thesis makes three contributions.
 \section{Thesis Organization}
 \label{sec:intro-org}
 \noindent
-Chapter~\ref{ch:related} gives the background the thesis relies on, from quadrotor dynamics, adaptive control and RLS to reinforcement learning, Markov games, exploitability and population self-play, and reviews autonomous drone interception. Chapter~\ref{ch:method} defines the pursuit--evasion game, the learned acceleration estimator with online RLS adaptation, and the population self-play procedure. Chapter~\ref{ch:results} describes the experiments, answers the three research questions and discusses the results and their limitations. Chapter~\ref{ch:conclusion} summarizes the findings and outlines future work.
+The thesis is organize as follows:
+\begin{itemize}
+    \item \textbf{Chapter~\ref{ch:related}} gives the background the thesis relies on, from quadrotor dynamics, adaptive control and RLS to reinforcement learning, Markov games, exploitability and population self-play, and reviews autonomous drone interception.
+    \item \textbf{Chapter~\ref{ch:method}} defines the pursuit--evasion game, the learned acceleration estimator with online RLS adaptation, and the population self-play procedure.
+    \item \textbf{Chapter~\ref{ch:results}} describes the experiments, answers the three research questions and discusses the results and their limitations.
+    \item \textbf{Chapter~\ref{ch:conclusion}} summarizes the findings and outlines future work.
+\end{itemize}
