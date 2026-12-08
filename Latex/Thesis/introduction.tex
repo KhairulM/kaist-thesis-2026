@@ -6,10 +6,28 @@
 \label{ch:intro}
 
 \begin{figure}[t]
-    \begin{center}
-        \includegraphics[width=0.8\linewidth,keepaspectratio]{figures/drone_interception_diagram.png}
-    \end{center}
-    \caption[Drone interception using Crazyflie drone]{Illustration of drone interception using Crazyflie drone}
+    \centering
+    \definecolor{pursuerblue}{RGB}{0,125,255}
+    \definecolor{evaderred}{RGB}{255,0,0}
+    \definecolor{interceptgold}{RGB}{251,202,65}
+    \begin{tikzpicture}
+        \node[anchor=south west, inner sep=0] (img) at (0,0)
+            {\includegraphics[width=0.8\linewidth,keepaspectratio]{figures/drone_interception_test.png}};
+        \node[anchor=north east, fill=white, fill opacity=0.85, text opacity=1,
+              draw=black!40, rounded corners=2pt, inner sep=3pt, font=\footnotesize]
+            at ([xshift=-4pt,yshift=-4pt]img.north east) {%
+            \begin{tabular}{@{}l@{\hspace{4pt}}l@{}}
+                \tikz[baseline=-0.6ex]{\draw[pursuerblue, thick, -stealth] (0,0) -- (0.6,0);
+                    \draw[pursuerblue, thick] (0.22,0) circle (0.09);} & Pursuer \\
+                \tikz[baseline=-0.6ex]{\draw[evaderred, thick, -stealth] (0,0) -- (0.6,0);
+                    \draw[evaderred, thick] (0.22,0) circle (0.09);} & Evader \\
+                \tikz[baseline=-0.6ex]{\filldraw[fill=interceptgold, draw=interceptgold!70!black, sharp corners, line join=miter, shift={(0.3,0)}]
+                    (90:0.15) -- (126:0.06) -- (162:0.15) -- (198:0.06) -- (234:0.15) -- (270:0.06)
+                    -- (306:0.15) -- (342:0.06) -- (18:0.15) -- (54:0.06) -- cycle;} &
+                    Interception point ($t_0 + 4$\,s)
+            \end{tabular}};
+    \end{tikzpicture}
+    \caption[Drone interception using Crazyflie drone]{Drone interception with Crazyflie quadrotors.}
     \label{fig:drone-interception-diagram}
 \end{figure}
 

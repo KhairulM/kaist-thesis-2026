@@ -200,6 +200,21 @@
   file = {/home/user/Zotero/storage/VINPZNWS/Feng et al. - 2026 - Multi-agent embodied AI advances and future directions.pdf}
 }
 
+@phdthesis{forsterSystemIdentificationCrazyflie2015,
+  type = {Bachelor's Thesis},
+  title = {System {{Identification}} of the {{Crazyflie}} 2.0 {{Nano Quadrocopter}}},
+  author = {F{\"o}rster, Julian},
+  year = 2015,
+  month = aug,
+  eprint = {20.500.11850/214143},
+  eprinttype = {hdl},
+  doi = {10.3929/ethz-b-000214143},
+  urldate = {2026-11-29},
+  langid = {english},
+  school = {ETH Zurich},
+  file = {/home/user/Zotero/storage/2HN4S4YH/Förster - 2015 - System Identification of the Crazyflie 2.0 Nano Quadrocopter.pdf}
+}
+
 @misc{gaoNVIDIAIsaacSim2026,
   title = {{{NVIDIA Isaac Sim}}: {{Enabling Scalable}}, {{GPU-Accelerated Simulation}} for {{Robotics}}},
   shorttitle = {{{NVIDIA Isaac Sim}}},
@@ -706,6 +721,23 @@
   file = {/home/user/Zotero/storage/2D2I4NBZ/Roncero et al. - 2026 - Learned Controllers for Agile Quadrotors in Pursuit-Evasion Games.pdf;/home/user/Zotero/storage/K32ZMSU9/2506.html}
 }
 
+@misc{ronceroLearnedControllersAgile2026a,
+  title = {Learned {{Controllers}} for {{Agile Quadrotors}} in {{Pursuit-Evasion Games}}},
+  author = {Roncero, Alejandro Sanchez and Cai, Yixi and Andersson, Olov and Ogren, Petter},
+  year = 2026,
+  month = nov,
+  number = {arXiv:2506.02849},
+  eprint = {2506.02849},
+  primaryclass = {cs.RO},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2506.02849},
+  urldate = {2026-12-01},
+  abstract = {We study one-versus-one (1v1) quadrotor pursuit-evasion, where a pursuer and an evader are trained with reinforcement learning (RL). Direct adversarial RL tends to be unstable because opponent policies change during training, causing non-stationarity, forgetting, and strategy cycling. We propose Asynchronous Multi-Stage Population-Based training, inspired by Policy-Space Response Oracles (PSRO). Proximal Policy Optimization (PPO) trains responses against previously learned opponents held fixed during each stage. The uniform variant, AMSPB-U, samples opponents equally, while AMSPB-P combines hard prioritized fictitious self-play (PFSP) with uniform exploration to emphasize currently difficult opponents. In cross-evaluations against learned opponents, both variants improve pursuit-evasion balance over latest-opponent training. AMSPB-P scores highest while retaining competence against earlier strategies. Across varied starting positions and after larger-arena retraining, both population variants retain higher average success across the two roles than latest-opponent training. Hardware experiments with two 10 cm, approximately 40 g Crazyflie brushless quadrotors demonstrate zero-shot sim-to-real transfer against baseline controllers and learned adversaries across 42 flights. Recorded flights include captures of evaders reaching robust peak speeds of 3.31 m/s and accelerations of 17.95 m/s\textasciicircum 2, with pursuer flight speeds up to 4.87 m/s.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Computer Science - Robotics},
+  file = {/home/user/Zotero/storage/UX7TTR6J/Roncero et al. - 2026 - Learned Controllers for Agile Quadrotors in Pursuit-Evasion Games.pdf;/home/user/Zotero/storage/TENS3TRQ/2506.html}
+}
+
 @inproceedings{siAGenAdaptableGenerative2019,
   title = {{{AGen}}: {{Adaptable Generative Prediction Networks}} for {{Autonomous Driving}}},
   shorttitle = {{{AGen}}},
@@ -763,6 +795,24 @@
   howpublished = {arXiv:2608.14135},
   keywords = {Computer Science - Machine Learning,Computer Science - Robotics},
   file = {/home/user/Zotero/storage/MKJVC8M8/Tang et al. - 2026 - AgilePE Autonomous UAV Pursuit-Evasion via Self-Play Reinforcement Learning.pdf;/home/user/Zotero/storage/YA8G4LH6/2608.html}
+}
+
+@misc{tangAgilePEAutonomousUAV2026b,
+  title = {{{AgilePE}}: {{Autonomous UAV Pursuit-Evasion}} via {{Self-Play Reinforcement Learning}}},
+  shorttitle = {{{AgilePE}}},
+  author = {Tang, Wenhao and Chen, Tianyang and Cui, Zhejun and An, Boyuan and Chen, Jiayu and Zhang, Ruize and Liu, Huidong and Wu, Tianyue and Hu, Yanxi and Liao, Qingmin and Gao, Fei and Wang, Yu and Yu, Chao},
+  year = 2026,
+  month = nov,
+  number = {arXiv:2608.14135},
+  eprint = {2608.14135},
+  primaryclass = {cs.RO},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2608.14135},
+  urldate = {2026-12-07},
+  abstract = {Autonomous aerial pursuit-evasion couples low-level flight control with decisions about maintaining or breaking visual contact, while the changing opponent challenges policy learning. We present AgilePE, a system that integrates bilateral self-play, field-of-view (FOV)-limited control, and onboard deployment for quadrotor pursuit-evasion. Both agents map state observations directly to collective thrust and body-rate commands. A hardware-aligned simulator combines calibrated actuator response, targeted randomization, and smoothness regularization to support zero-shot transfer. Within this common task, we compare synchronous self-play, uniform-history fictitious self-play, and failure-prioritized fictitious self-play. At a matched per-role sample budget, synchronous self-play gives the best observed mean for each role across equally weighted learned opponent groups. Failure prioritization yields higher pursuer-side mean in-FOV rates than uniform sampling across the evaluated learned evader populations, while evader rankings depend on the opposing pursuer. Comparisons with three guidance baselines further demonstrate competitive learned-pursuer performance. Both learned policies execute onboard separate quadrotors at 60\textasciitilde Hz. Across ten physical trials in a bounded, obstacle-free motion-capture arena, all flights complete without crashes, with a mean in-FOV rate of \$0.641\textbackslash pm0.164\$ (mean \$\textbackslash pm\$ sample standard deviation across trials). Representative trajectories exhibit pursuit and flanking interactions.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Machine Learning,Computer Science - Robotics},
+  file = {/home/user/Zotero/storage/7PZMQQML/Tang et al. - 2026 - AgilePE Autonomous UAV Pursuit-Evasion via Self-Play Reinforcement Learning.pdf;/home/user/Zotero/storage/EZ2BR332/2608.html}
 }
 
 @article{tianMultiagentActorcriticTime2023,

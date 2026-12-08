@@ -1,0 +1,3 @@
+# LaTeX build outputs
+Latex/Thesis/main.*
+!Latex/Thesis/main.tex

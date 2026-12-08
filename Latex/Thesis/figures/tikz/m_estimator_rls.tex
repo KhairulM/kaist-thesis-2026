@@ -1,0 +1,61 @@
+%% Figure: the acceleration estimator in detail -- input window, learned basis,
+%% linear readout and the delayed RLS update of the readout.
+\begin{tikzpicture}[x=1mm, y=1mm]
+    % ---- input window: K = 10 stacked relative-motion vectors ----
+    \foreach \i in {0,...,9} {
+        \draw[draw=ink, line width=0.5pt, fill=black!4] (0,{-6.5+1.3*\i}) rectangle (7,{-6.5+1.3*(\i+1)});
+    }
+    \node[lbl, below] at (3.5,-6.5) {$\mathbf{z}_{t-9}$};
+    \draw[arr] (-9,5.85) -- node[lbl, above] {$\mathbf{z}_t$} (0,5.85);
+    \node[lbl, align=center] at (3.5,-15) {window\\$\mathbf{h}_t \in \mathbb{R}^{90}$};
+
+    % ---- learned basis: MLP 90 -> 128 -> 128 -> 32 ----
+    \foreach \x/\h/\n/\a in {20/8/128/ELU, 30/8/128/ELU, 40/4/32/tanh} {
+        \draw[draw=ink, line width=0.5pt, fill=black!10] (\x-1.8,-\h) rectangle (\x+1.8,\h);
+        \node[lbl, align=center, below] at (\x,-\h) {\n\\[-2pt]\a};
+    }
+    % fully connected fans between layers
+    \foreach \xa/\ha/\xb/\hb in {7/6.5/18.2/8, 21.8/8/28.2/8, 31.8/8/38.2/4} {
+        \fill[ink!12] (\xa,\ha) -- (\xb,\hb) -- (\xb,-\hb) -- (\xa,-\ha) -- cycle;
+        \draw[ink!45, line width=0.3pt] (\xa,\ha) -- (\xb,\hb) (\xa,-\ha) -- (\xb,-\hb)
+            (\xa,\ha) -- (\xb,-\hb) (\xa,-\ha) -- (\xb,\hb);
+    }
+    \node[grp, fit={(16,-16) (44,11)}, inner sep=0pt,
+        label={[lbl]above:Basis $\boldsymbol{\phi}$ (offline, fixed)}] (basisgrp) {};
+
+    % ---- append constant feature ----
+    \node[blk, minimum height=7mm, text width=8mm] (app) at (54,0) {$[\,\cdot\,;1]$};
+    \draw[arr] (41.8,0) -- (app);
+
+    % ---- linear readout (adapted online) ----
+    \node[rblk, text width=21mm] (ro) at (84,0) {Readout $\boldsymbol{\theta}_t$\\$\hat{\mathbf{y}}_t = \boldsymbol{\theta}_t\bar{\boldsymbol{\phi}}_t$};
+    \draw[arr] (app) -- node[lbl, above] {$\bar{\boldsymbol{\phi}}_t$} node[lbl, below] {$\mathbb{R}^{33}$} (ro);
+
+    % ---- scaling to the mean acceleration ----
+    \node[blk, text width=13mm] (sc) at (113,0) {$\div\, H\Delta t$};
+    \draw[arr] (ro) -- node[lbl, above] {$\hat{\mathbf{y}}_t$} (sc);
+    \draw[arr] (sc) -- ++(17,0) node[lbl, above, pos=0.5] {$\hat{\mathbf{a}}^E_t$} node[lbl, right, align=left] {to the\\policy};
+
+    % ---- delay line for the features ----
+    \node[rblk, text width=12mm, font=\small\linespread{1}\selectfont] (dl) at (54,-30) {delay\\$H$ steps};
+    \draw[arr, rcol] (app) -- node[lbl, left, text=rcol] {$\bar{\boldsymbol{\phi}}_t$} (dl);
+
+    % ---- RLS update ----
+    \node[rblk, text width=56mm, align=left, anchor=north, font=\small\linespread{1.05}\selectfont] (rls) at (104,-16) {%
+        \textbf{RLS update} (every step $t \ge H$)\\[2pt]
+        $\mathbf{e}_t = \mathbf{y}_{t-H} - \boldsymbol{\theta}_{t-1}\bar{\boldsymbol{\phi}}_{t-H}$\\
+        $\mathbf{k}_t,\ \mathbf{P}_t$: Eqs.~\eqref{eq:rls-k}, \eqref{eq:rls-P}, forgetting $\lambda$\\
+        $\boldsymbol{\theta}_t = \boldsymbol{\theta}_{t-1} + \mathbf{e}_t\mathbf{k}_t^\top$\\
+        rescale $\mathbf{P}_t$ so that $\operatorname{tr}\mathbf{P}_t \le 33\,\delta$\\[1pt]
+        episode start: $\boldsymbol{\theta}_0 = \bar{\boldsymbol{\theta}}$, $\mathbf{P}_0 = \delta\mathbf{I}$};
+    \draw[arr, rcol] (dl) -- node[lbl, above, text=rcol] {$\bar{\boldsymbol{\phi}}_{t-H}$} (rls.west |- dl);
+    \coordinate (rl) at ($(ro.south)+(-5,0)$);
+    \coordinate (rr) at ($(ro.south)+(5,0)$);
+    \draw[darr] (rl) -- node[lbl, left] {$\boldsymbol{\theta}_{t-1}$} (rl |- rls.north);
+    \draw[arr, rcol, line width=0.9pt] (rr |- rls.north) -- node[lbl, right, text=rcol] {$\boldsymbol{\theta}_t$} (rr);
+
+    % ---- target from the observed evader velocity ----
+    \node[blk, text width=42mm, anchor=north] (tg) at ($(rls.south)+(0,-9)$) {target $\mathbf{y}_{t-H} = \mathbf{v}^E_t - \mathbf{v}^E_{t-H}$};
+    \draw[arr] (tg) -- node[lbl, right, xshift=1mm] {$\mathbf{y}_{t-H}$} (rls);
+    \draw[arr] ($(tg.south)+(0,-7)$) node[lbl, below] {observed evader velocity $\mathbf{v}^E_t$} -- (tg.south);
+\end{tikzpicture}

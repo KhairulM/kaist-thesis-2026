@@ -43,7 +43,7 @@ All propellers push along the body Z-axis. The vehicle therefore cannot directly
     \begin{center}
         \input{figures/tikz/bg_frames}
     \end{center}
-    \caption[Quadrotor frames and forces]{World and body frames for a quadrotor. (a) Side view: the rotor thrusts combine into a collective force along the body axis $z_{\mathcal{B}}$, and tilting that axis produces lateral acceleration. (b) Top view: the four rotors, with alternating spin directions, and the torques about the body axes.}
+    \caption[Quadrotor frames and forces]{World and body frames of a quadrotor. (a) Side view, with the collective thrust along $z_{\mathcal{B}}$. (b) Top view, with the rotor spin directions and body torques.}
     \label{fig:bg-frames}
 \end{figure}
 
@@ -63,7 +63,7 @@ On a quadrotor, PID controller are commonly nested according to the response spe
     \begin{center}
         \input{figures/tikz/bg_cascade}
     \end{center}
-    \caption[Cascaded quadrotor control]{A cascaded flight-control architecture. A CTBR policy supplies collective thrust and body-rate references in place of the outer position and attitude loops, while the conventional rate controller remains the innermost feedback loop.}
+    \caption[Cascaded quadrotor control]{Cascaded flight control. A CTBR policy replaces the outer position and attitude loops, and the rate controller remains the inner loop.}
     \label{fig:bg-cascade}
 \end{figure}
 
@@ -102,7 +102,7 @@ Here $\mathbf{k}_t$ is the RLS gain, and $\mathbf{P}_t$ tracks uncertainty in th
     \begin{center}
         \input{figures/tikz/bg_adaptive}
     \end{center}
-    \caption[Adaptive control and recursive identification]{Conceptual distinction between MRAC and an STR. MRAC adapts a controller against a reference response, whereas an STR updates an identified model and retunes its controller. RLS is highlighted as one recursive identification method, used in this thesis for the opponent-model readout.}
+    \caption[Adaptive control and recursive identification]{MRAC and an STR. MRAC adapts a controller toward a reference response, while an STR identifies a model and retunes its controller. RLS, highlighted, is the identification method we use for the readout.}
     \label{fig:bg-adaptive}
 \end{figure}
 
@@ -187,7 +187,7 @@ to capture, crashes, departures from the arena, and the time limit.
     \begin{center}
         \input{figures/tikz/bg_rl_loop}
     \end{center}
-    \caption[Policy learning loop]{The policy-learning loop. The agent observes the environment, selects an action, receives a reward, and uses the resulting transition to update its actor and critic.}
+    \caption[Policy learning loop]{The policy-learning loop. The agent acts, receives a reward and updates its actor and critic from the transition.}
     \label{fig:bg-rl-loop}
 \end{figure}
 
@@ -347,7 +347,7 @@ pursuit--evasion.
     \begin{center}
         \input{figures/tikz/bg_population}
     \end{center}
-    \caption[Population self-play with Hedge sampling]{Alternating population self-play, progressing from left to right. Each stage starts from the latest policy of the learning role, evaluates it against every frozen opponent, and uses Hedge probabilities (Eq.~\eqref{eq:bg_hedge}) to sample opponents for PPO. The trained policy is appended to its role's population, retaining older policies, and becomes available as a frozen opponent in the next stage. $\Pi^P$ and $\Pi^E$ denote the pursuer and evader populations.}
+    \caption[Population self-play with Hedge sampling]{Alternating population self-play. Each stage trains one role by PPO against frozen opponents sampled by Hedge (Eq.~\eqref{eq:bg_hedge}) and appends the result to its population, $\Pi^P$ or $\Pi^E$.}
     \label{fig:bg-population}
 \end{figure}
 
@@ -355,7 +355,7 @@ pursuit--evasion.
     \begin{center}
         \input{figures/tikz/bg_exploit}
     \end{center}
-    \caption[Exploitability measurement]{Empirical exploitability. The pursuer is frozen while an attacker is trained against it under the evader's reward of the same game, approximating a best response. The fraction of episodes without evader neutralization, $1-J$, is an outcome proxy for the attacker's success and a lower bound, because a stronger attacker may find a greater weakness.}
+    \caption[Exploitability measurement]{Empirical exploitability. An attacker is trained against the frozen pursuer under the evader's reward. Its success rate $1-J$ is a lower bound on exploitability.}
     \label{fig:bg-exploitability}
 \end{figure}
 

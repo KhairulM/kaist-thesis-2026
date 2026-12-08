@@ -5,7 +5,14 @@
 \chapter{Pursuit with a Learned, Online-Adapted Estimate of Evader Acceleration}
 \label{ch:method}
 
-This chapter specifies the pursuit--evasion game (Section~\ref{sec:problem}), the learned estimator that gives the pursuer a prediction of the evader's acceleration and adapts it online by recursive least squares (Section~\ref{sec:estimator}), and the population self-play procedure that trains both agents (Section~\ref{sec:selfplay}). The baseline pursuer, the evaluation opponents and the metrics are described in Chapter~\ref{ch:results}.
+This chapter specifies the pursuit--evasion game (Section~\ref{sec:problem}), the learned estimator that gives the pursuer a prediction of the evader's acceleration and adapts it online by recursive least squares (Section~\ref{sec:estimator}), and the population self-play procedure that trains both agents (Section~\ref{sec:selfplay}). Figure~\ref{fig:method-overview} gives an overview of the method. The baseline pursuer, the evaluation opponents and the metrics are described in Chapter~\ref{ch:results}.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{figures/drone_interceptor_method.png}
+    \caption[Overview of the method]{Overview of the method. Recorded trajectories of earlier pursuers and evaders train the acceleration estimator offline. Its frozen basis and RLS-adapted readout then inform the pursuer during self-play and deployment. Flames mark learners and snowflakes frozen networks.}
+    \label{fig:method-overview}
+\end{figure}
 
 %% -------------------------------------------------------------------
 \section{Problem Formulation}
@@ -37,7 +44,7 @@ is a collective-thrust-and-body-rates (CTBR) command. A PID body-rate controller
     \begin{center}
         \input{figures/tikz/m_arena}
     \end{center}
-    \caption[Arena and episode endings]{The $4 \times 4 \times 2.9\,\text{m}$ arena, (a) from above and (b) from the side. Both drones spawn at random positions inside the dashed region, at least $1\,\text{m}$ apart. The pursuer captures the evader when their distance falls to $d_c = 0.1\,\text{m}$. Capture ends the episode as a termination. Crashes and the evader leaving the arena end it as truncations. The pursuer may leave the arena.}
+    \caption[Arena and episode endings]{The arena, (a) from above and (b) from the side. Drones spawn inside the dashed region, and capture occurs at $d_c = 0.1\,\text{m}$. The pursuer may leave the arena.}
     \label{fig:arena}
 \end{figure}
 
@@ -132,7 +139,7 @@ A pursuer trained against a population learns a response to the \emph{mixture} o
     \begin{center}
         \input{figures/tikz/m_pursuer_arch}
     \end{center}
-    \caption[Pursuer architecture]{The pursuer. A window of the last $K = 10$ relative-motion vectors $\mathbf{z}_t$ passes through the learned basis $\boldsymbol{\phi}$. The readout $\boldsymbol{\theta}_t$, updated online by RLS, maps the features to the predicted evader velocity change $\hat{\mathbf{y}}_t$ over the next $0.2\,\text{s}$. Its mean acceleration $\hat{\mathbf{a}}^E_t$, in the pursuer's body frame, is appended to the observation of Eq.~\eqref{eq:obs}. The PPO policy outputs a CTBR command to the rate controller. Only $\boldsymbol{\theta}_t$ changes during an episode.}
+    \caption[Pursuer architecture]{The pursuer. The basis $\boldsymbol{\phi}$ and the RLS-adapted readout $\boldsymbol{\theta}_t$ predict the evader's mean acceleration $\hat{\mathbf{a}}^E_t$, which is appended to the observation of the PPO policy. Only $\boldsymbol{\theta}_t$ changes during an episode.}
     \label{fig:pursuer-arch}
 \end{figure}
 
@@ -192,7 +199,7 @@ The per-evader heads force the features to span the differences between evaders,
     \begin{center}
         \input{figures/tikz/m_basis_training}
     \end{center}
-    \caption[Offline training of the basis]{Offline training. The recording pursuer flies against 31 evaders. Windows of its relative-motion history and the evader's subsequent velocity change form the dataset. The basis $\boldsymbol{\phi}$ is trained with one head per evader and a shared head $\bar{\boldsymbol{\theta}}$, which initializes the online readout.}
+    \caption[Offline training of the basis]{Offline training of the basis $\boldsymbol{\phi}$ on episodes against 31 evaders, with one head per evader and a shared head $\bar{\boldsymbol{\theta}}$ that initializes the online readout.}
     \label{fig:basis-training}
 \end{figure}
 
@@ -218,7 +225,15 @@ Table~\ref{tab:est-error} reports the offline prediction error. On held-out envi
 \subsection{Online Adaptation by Recursive Least Squares}
 \label{sec:rls}
 \noindent
-We apply the RLS recursion of Eqs.~\eqref{eq:rls-e}--\eqref{eq:rls-P} to the readout in Eq.~\eqref{eq:readout}. The target $\mathbf{y}_{t-H}$ of a prediction made at step $t-H$ becomes known at step $t$, once the evader's velocity $\mathbf{v}^E_t$ has been observed. We therefore use $\mathbf{y}_{t-H}$ and the stored features $\bar{\boldsymbol{\phi}}_{t-H}$ in place of $\mathbf{y}_t$ and $\bar{\boldsymbol{\phi}}_t$ in the Chapter~2 equations. The update uses the current pre-update readout $\boldsymbol{\theta}_{t-1}$ and covariance $\mathbf{P}_{t-1}$, rather than restoring their values from $t-H$. The resulting $\boldsymbol{\theta}_t$ is used with the current features $\bar{\boldsymbol{\phi}}_t$ to produce $\hat{\mathbf{y}}_t$.
+We apply the RLS recursion of Eqs.~\eqref{eq:rls-e}--\eqref{eq:rls-P} to the readout in Eq.~\eqref{eq:readout}. The target $\mathbf{y}_{t-H}$ of a prediction made at step $t-H$ becomes known at step $t$, once the evader's velocity $\mathbf{v}^E_t$ has been observed. We therefore use $\mathbf{y}_{t-H}$ and the stored features $\bar{\boldsymbol{\phi}}_{t-H}$ in place of $\mathbf{y}_t$ and $\bar{\boldsymbol{\phi}}_t$ in the Chapter~2 equations. The update uses the current pre-update readout $\boldsymbol{\theta}_{t-1}$ and covariance $\mathbf{P}_{t-1}$, rather than restoring their values from $t-H$. The resulting $\boldsymbol{\theta}_t$ is used with the current features $\bar{\boldsymbol{\phi}}_t$ to produce $\hat{\mathbf{y}}_t$. Figure~\ref{fig:estimator-rls} shows the estimator and its online update.
+
+\begin{figure}[t]
+    \begin{center}
+        \input{figures/tikz/m_estimator_rls}
+    \end{center}
+    \caption[Estimator with online RLS adaptation]{The acceleration estimator. The fixed basis $\boldsymbol{\phi}$ and the readout $\boldsymbol{\theta}_t$ predict the velocity change $\hat{\mathbf{y}}_t$, and RLS corrects $\boldsymbol{\theta}_t$ when the target arrives $H$ steps later. Green marks the online parts.}
+    \label{fig:estimator-rls}
+\end{figure}
 
 The three velocity-change components share the same features and forgetting factor, so we use one gain $\mathbf{k}_t$ and covariance $\mathbf{P}_t \in \mathbb{R}^{33 \times 33}$ for all three rows of the readout. The residual $\mathbf{e}_t$ contains one error per component.
 
@@ -230,7 +245,7 @@ The two parameters were tuned once, on the validation environments, over $\delta
     \begin{center}
         \input{figures/tikz/m_rls_timing}
     \end{center}
-    \caption[Timing of the delayed RLS update]{Timing of the online update. The features used for the prediction at step $t-H$ are stored until step $t$, when the evader's observed velocity $\mathbf{v}^E_t$ provides the target $\mathbf{y}_{t-H}$. RLS uses that target and the stored features to update the current readout. The update therefore lags the evader's behavior by at least $H \Delta t = 0.2\,\text{s}$.}
+    \caption[Timing of the delayed RLS update]{Timing of the online update. Features from step $t-H$ are stored until their target $\mathbf{y}_{t-H}$ is observed at step $t$, so the update lags by at least $0.2\,\text{s}$.}
     \label{fig:rls-timing}
 \end{figure}
 
@@ -261,6 +276,7 @@ Opponents are sampled with the Hedge rule of Roncero et al.\ \cite[Eq.~12]{ronce
     \label{eq:hedge}
 \end{equation}
 with $\gamma_h = 0.7$ and $\eta = 2$. The challenge $c_j$ is the learner's loss rate against opponent $j$, measured by evaluating the latest policy of the learning role against every opponent. For a learning pursuer, $c_j = 1 - w_j$, where $w_j$ is its win rate (captures over decided episodes) against evader $j$. For a learning evader, $c_j = w_j$ is pursuer $j$'s win rate against the latest evader. Harder opponents are sampled more often, while the uniform term keeps every opponent in the mixture, so the learner retains its response to older strategies.
+Figure~\ref{fig:selfplay} shows the alternating stages, policy warm starts and population updates. Its hard-PFSP sampler with a uniform floor is the Hedge mixture defined above.
 
 \subsection{The Estimator During Self-Play}
 \label{sec:selfplay-estimator}
@@ -276,9 +292,9 @@ Both arms use the same seeds, rules, schedule and sampling. A third reference ar
 
 \begin{figure}[t]
     \begin{center}
-        \input{figures/tikz/m_selfplay}
+        \includegraphics[width=\linewidth]{figures/self_play_detail.png}
     \end{center}
-    \caption[Population self-play with the two training arms]{Population self-play. Pursuer and evader stages alternate. Each learner trains against opponents from the other population, sampled by Eq.~\eqref{eq:hedge}, and then joins its own population. In the RLS-trained arm the estimator readout adapts online in every episode, while in the no-RLS-trained arm it stays at $\bar{\boldsymbol{\theta}}$. Frozen pursuer opponents run the estimator in the same mode as the learner.}
+    \caption[Alternating population self-play]{Alternating pursuer and evader training. Each learner is warm-started, trained against the other population and added to its own. Opponents use hard PFSP with a uniform floor, the Hedge rule of Eq.~\eqref{eq:hedge}.}
     \label{fig:selfplay}
 \end{figure}
 
@@ -344,7 +360,7 @@ where $\tau_t = 1$ if the episode terminated at step $t$ and $\epsilon_t = 1$ if
                 \textbf{Output:} the final pursuer $\pi^P_{25}$
             \end{minipage}}
     \end{center}
-    \caption[Self-play algorithm]{Population self-play with the learned acceleration estimator. The RLS-trained and no-RLS-trained arms differ only in the mode $m$.}
+    \caption[Self-play algorithm]{Population self-play with the learned estimator. The two arms differ only in the mode $m$.}
     \label{alg:selfplay}
 \end{figure}
 

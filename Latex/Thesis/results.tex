@@ -140,7 +140,7 @@ Two qualifications limit how the comparison with AMSPBH can be read.
     \begin{center}
         \includegraphics[width=0.75\linewidth]{figures/switch_by_time.pdf}
     \end{center}
-    \caption[Capture rate by switch time]{Post-switch capture rate at each switch time. Lines: means over seeds and both directions. Faint points: individual seeds. The live and frozen RLS lines nearly coincide.}
+    \caption[Capture rate by switch time]{Post-switch capture rate by switch time, averaged over seeds and both directions. Faint points show individual seeds.}
     \label{fig:switch-time}
 \end{figure}
 
@@ -170,11 +170,11 @@ Figure~\ref{fig:switch-time} and Table~\ref{tab:switch-dir} break the result dow
 
 Figure~\ref{fig:traj-switch} shows one recorded episode per pursuer in which the evader switches at $1.0\,\text{s}$ from the evader trained under the earlier rules to the AMSPBH evader. Both episodes end in capture, the most common ending for both pursuers. The RLS-trained pursuer closes to within $0.2\,\text{m}$ shortly after the switch, overshoots, turns and captures at about $3\,\text{s}$. AMSPBH closes more slowly and follows the evader's evasive loops for several seconds before capturing at about $8.5\,\text{s}$. A single episode illustrates the difference in capture time reported above, but it is not evidence on its own.
 
-\begin{figure}[t]
+\begin{figure}[tbp]
     \begin{center}
         \includegraphics[width=\linewidth]{figures/traj_switch.pdf}
     \end{center}
-    \caption[Example episodes against a switching evader]{Example episodes against a switching evader, seed 0, switching at $1.0\,\text{s}$ from the earlier-rules evader to the AMSPBH evader. Left: top view (dots mark the start, the star marks the evader at the switch). Right: distance between the drones, where the dotted line is the capture radius. Each row shows the first recorded episode with a $1.0\,\text{s}$ switch that lasts past the switch and ends in that pursuer's most common ending, which is capture for both ($73\%$ and $63\%$ of episodes).}
+    \caption[Example episodes against a switching evader]{Example episodes, seed 0, against an evader switching at $1.0\,\text{s}$ from the earlier-rules to the AMSPBH evader. Left: top view, with the star at the switch. Right: distance between the drones, with the capture radius dotted.}
     \label{fig:traj-switch}
 \end{figure}
 
@@ -214,11 +214,11 @@ Table~\ref{tab:gen} reports generalization. On average, the RLS-trained pursuer'
 
 The comparison under the same rules points the same way, but not consistently. After 26 stages, the plain pursuer's G1 is higher than the RLS-trained pursuer's by $0.043$ on average, and its strong-set J by $0.092$, but both are lower on one of the three seeds. On the cross-campaign evaders the two are close. Adding the estimator may thus cost some performance against evaders trained under other rules, but the difference is not consistent across seeds. The plain pursuer after 26 stages generalizes about as well as AMSPBH (G1 $+0.008$ on average). Figure~\ref{fig:gen} shows the per-seed values.
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
     \begin{center}
         \includegraphics[width=\linewidth]{figures/generalization.pdf}
     \end{center}
-    \caption[Generalization per seed]{Generalization per pursuer. Large markers and bars: means over seeds. Small markers: individual seeds. All pursuers after 26 stages.}
+    \caption[Generalization per seed]{Generalization per pursuer after 26 stages. Large markers and bars show means over seeds, small markers individual seeds.}
     \label{fig:gen}
 \end{figure}
 
@@ -231,11 +231,11 @@ The comparison under the same rules points the same way, but not consistently. A
 \noindent
 Before training each learner, the self-play procedure evaluates it against every policy of the opposing population (Section~\ref{sec:stages}). Together, these evaluations give the neutralization rate of every learned pursuer of a campaign against every learned evader of the same campaign, under that campaign's own rules. Figure~\ref{fig:winrate} shows these matrices for AMSPBH, the plain pursuer and the RLS-trained pursuer. They were not planned as a result of this thesis but recorded during training, and each cell rests on 630 to 65{,}000 episodes, fewer than the evaluations of Section~\ref{sec:metrics}.
 
-\begin{figure}[t]
+\begin{figure}[!tbp]
     \begin{center}
         \includegraphics[width=0.92\linewidth]{figures/winrate_matrix.pdf}
     \end{center}
-    \caption[Win rates within each campaign]{Neutralization rate $J$ of every learned pursuer (rows, stages 1 to 25) against every learned evader (columns, stages 2 to 26) of the same campaign, under the campaign's own rules. Rows: AMSPBH, the plain pursuer and the RLS-trained pursuer. Columns: training seeds. The outlined row is the final pursuer. Grey: not evaluated.}
+    \caption[Win rates within each campaign]{Neutralization rate $J$ of each learned pursuer (rows) against each learned evader (columns) of the same campaign. Panel rows are methods and panel columns seeds. The final pursuer is outlined, and grey cells were not evaluated.}
     \label{fig:winrate}
 \end{figure}
 
@@ -321,11 +321,11 @@ Swapping the attackers between the two pursuers of each seed shows that each att
     \end{center}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
     \begin{center}
         \includegraphics[width=\linewidth]{figures/traj_lure.pdf}
     \end{center}
-    \caption[Example episodes against the single-rules attacker]{Example episodes against the single-rules attacker, seed 0. Left: top view (dots mark the start). Right: altitude of pursuer and attacker, where the dotted line is the crash altitude. Each pursuer faces the single-rules attacker trained against it, so the two attackers are different policies. Each row shows the first recorded episode that ends in that pursuer's most common ending against its attacker: pursuer crash for the RLS-trained pursuer ($94\%$ of episodes), timeout for AMSPBH ($62\%$).}
+    \caption[Example episodes against the single-rules attacker]{Example episodes, seed 0, of each pursuer against the single-rules attacker trained against it. Left: top view. Right: altitude, with the crash altitude dotted. Each row shows that pursuer's most common ending.}
     \label{fig:traj-lure}
 \end{figure}
 
@@ -376,15 +376,15 @@ The RLS-frozen condition was also evaluated on the generalization sets and again
 \subsection{Accuracy of the Estimator During Self-Play}
 \label{sec:rq3-accuracy}
 \noindent
-Section~\ref{sec:basis-training} reported the estimator's error on recorded data. During self-play, the training logs record its running prediction error $\|\mathbf{y}_{t-H} - \hat{\mathbf{y}}_{t-H}\|$, averaged over the learning pursuer's episodes against its training opponents. Figure~\ref{fig:pred-error} shows it for every pursuer stage of the six 26-stage campaigns.
+Section~\ref{sec:basis-training} reported the estimator's error on recorded data. During self-play, the training logs record its running prediction error $\|\mathbf{y}_{t-H} - \hat{\mathbf{y}}_{t-H}\|$, averaged over the learning pursuer's episodes against its training opponents. Figure~\ref{fig:pred-error} plots stages P0--P24 at two-stage intervals, with means over three seeds for each training arm.
 \begin{itemize}
-    \item \textbf{The error starts near its offline value.} At stage 3, the second pursuer stage, it is $0.14\,\text{m/s}$ on average over the six campaigns, close to the offline errors of $0.110$ (validation) and $0.143\,\text{m/s}$ (test).
-    \item \textbf{It grows as self-play proceeds.} By stage 25 it is $0.46\,\text{m/s}$ on average over the six campaigns, about four times the offline validation error, and it has grown in every campaign. The basis was trained once, before self-play, and the evaders it now faces are new ones.
-    \item \textbf{Live RLS does not keep the error down.} Split by arm, the stage-25 error averages $0.53\,\text{m/s}$ in the three RLS-trained campaigns and $0.38\,\text{m/s}$ in the three no-RLS-trained campaigns, whose mean is the $0.46\,\text{m/s}$ above. The RLS-trained campaigns' error is higher on average, though not on every seed. The two campaigns face different evader populations, so this comparison between arms is confounded, but the growth of the error is common to all six.
+    \item \textbf{The error first falls near its offline value.} At P2, the mean is about $0.15\,\text{m/s}$ without RLS and $0.14\,\text{m/s}$ with RLS, close to the offline test error of $0.143\,\text{m/s}$.
+    \item \textbf{It generally rises again later in self-play.} By P24, the means are about $0.29\,\text{m/s}$ without RLS and $0.28\,\text{m/s}$ with RLS, roughly twice the offline test error. The curves fluctuate between the plotted stages.
+    \item \textbf{The RLS and no-RLS means are similar late in training.} The RLS mean is lower at P18--P24, but the seed min--max bands overlap. The arms encounter different evader populations, so this comparison cannot isolate an effect of RLS on prediction error.
 \end{itemize}
-We attribute the growth to the evaders. Each evader stage trains against pursuers that use the estimate, so an evader can gain by moving in ways the estimator does not predict, and self-play rewards it for doing so. As the population fills with such evaders, a basis fitted to earlier evaders falls behind. This explanation is consistent with the data but not tested: the logs do not separate evaders that became less predictable on purpose from evaders that simply differ from the training data. It suggests training the estimator inside the self-play campaign, alongside the policies, rather than once beforehand.
+The later increase is consistent with a growing mismatch between the fixed basis and the evaders encountered during self-play. It does not show that evaders became less predictable on purpose. The logged error alone cannot separate deliberate changes in evader behavior from other differences between the training and recorded trajectories.
 
-Two consequences follow. The estimate the policy receives late in training is far less accurate than the offline evaluation suggests. And the better performance of the RLS-trained pursuers does not come from a more accurate estimate. To measure the estimator's error against them, we recorded the stage-25 RLS-trained pursuers' episodes against the strong held-out set, the cross-campaign evaders and each switching evader alone, and replayed the estimator offline on the recorded relative motion (Table~\ref{tab:replay}). The live replay reproduces exactly the estimate the pursuer received, because the estimator depends only on the observed motion. The frozen replay shows what a frozen readout would have predicted on the same trajectories.
+The logged error is higher late in training than at P2, but the plot does not establish whether the RLS-trained pursuer performs better because its estimator is more accurate. To measure estimator error against fixed evaluation opponents, we recorded the stage-25 RLS-trained pursuers' episodes against the strong held-out set, the cross-campaign evaders and each switching evader alone, and replayed the estimator offline on the recorded relative motion (Table~\ref{tab:replay}). The live replay reproduces exactly the estimate the pursuer received, because the estimator depends only on the observed motion. The frozen replay shows what a frozen readout would have predicted on the same trajectories.
 
 \begin{table}[t]
     \caption[Estimator error against the evaluation opponents]{Estimator error (m/s) replayed on recorded episodes of the stage-25 RLS-trained pursuers, per seed: live RLS, change relative to a frozen readout on the same trajectories, and median readout drift $\|\boldsymbol{\theta}_t - \bar{\boldsymbol{\theta}}\|_F / \|\bar{\boldsymbol{\theta}}\|_F$ two seconds into the episode.}
@@ -407,11 +407,33 @@ Against every set and seed the error exceeds the offline test error ($0.24$ on a
 
 \begin{figure}[t]
     \begin{center}
-        \includegraphics[width=\linewidth]{figures/prediction_error.pdf}
+        \includegraphics[width=\linewidth]{figures/F35_F36_estimator_error_by_stage.png}
     \end{center}
-    \caption[Estimator error during self-play]{Running prediction error of the estimator during training, per pursuer stage, for the RLS-trained and no-RLS-trained campaigns of each seed. Each point averages the second half of the stage's training iterations. Dashed and dotted lines: offline errors on validation and test data (Table~\ref{tab:est-error}).}
+    \caption[Estimator error during self-play]{Logged prediction error at pursuer stages P0--P24 for RLS-trained and no-RLS-trained campaigns. Lines show three-seed means. Shaded bands show seed min--max, not confidence intervals. Each seed value averages its last 10 logged EMA values in that stage.}
     \label{fig:pred-error}
 \end{figure}
+
+\paragraph{Offline comparison with OPEN's prediction network.}
+F41 compares a local replica of OPEN's evader prediction network (EPN) \cite{chenOnlinePlanningMultiUAV2025} with our estimator on a common set of recorded test episodes. The replica was trained on the F34 recordings with the same $1.5 \times 10^6$-window cap as the thesis estimator. The test set contains seed-200 policies and the final evaders of the F27 campaign. Table~\ref{tab:open-epn} reports position errors at 5 and 10 steps and velocity-change error over $H=10$ steps. For our estimator, the position predictions use constant-acceleration extrapolation from its estimated acceleration. The errors are pooled over the test episodes, and the experiment reports no per-seed uncertainty.
+
+\begin{table}[t]
+    \caption[Offline prediction comparison]{Prediction errors on the F41 test set.}
+    \label{tab:open-epn}
+    \begin{center}
+        \begin{tabular}{lccc}
+            \hline\hline
+            Predictor & Position, 5 steps (m) & Position, 10 steps (m) & $\Delta v$, 10 steps (m/s) \\
+            \hline
+            Constant velocity          & 0.0153 & 0.0579 & 0.5498 \\
+            OPEN EPN replica, normalized & 0.0126 & 0.0277 & 0.3419 \\
+            Learned basis, frozen       & 0.0045 & 0.0160 & 0.1602 \\
+            Learned basis with RLS      & 0.0040 & 0.0143 & 0.1492 \\
+            \hline\hline
+        \end{tabular}
+    \end{center}
+\end{table}
+
+The OPEN replica improves on constant velocity, but its velocity-change error remains more than twice that of our RLS estimator. The switch diagnostics also show a rise in prediction error during the first $0.5\,\text{s}$ after a strategy change. For example, in one direction, the EPN's velocity-change error rises from $0.317$ to $0.434\,\text{m/s}$, while ours rises from $0.200$ to $0.264\,\text{m/s}$. These offline errors do not establish a corresponding difference in pursuit performance.
 
 \subsection{Where the Benefits Come From}
 \label{sec:rq3-sources}
@@ -451,7 +473,7 @@ A further possibility is that the estimate is less accurate against evaders trai
 \subsection{Why Live RLS Adds Little}
 \label{sec:disc-rls}
 \noindent
-The live-versus-frozen gain is small, and the configuration of RLS explains why it should be. Each episode starts from $\bar{\boldsymbol{\theta}}$ with a small initial covariance ($\delta = 0.01$), and the trace cap keeps the covariance from growing beyond that initial size, so each update moves the readout only slightly. The forgetting factor $\lambda = 0.999$ gives a memory of about $20\,\text{s}$, much longer than the window in which the switch matters: the RLS-trained pursuer captures $2.2\,\text{s}$ after the switch on average, and every update lags the evader by the $0.2\,\text{s}$ prediction horizon. Offline, RLS reduced the prediction error by only $8\%$ relative to the frozen readout (Table~\ref{tab:est-error}). During self-play the error grows severalfold as the evaders change, and live RLS does not hold it down (Section~\ref{sec:rq3-accuracy}): a readout that is reset every episode and moves slowly cannot follow a drift of the whole evader population. The replay confirms this directly (Table~\ref{tab:replay}). Two seconds into an episode, the median readout has moved by only $7\%$ of its norm from $\bar{\boldsymbol{\theta}}$ on average, and live RLS lowers the prediction error by only $6\%$ on average relative to the frozen readout on the same trajectories. With an estimate this close to the frozen one, a live-versus-frozen gain of $0.009$ in J is what one would expect.
+The live-versus-frozen gain is small, and the configuration of RLS explains why it should be. Each episode starts from $\bar{\boldsymbol{\theta}}$ with a small initial covariance ($\delta = 0.01$), and the trace cap keeps the covariance from growing beyond that initial size, so each update moves the readout only slightly. The forgetting factor $\lambda = 0.999$ gives a memory of about $20\,\text{s}$, much longer than the window in which the switch matters: the RLS-trained pursuer captures $2.2\,\text{s}$ after the switch on average, and every update lags the evader by the $0.2\,\text{s}$ prediction horizon. Offline, RLS reduced the prediction error by only $8\%$ relative to the frozen readout (Table~\ref{tab:est-error}). During self-play, the mean error generally rises after P2 in both arms (Section~\ref{sec:rq3-accuracy}). Although the RLS mean is lower at P18--P24, the seed min--max bands overlap and the arms encounter different evader populations, so the figure cannot isolate the effect of RLS. The replay compares live and frozen RLS on the same trajectories (Table~\ref{tab:replay}). Two seconds into an episode, the median readout has moved by only $7\%$ of its norm from $\bar{\boldsymbol{\theta}}$ on average, and live RLS lowers the prediction error by only $6\%$ on average relative to the frozen readout. With an estimate this close to the frozen one, a live-versus-frozen gain of $0.009$ in J is what one would expect.
 
 This leaves open why training with RLS helps so much more ($+0.156$) than running it at deployment ($+0.009$). One explanation is that the policy learns to cope with an estimate that keeps changing, so that the inputs it sees at deployment match those it saw in training. Another is that the changing estimate acts as an input perturbation during training and makes the policy robust to estimator error, a robustness that remains when the readout is frozen. Our experiments do not distinguish between these explanations, and we state the mechanism as open.
 
@@ -470,7 +492,7 @@ Self-play outcomes vary strongly between seeds. Roncero et al.\ observe the same
     \item \textbf{Held-out evaders were trained under other rules.} The strong set and the switching evaders come from earlier rule variants, so performance against them mixes generalization with a change of game.
     \item \textbf{Cross-campaign evaders differ between pursuer types.} Half of G1 is not a common test, and for the pursuers trained under our rules it includes some evaders they trained against (with an effect on G1 below $0.01$).
     \item \textbf{The baseline is a reimplementation.} AMSPBH follows Roncero et al.'s rules, sampler and budget in our simulator, not their code or policies.
-    \item \textbf{Estimator data mismatch.} The basis was trained on data from a different pursuer and earlier rules (Section~\ref{sec:basis-training}), and its accuracy during self-play degrades severalfold as the evaders change (Section~\ref{sec:rq3-accuracy}). Against the evaluation opponents its error is $0.18$--$0.34\,\text{m/s}$, above the offline test error on every set (Section~\ref{sec:rq3-accuracy}).
+    \item \textbf{Estimator data mismatch.} The basis was trained on data from a different pursuer and earlier rules (Section~\ref{sec:basis-training}). The stagewise mean error rises after P2 to about $0.28$--$0.29\,\text{m/s}$ at P24, roughly twice the offline test error, though the plot does not establish why (Section~\ref{sec:rq3-accuracy}). Against the evaluation opponents its error is $0.18$--$0.34\,\text{m/s}$, above the offline test error on every set (Section~\ref{sec:rq3-accuracy}).
     \item \textbf{Deployment effect on exploitability.} The RLS-frozen condition was evaluated only against attackers trained against the live pursuer.
     \item \textbf{No alternatives to RLS.} Other adaptation laws and recurrent estimators were not compared under the final protocol.
 \end{itemize}
