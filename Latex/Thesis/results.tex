@@ -1,504 +1,616 @@
-%% ===================================================================
-%% Chapter 4. Experiments, Results, and Discussion
-%% ===================================================================
-
+%% Experimental sources and figure provenance are in REVISION.md.
 \chapter{Experiments, Results, and Discussion}
 \label{ch:results}
 
-This chapter compares the pursuer of Chapter~\ref{ch:method} with a pursuer trained with AMSPBH, the method of Roncero et al.\ \cite{ronceroLearnedControllersAgile2026}. Section~\ref{sec:setup} describes the training runs, the baseline, the evaluation opponents and the metrics. Sections~\ref{sec:rq1}--\ref{sec:rq3} answer the three research questions in turn: capture against evaders that switch strategy and generalization to held-out evaders (RQ1), exploitability (RQ2), and whether RLS helps through training or at deployment (RQ3). Each section reports the evidence against its claim alongside the evidence for it. Section~\ref{sec:discussion} interprets the results and states the limitations.
+An unfamiliar evader, a change of behavior during flight and an opponent trained to exploit a particular pursuer present different tests. A pursuer can do well on the first two and still fail the third. We compare four training procedures, then examine how the results depend on prediction quality, online adaptation and opponent sampling.
 
-%% -------------------------------------------------------------------
-\section{Experimental Setup}
-\label{sec:setup}
+\newcommand{\resultplot}[5][.94]{%
+    \begin{figure}[!htbp]
+        \centering
+        \includegraphics[width=#1\linewidth]{figures/final/#2.png}
+        \caption[#3]{#4}\label{fig:#5}
+    \end{figure}}
+% Split each four-panel chart into two rows for legibility.
+\newcommand{\matrixpanels}[1]{%
+    \sbox0{\includegraphics{figures/final/#1.png}}%
+    \includegraphics[trim=0 0 {.533\wd0} 0,clip,width=.89\linewidth]{figures/final/#1.png}\par
+    \includegraphics[trim={.467\wd0} 0 0 0,clip,width=\linewidth]{figures/final/#1.png}}
 
-\subsection{Training Runs}
-\label{sec:runs}
-\noindent
-Every pursuer is trained with three seeds (0, 100 and 200) by the self-play procedure of Section~\ref{sec:selfplay}. Table~\ref{tab:arms} lists the pursuers compared. The main comparison is between the RLS-trained pursuer and the baseline, both after 26 stages, so each pursuer has been trained on $6.5 \times 10^8$ frames. The other pursuers isolate parts of the method. The no-RLS-trained pursuer differs from the RLS-trained one only in whether RLS runs during training. The plain pursuer has no estimator. The RLS-frozen condition is not a separate training run: it is the RLS-trained pursuer evaluated with its readout held at $\bar{\boldsymbol{\theta}}$.
-All training ran on a single NVIDIA GeForce RTX 5090 GPU (32\,GB), with up to two jobs sharing it. A self-play stage of $5 \times 10^7$ frames took about 20 minutes with the estimator and about 18 minutes for AMSPBH, so a 26-stage campaign took 8 to 9 hours. An attacker of $10^8$ frames took about 20 minutes.
+\section{Experimental Design}
+\label{sec:design}
+\subsection{Pursuers and Baseline}
+Each campaign trains one population per role for 26 stages in 4,096 parallel environments. The budget is 1.3 billion environment frames per campaign. A campaign took approximately 11.8 hours on an NVIDIA RTX~5090. We evaluate the final pursuer from stage~24 for seeds 0, 100 and 200.
 
-\begin{table}[t]
-    \caption[Pursuers compared]{Pursuers compared. All use three training seeds. ``Ours'' denotes the rules of Section~\ref{sec:problem}.}
-    \label{tab:arms}
-    \begin{center}
-        \begin{tabular}{llll}
-            \hline\hline
-            Pursuer                  & Rules          & Estimator                                  & Stages \\
-            \hline
-            AMSPBH (baseline)        & Roncero et al. & None                                       & 26     \\
-            RLS-trained              & Ours           & Live RLS in training and evaluation        & 26     \\
-            RLS frozen at evaluation & Ours           & Live RLS in training, frozen at evaluation & 26     \\
-            No-RLS-trained           & Ours           & Frozen in training and evaluation          & 26     \\
-            Plain                    & Ours           & None                                       & 26     \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+Table~\ref{tab:variants} identifies the four variants. We use \emph{AEN + RLS} for A-LEAP with online updates and \emph{Fixed AEN} for the same predictor with a constant readout. Some plots use the labels \emph{Estimator w/ RLS} and \emph{Estimator w/o RLS}. Plain controls for the simulator, rewards, sampling rule and training budget. Comparing Fixed AEN with Plain changes the information supplied to the pursuer while retaining these choices.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Main pursuer variants]{The four main training procedures. Readout mode applies both during self-play and at evaluation unless specified otherwise.}
+    \label{tab:variants}
+    \begin{tabular}{@{}llllc@{}}
+        \toprule
+        Pursuer   & Readout  & Opponent sampling & Rewards & Inputs \\
+        \midrule
+        AEN + RLS & Adaptive & Uniform           & Thesis  & 31     \\
+        Fixed AEN & Fixed    & Uniform           & Thesis  & 31     \\
+        Plain     & None     & Uniform           & Thesis  & 28     \\
+        AMSPBH    & None     & Hedge             & Roncero & 28     \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\subsection{The Baseline: AMSPBH}
-\label{sec:baseline}
-\noindent
-Roncero et al.\ \cite{ronceroLearnedControllersAgile2026} train quadrotor pursuers and evaders with AMSPBH (asynchronous multi-stage population-based training with Hedge sampling), but do not report how exploitable the resulting policies are. To measure it, we reimplemented AMSPBH in our simulator, with their reward and episode endings, their sampler and their training budget:
-\begin{itemize}
-    \item \textbf{Rewards} \cite[Eqs.~8--11]{ronceroLearnedControllersAgile2026}. The pursuer receives $k_c = 10$ at capture, discounted by $\exp(-3 \max(0, v_{\text{close}} - 2\,\text{m/s}))$ at high closing speed $v_{\text{close}}$, and $0.25$ per metre of distance closed. The evader receives $0.0025$ per step and $-k_c$ at capture. Both are penalized for body rate, for changes in the rate command and for leaving the arena. Neither agent is rewarded when the other crashes.
-    \item \textbf{Endings.} Capture is a termination. A crash or departure from the arena by either agent, and the timeout, are truncations.
-    \item \textbf{Sampling and budget.} Hedge on both roles with $\gamma_h = 0.7$ and $\eta = 2$, and 26 stages of $5 \times 10^7$ frames. This matches their 13 generations of $5 \times 10^7$ frames per agent.
-\end{itemize}
-Everything else is ours, shared with the pursuers of Chapter~\ref{ch:method}: the Crazyflie model, the arena, the base observation of Eq.~\eqref{eq:obs}, the $0.1\,\text{m}$ capture radius, domain randomization and PPO. Our AMSPBH baseline is therefore a reimplementation of their method, not their released policy. Its final pursuer is the one from stage 25, the last pursuer stage.
+We reimplemented AMSPBH using the reward design of S\'anchez Roncero et al.\ \cite[Eqs.~8--12]{ronceroLearnedControllersAgile2026}. Its pursuer earns $0.25$ times the distance closed and a capture bonus reduced when closing speed exceeds $2$~m/s. The evader earns $0.0025$ per step and loses 10 on capture. Both agents pay rate and smoothness penalties and lose 10 for their own exit. The baseline uses Hedge with $\gamma_h=0.7$ and $\eta=2$. The arena, horizon, capture distance and outcome metric are common to all four methods. A comparison with AMSPBH therefore describes the combined effect of several design changes. We examine sampling separately in Section~\ref{sec:sampling}.
 
-\subsection{Evaluation Opponents}
-\label{sec:eval-opponents}
-\noindent
-Except for the overlap noted for the cross-campaign evaders, no evaluation opponent was used to train the evaluated pursuer. Most were trained earlier, under other rules and rewards. Table~\ref{tab:eval-opponents} summarizes them.
-\begin{itemize}
-    \item \textbf{Strong held-out set (16 evaders).} The final evaders of 16 earlier self-play campaigns of this project. They were trained under the earlier rules of the project, in which crashes are terminations and the evader receives $+100$ for surviving to the timeout, or under variants that change one rule each: a $0.15\,\text{m}$ training capture radius with or without a pursuer floor penalty, no timeout rewards, a capture reward discounted by closing speed, or truncation endings. These campaigns used various opponent-sampling schemes and schedules.
-    \item \textbf{Cross-campaign evaders.} Every learned evader, from every stage, of the other campaigns trained under the same rules as the evaluated pursuer. For AMSPBH, these are the two other AMSPBH campaigns. For the pursuers trained under our rules, they are all other campaigns under our rules in this study: plain, RLS-trained and no-RLS-trained, with 13 and 26 stages (8 campaigns at 13 stages, 14 at 26). J is averaged per campaign and then over campaigns. The set therefore differs between AMSPBH and the pursuers trained under our rules. It also includes campaigns with the same seed, and for a 26-stage pursuer the 13-stage campaign from which its own campaign was continued, whose evaders it trained against. Excluding all campaigns with the same seed changes G1 by less than $0.01$ for every pursuer, so we keep the set as defined.
-    \item \textbf{Own-rules attacker.} A fresh evader trained for $10^8$ frames against the frozen final pursuer alone, under the pursuer's own training rules: ours for the estimator and plain pursuers, Roncero et al.'s rules for AMSPBH. For the 26-stage plain pursuers of seeds 0 and 100, attackers trained earlier with the same recipe are reused, and the same applies to the single-rules attacker below.
-    \item \textbf{Single-rules attacker.} A fresh evader trained in the same way, but under one set of rules for every pursuer, whatever rules the pursuer was trained under. We use the rules of our earlier experiments, in which we observed evaders learning to lure the pursuer into crashing: a pursuer crash ends the episode as a termination, and the evader is rewarded for surviving to the timeout. Under these rules, an attacker can win either by luring the pursuer into the floor or by surviving until the timeout, and it learns whichever works against the pursuer it is trained against.
-    \item \textbf{Switching evaders.} The final evader of an AMSPBH campaign (Roncero et al.'s rules, 26 stages) and the final evader of a campaign under the earlier rules (13 stages). Both come from a different seed than the pursuer: seed 0 faces the evaders of seed 100, seed 100 those of seed 200, and seed 200 those of seed 0. In each episode the evader starts as one of them and switches to the other at a time drawn uniformly from $\{0.5, 1.0, 1.5\}\,\text{s}$, in both directions. Each of the two evaders is also evaluated alone for the whole episode, as a fixed control. The two evaders win in different ways. Averaged over their episodes against the four pursuers evaluated with them (AMSPBH, RLS-trained, RLS frozen at evaluation and no-RLS-trained), the AMSPBH evader is a \emph{runner}: it flies faster ($1.2$--$1.7\,\text{m/s}$), accelerates and turns harder and uses more of the arena, and only $4$--$14\%$ of its episodes end with the pursuer crashing. Its own main failure is leaving the arena. The evader trained under our earlier experiments' rules is a \emph{lurer}: it moves more vertically, flies lower and closer to the centre of the arena, and $22$--$48\%$ of its episodes end with the pursuer crashing, at the cost of crashing more often itself ($8$--$14\%$ against $2$--$4\%$). A switch therefore changes the evader's strategy, not only its parameters.
-\end{itemize}
+\subsection{Outcomes and Uncertainty}
+In simulation, capture requires a separation of at most $0.10$~m. We report neutralization $J$ and capture separately, using Eq.~\eqref{eq:neutralization}. An evader can cross the boundary in the same step as another event. Adding marginal rates for capture, crash and exit can therefore overestimate $J$. An exit or crash also has a different practical meaning from a controlled interception.
 
-\begin{table}[t]
-    \caption[Evaluation opponents]{Evaluation opponents and the rules they were trained under. Apart from the overlap described for the cross-campaign evaders, none was used to train the evaluated pursuer.}
-    \label{tab:eval-opponents}
-    \begin{center}
-        \begin{tabular}{lll}
-            \hline\hline
-            Opponent set           & Trained under                                              & Used for            \\
-            \hline
-            Strong held-out set    & Our earlier experiments' rules and single-rule variants    & Generalization (G1) \\
-            Cross-campaign evaders & The evaluated pursuer's own rules                          & Generalization (G1) \\
-            Own-rules attacker     & The evaluated pursuer's own rules                          & Exploitability      \\
-            Single-rules attacker  & Our earlier experiments' rules, the same for every pursuer & Exploitability      \\
-            Switching evaders      & Roncero et al.'s rules, our earlier experiments' rules     & Strategy switch     \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+We aggregate episodes within each matchup, then average over the specified opponents or switch conditions for each pursuer seed. Each training seed has equal weight. Whiskers and shaded bands in the performance charts span the minimum and maximum of three seed values. Thousands of evaluation episodes improve the estimate for an individual policy but leave the number of independent training seeds unchanged. We report paired differences and their direction across seeds without inferring statistical significance. Differences use unrounded values.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Main simulation results]{Three-seed means for stage-24 pursuers. Boldface indicates the best value at the displayed precision. Lower values are better in rows marked $\downarrow$ and higher values are better elsewhere. The cross-variant and cross-seed banks depend on the evaluated variant.}
+    \label{tab:main-results}
+    \small
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Measure                                    & AEN + RLS       & Fixed AEN       & Plain  & AMSPBH          \\
+        \midrule
+        Historical final set $J$                   & \textbf{77.1\%} & 69.9\%          & 57.0\% & 53.1\%          \\
+        Historical final set capture               & \textbf{69.8\%} & 60.5\%          & 47.9\% & 41.8\%          \\
+        \addlinespace[2pt]
+        Common bank $J$                            & \textbf{67.9\%} & 58.4\%          & 46.2\% & 40.1\%          \\
+        Common bank capture                        & \textbf{59.8\%} & 48.2\%          & 34.0\% & 25.4\%          \\
+        \addlinespace[2pt]
+        Cross-variant $J$                          & \textbf{84.8\%} & 73.5\%          & 46.1\% & 45.5\%          \\
+        Cross-variant capture                      & \textbf{77.9\%} & 62.3\%          & 34.2\% & 27.1\%          \\
+        \addlinespace[2pt]
+        Cross-seed $J$                             & \textbf{75.7\%} & 54.9\%          & 63.4\% & 61.5\%          \\
+        Cross-seed capture                         & \textbf{65.4\%} & 43.9\%          & 50.7\% & 50.4\%          \\
+        \addlinespace[2pt]
+        Scripted APF $J$                           & 95.7\%          & 94.5\%          & 97.0\% & \textbf{97.6\%} \\
+        Scripted APF capture                       & 78.5\%          & 76.3\%          & 79.1\% & \textbf{79.5\%} \\
+        \addlinespace[2pt]
+        \midrule
+        Post-switch $J$                            & \textbf{81.7\%} & 69.1\%          & 48.5\% & 56.6\%          \\
+        Post-switch capture                        & \textbf{74.0\%} & 58.7\%          & 31.1\% & 35.8\%          \\
+        Penalized time (s)~$\downarrow$            & \textbf{4.32}   & 6.27            & 9.09   & 8.26            \\
+        \midrule
+        Exploitability, thesis rules~$\downarrow$  & 73.7\%          & \textbf{72.5\%} & 82.1\% & 82.7\%          \\
+        Exploitability, Roncero rules~$\downarrow$ & \textbf{71.6\%} & \textbf{71.6\%} & 88.0\% & 79.2\%          \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\subsection{Evaluation Protocol and Metrics}
-\label{sec:metrics}
-\noindent
-All pursuers are evaluated with the same episode endings, whatever rules they were trained under. Capture, a crash of either drone, the evader leaving the arena and the timeout end an episode. The pursuer leaving the arena does not end it and does not count as a win for the evader. Each pursuer receives the observation it was trained with: AMSPBH and the plain pursuer receive the base observation, and the estimator pursuers also receive the estimate. Observations are noise-free. Each evaluation runs 4096 parallel environments and collects at least 2048 completed episodes, usually many more. The capture radius is $0.1\,\text{m}$ throughout the whole training and evaluation.
+Table~\ref{tab:main-results} summarizes the comparisons. The largest differences occur against learned evaders. The scripted APF opponent yields uniformly high scores, while fresh evaders trained for a particular pursuer avoid neutralization in most episodes.
 
-The metrics build on the neutralization rate $J$ and the capture rate, defined in Section~\ref{sec:bg_marl} and applied to this game in Section~\ref{sec:termination}:
-\begin{itemize}
-    \item \textbf{Generalization} $\mathrm{G1} = \tfrac{1}{2} J_{\text{strong}} + \tfrac{1}{2} J_{\text{cross}}$, the equal-weight mean of J on the strong held-out set and on the cross-campaign evaders.
-    \item \textbf{Exploitability} $1 - J$ against an attacker trained under the evaluated pursuer's own rules, an outcome proxy for the evader's best-response value in the pursuer's own game (Section~\ref{sec:bg_marl}). A stronger attacker might find a larger weakness, so this is an empirical lower bound.
-    \item \textbf{Switch metrics.} They count only the episodes still running at the switch time: post-switch capture rate, post-switch J, and the mean time to capture after the switch among captured episodes. Because faster capture among the captured episodes can simply mean fewer hard episodes are captured, we also report a \emph{failure-penalized capture time}: the time from the switch to capture, with every episode that does not end in capture assigned the full remaining time of the 30-second episode. Results are averaged over the three switch times, then over the two directions.
-\end{itemize}
-These switch metrics compare policies that reach different states and lose different episodes before the switch. They are not same-state counterfactuals, so they do not show by themselves that a pursuer responds to the switch faster.
+\FloatBarrier
+\section{Generalization to Unseen Evaders}
+\label{sec:generalization}
+\subsection{Historical Benchmark and Matched Opponents}
+The historical final set contains stage-23 evaders from four earlier families with three seeds each. Two families used dense boundary penalties with margins of $0.5$ and $0.3$~m, respectively. The Luring family removed the dense boundary penalty. The fourth family used AMSPBH rewards. The first three families precede the final thesis rules. Thus the test includes changes in how evaders were rewarded as well as changes in training seed.
 
-\paragraph{Statistics.} We report each quantity per seed and as the mean $\pm$ standard deviation over the three seeds. Comparisons are paired by seed: the RLS-trained pursuer of seed 0 is compared with AMSPBH of seed 0, and so on. We call a difference \emph{practically notable} when its mean is at least $0.05$ and all three seeds agree in sign. Any other difference is \emph{inconclusive}, which is not evidence that the two pursuers are equal. Three training seeds per method follow Roncero et al.\ \cite{ronceroLearnedControllersAgile2026}. With three seeds, all three differences would agree in sign by chance with probability $1/4$ even without a real difference, so we treat notable differences as consistent descriptive evidence rather than as statistical significance. With thousands of episodes per evaluation, episode sampling noise is small compared with the variation between seeds.
+The original evaluation combined stages 23 and 25. We use the subsequent stage-23 analysis throughout the generalization results. This post-hoc choice compares the last evader generation available before the final pursuer update. The reported ranking was unchanged when both stages were included. Each uniform variant faces all 12 historical evaders. AMSPBH excludes the evader from its own run, leaving 11. Each eligible source campaign has equal weight.
 
-%% -------------------------------------------------------------------
-\section{RQ1: Switching Evaders and Generalization}
-\label{sec:rq1}
+AEN + RLS achieved $J=0.771$, an advantage of 20.1 percentage points over Plain and 24.0 points over AMSPBH. Fixed AEN achieved 0.699. The three uniform variants faced exactly the same historical checkpoints. For each seed, both AEN variants exceeded Plain, and AEN + RLS exceeded Fixed AEN (Table~\ref{tab:seeds}). The narrower gap between the two AEN variants depends on the opponent population.
 
-\subsection{Capture Against Evaders that Switch Strategy}
-\label{sec:rq1-switch}
-\noindent
-Table~\ref{tab:switch} gives the main result. Against evaders that switch strategy mid-episode, the RLS-trained pursuer captures more often than AMSPBH on every seed, by $0.118$ on average, or about $20\%$ more. Its failure-penalized capture time is lower on every seed, $10.0\,\text{s}$ against $14.6\,\text{s}$ on average. Among the episodes it does capture, it captures sooner after the switch: $2.2\,\text{s}$ on average, against $4.4\,\text{s}$ for AMSPBH.
-
-\begin{table}[t]
-    \caption[Results against switching evaders]{Results against evaders that switch strategy mid-episode, after the switch (0.10\,m). All pursuers after 26 stages. Per seed and mean $\pm$ SD over three seeds. The last block gives paired seed differences, RLS-trained minus AMSPBH. Failure-penalized capture time is better when lower. Bold: best value in each column of each block (the highest J or capture rate, or the lowest exploitability, crash rate or capture time).}
-    \label{tab:switch}
-    \begin{center}
-        \begin{tabular}{llcccc}
-            \hline\hline
-            Metric                 & Pursuer     & Seed 0         & Seed 100       & Seed 200       & Mean $\pm$ SD              \\
-            \hline
-            Capture rate           & AMSPBH      & 0.604          & 0.636          & 0.536          & $0.592 \pm 0.051$          \\
-                                   & Plain       & 0.444          & 0.600          & 0.594          & $0.546 \pm 0.089$          \\
-                                   & RLS-trained & \textbf{0.691} & \textbf{0.671} & \textbf{0.767} & $\mathbf{0.710} \pm 0.051$ \\
-            Failure-penalized      & AMSPBH      & 14.51          & 13.67          & 15.66          & $14.61 \pm 1.00$           \\
-            capture time (s)       & Plain       & 18.06          & 12.97          & 13.07          & $14.70 \pm 2.91$           \\
-                                   & RLS-trained & \textbf{9.80}  & \textbf{10.52} & \textbf{9.77}  & $\mathbf{10.03} \pm 0.43$  \\
-            Neutralization $J$     & AMSPBH      & 0.883          & \textbf{0.898} & 0.684          & $0.822 \pm 0.119$          \\
-                                   & Plain       & 0.868          & 0.813          & 0.783          & $0.821 \pm 0.043$          \\
-                                   & RLS-trained & \textbf{0.884} & 0.832          & \textbf{0.905} & $\mathbf{0.874} \pm 0.038$ \\
-            \hline
-            Capture rate           & Difference  & $+0.087$       & $+0.035$       & $+0.231$       & $+0.118$                   \\
-            Failure-pen.\ time (s) & Difference  & $-4.71$        & $-3.15$        & $-5.89$        & $-4.58$                    \\
-            Neutralization $J$     & Difference  & $+0.001$       & $-0.067$       & $+0.220$       & $+0.052$                   \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
-\end{table}
-
-The neutralization rate does not show the same consistency. Post-switch J is higher on average by $0.052$, but it is lower than AMSPBH's on seed 100, so the difference is inconclusive. AMSPBH neutralizes many evaders without capturing them: on seeds 0 and 100 its J is close to the RLS-trained pursuer's although it captures less, because its opponents more often crash or leave the arena. The capture-based metrics therefore measure what the pursuer itself achieves, while J also credits the evader's own failures.
-
-Is the gain due to our rules or to the estimator? The plain pursuer, trained under our rules for the same 26 stages but without the estimator, answers this (Table~\ref{tab:switch}). It captures less often than the RLS-trained pursuer on every seed, by $0.163$ on average, and its failure-penalized capture time is longer on every seed ($14.7$ against $10.0\,\text{s}$ on average). Compared with AMSPBH it is neither consistently better nor worse ($-0.046$ on average). Our rules alone therefore do not explain the gain over AMSPBH, but the estimator with RLS does. The same holds without a switch: against each switching evader alone, the plain pursuer captures less often than the RLS-trained pursuer on every seed, by $0.191$ on average.
-
-Two qualifications limit how the comparison with AMSPBH can be read.
-\begin{itemize}
-    \item \textbf{The gain is not specific to the switch.} Against each switching evader alone, without a switch, the RLS-trained pursuer also captures more often than AMSPBH, by $0.153$ on average and on every seed, a practically notable difference. The capture gain after a switch is no larger than the gain without one. The evidence shows a stronger pursuer against these learned evaders, not a pursuer that copes specifically with the change of strategy.
-    \item \textbf{The episodes compared are not the same.} At the switch, $99\%$ of AMSPBH's episodes are still running, but only $93\%$ of the RLS-trained pursuer's, because it has already captured some evaders. The episodes it carries past the switch are therefore the ones it had not yet won. The capture gain is largest for early switches ($+0.134$ at $0.5\,\text{s}$ and $+0.128$ at $1.0\,\text{s}$) and smaller at $1.5\,\text{s}$ ($+0.091$), where the survivor sets differ most.
-\end{itemize}
-
-\begin{figure}[t]
-    \begin{center}
-        \includegraphics[width=0.75\linewidth]{figures/switch_by_time.pdf}
-    \end{center}
-    \caption[Capture rate by switch time]{Post-switch capture rate by switch time, averaged over seeds and both directions. Faint points show individual seeds.}
-    \label{fig:switch-time}
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/final/rates_generalization}}
+    \caption[Generalization across evaluation pools]{Neutralization and capture against historical stage-23 evaders, two variant-specific banks and a scripted APF evader. The historical set excludes the same-run opponent for AMSPBH.}\label{fig:generalization}
 \end{figure}
 
-Figure~\ref{fig:switch-time} and Table~\ref{tab:switch-dir} break the result down. The capture gain holds at every switch time and in both directions on average, but not on every seed in every cell. When the evader switches from the AMSPBH evader to the evader trained under the earlier rules, the RLS-trained pursuer captures more often by $0.139$ on average, but not on every seed: on one seed it captures less than AMSPBH and takes longer. In the other direction the capture gain is $0.097$ on average, positive on every seed, and the failure-penalized time is shorter on every seed. The AMSPBH pursuer is also weak against the earlier-rules evader on its own: its fixed-control capture rate against it is $0.497$ on average, against $0.680$ for the RLS-trained pursuer.
+A second comparison removes the same-run asymmetry. The earlier evaluation's \emph{common bank} contains the same ten stage-23 opponents for every pursuer of a given seed. It takes the other two seeds from five Hedge campaigns, namely AMSPBH, Plain, Fixed AEN, AEN + RLS and a recurrent estimator. We retain this comparison separately from the newer banks in Figure~\ref{fig:generalization}. AEN + RLS gained 0.216 over Plain and 0.278 over AMSPBH. Fixed AEN gained 0.122 and 0.183, respectively. All four gains had the same sign across the three seeds. The 0.094 mean advantage of AEN + RLS over Fixed AEN reversed at seed 200.
 
-\begin{table}[t]
-    \caption[Results by switch direction]{Post-switch capture rate and failure-penalized capture time (s) by switch direction, per seed and mean over seeds. ``AMSPBH $\to$ earlier'' starts with the AMSPBH evader and switches to the evader trained under the earlier rules. Bold: best value in each column of each block (the highest J or capture rate, or the lowest exploitability, crash rate or capture time).}
-    \label{tab:switch-dir}
-    \begin{center}
-        \begin{tabular}{llcccc}
-            \hline\hline
-            Direction            & Metric, pursuer      & Seed 0         & Seed 100       & Seed 200       & Mean           \\
-            \hline
-            AMSPBH $\to$ earlier & Capture, AMSPBH      & 0.580          & \textbf{0.694} & 0.335          & 0.536          \\
-                                 & Capture, RLS-trained & \textbf{0.670} & 0.602          & \textbf{0.754} & \textbf{0.675} \\
-                                 & Time, AMSPBH         & 14.32          & \textbf{11.51} & 20.26          & 15.36          \\
-                                 & Time, RLS-trained    & \textbf{10.25} & 12.42          & \textbf{9.80}  & \textbf{10.82} \\
-            \hline
-            Earlier $\to$ AMSPBH & Capture, AMSPBH      & 0.628          & 0.577          & 0.737          & 0.647          \\
-                                 & Capture, RLS-trained & \textbf{0.712} & \textbf{0.740} & \textbf{0.780} & \textbf{0.744} \\
-                                 & Time, AMSPBH         & 14.71          & 15.83          & 11.05          & 13.86          \\
-                                 & Time, RLS-trained    & \textbf{9.35}  & \textbf{8.63}  & \textbf{9.74}  & \textbf{9.24}  \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+\begin{table}[!htbp]
+    \centering
+    \caption[Performance by training seed]{Neutralization, penalized time and empirical exploitability by training seed. The common bank uses identical opponents for all four pursuers within a seed. The last two columns give $1-J$ against newly trained evaders. Each pair gives neutralization ($J$) and capture ($C$).}
+    \label{tab:seeds}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}llrrrrrrrrr@{}}
+        \toprule
+                  &      & \multicolumn{2}{c}{Final} & \multicolumn{2}{c}{Common} & \multicolumn{2}{c}{Switch} &        & \multicolumn{2}{c}{Exploitability}                                        \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){10-11}
+        Pursuer   & Seed & $J$                       & $C$                        & $J$                        & $C$    & $J$                                & $C$    & Time (s) & Thesis & Roncero \\
+        \midrule
+        AEN + RLS & 0    & 75.2\%                    & 67.3\%                     & 72.6\%                     & 62.0\% & 82.3\%                             & 72.0\% & 4.43     & 65.8\% & 56.4\%  \\
+                  & 100  & 79.9\%                    & 72.0\%                     & 74.3\%                     & 66.3\% & 88.4\%                             & 79.3\% & 3.25     & 63.8\% & 74.7\%  \\
+                  & 200  & 76.1\%                    & 69.9\%                     & 56.6\%                     & 51.2\% & 74.3\%                             & 70.6\% & 5.29     & 91.4\% & 83.8\%  \\
+        \addlinespace
+        Fixed AEN & 0    & 63.8\%                    & 55.6\%                     & 56.6\%                     & 47.8\% & 73.7\%                             & 63.7\% & 5.18     & 75.5\% & 83.3\%  \\
+                  & 100  & 72.3\%                    & 63.0\%                     & 59.8\%                     & 52.0\% & 57.8\%                             & 47.9\% & 7.61     & 80.3\% & 89.0\%  \\
+                  & 200  & 73.4\%                    & 63.0\%                     & 58.9\%                     & 44.8\% & 75.8\%                             & 64.6\% & 6.01     & 61.6\% & 42.6\%  \\
+        \addlinespace
+        Plain     & 0    & 54.7\%                    & 42.9\%                     & 41.8\%                     & 27.7\% & 42.4\%                             & 19.5\% & 10.11    & 86.7\% & 86.6\%  \\
+                  & 100  & 55.2\%                    & 46.8\%                     & 53.2\%                     & 39.5\% & 62.5\%                             & 42.5\% & 7.48     & 80.2\% & 90.5\%  \\
+                  & 200  & 61.0\%                    & 54.1\%                     & 43.8\%                     & 34.6\% & 40.8\%                             & 31.4\% & 9.69     & 79.3\% & 86.8\%  \\
+        \addlinespace
+        AMSPBH    & 0    & 48.4\%                    & 39.3\%                     & 34.8\%                     & 24.7\% & 56.4\%                             & 34.1\% & 8.32     & 81.2\% & 74.4\%  \\
+                  & 100  & 62.2\%                    & 48.1\%                     & 49.6\%                     & 30.8\% & 53.3\%                             & 31.7\% & 8.59     & 82.7\% & 78.8\%  \\
+                  & 200  & 48.8\%                    & 38.0\%                     & 35.9\%                     & 20.7\% & 59.9\%                             & 41.5\% & 7.85     & 84.1\% & 84.5\%  \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-Figure~\ref{fig:traj-switch} shows one recorded episode per pursuer in which the evader switches at $1.0\,\text{s}$ from the evader trained under the earlier rules to the AMSPBH evader. Both episodes end in capture, the most common ending for both pursuers. The RLS-trained pursuer closes to within $0.2\,\text{m}$ shortly after the switch, overshoots, turns and captures at about $3\,\text{s}$. AMSPBH closes more slowly and follows the evader's evasive loops for several seconds before capturing at about $8.5\,\text{s}$. A single episode illustrates the difference in capture time reported above, but it is not evidence on its own.
+Capture explains much of the difference. On the common bank the capture rates were 0.598 for AEN + RLS, 0.482 for Fixed AEN, 0.340 for Plain and 0.254 for AMSPBH. With AEN + RLS the pursuer exited in 0.257 of episodes, compared with 0.389 for Plain. Timeouts fell from 0.124 for Plain to 0.039 for AEN + RLS. The forecast-equipped pursuers reached more evaders directly, even though a substantial fraction of their own flights still ended at a boundary.
 
-\begin{figure}[tbp]
-    \begin{center}
-        \includegraphics[width=\linewidth]{figures/traj_switch.pdf}
-    \end{center}
-    \caption[Example episodes against a switching evader]{Example episodes, seed 0, against an evader switching at $1.0\,\text{s}$ from the earlier-rules to the AMSPBH evader. Left: top view, with the star at the switch. Right: distance between the drones, with the capture radius dotted.}
-    \label{fig:traj-switch}
+\subsection{Current Populations and Opponent Identity}
+For the \emph{cross-variant bank}, each pursuer faces all three stage-23 evaders from each of the other three main variants, giving nine opponents. For the \emph{cross-seed bank}, it faces the two stage-23 evaders from other seeds of its own variant. These designs produced $4\times3\times(9+2)=132$ distinct matchups, each with at least 2,048 episodes. For example, AEN + RLS faces no AEN + RLS evaders in its cross-variant score, whereas Plain does.
+
+Figure~\ref{fig:sources} separates the current banks by evader source. Fixed AEN scored 0.735 against other variants but 0.549 against other seeds of its own variant. Plain showed the reverse ordering, 0.461 and 0.634. These differences describe which populations each pursuer handled well. Subtracting two variants' cross-bank averages would mix changes in pursuer ability with changes in opponent difficulty.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/final/rates_sources}}
+    \caption[Current populations by evader source]{Neutralization and capture by stage-23 evader population. Each pursuer faces the other two seeds of its own population and all three seeds of each other population.}\label{fig:sources}
 \end{figure}
 
-\subsection{Generalization to Held-Out Evaders}
-\label{sec:rq1-gen}
-\noindent
-Table~\ref{tab:gen} reports generalization. On average, the RLS-trained pursuer's G1 is $0.035$ below AMSPBH's ($0.848$ against $0.882$), smaller than the $0.05$ margin. We therefore read the average as practically no loss of generalization relative to the baseline. Three results qualify this reading, and they must be read with it:
-\begin{enumerate}
-    \item \textbf{The seeds disagree.} The paired difference is negative on two seeds and positive on one, so under the decision rule it is inconclusive, and on one seed the loss is more than twice the margin.
-    \item \textbf{The strong held-out set shows a larger loss.} It is the only set both pursuer types face with the same evaders, and there the RLS-trained pursuer is $0.103$ lower on average, and lower on two of the three seeds.
-    \item \textbf{The cross-campaign half is not a common test.} AMSPBH is scored against the evaders of the other AMSPBH campaigns, and the RLS-trained pursuer against those of the other campaigns under our rules, so its higher cross-campaign J ($0.959$ against $0.925$) partly reflects different opponents.
-\end{enumerate}
+\subsection{Two Controlled Family Comparisons}
+We next hold the evader source fixed and use only the two other seeds for every pursuer (Figure~\ref{fig:families}). Against AMSPBH evaders, Fixed AEN achieved the highest mean $J$ (0.875) and capture rate (0.782). AEN + RLS reached 0.797 and 0.723. Plain reached 0.690 and 0.598, while AMSPBH reached 0.615 and 0.504. The ordering between fixed and adaptive readouts changed with the training seed.
 
-\begin{table}[t]
-    \caption[Generalization]{Generalization (J at 0.10\,m) per seed and mean $\pm$ SD. G1 is the equal-weight mean of the strong-set and cross-campaign J. The cross-campaign set differs between pursuer types (Section~\ref{sec:eval-opponents}). Bold: best value in each column of each block (the highest J or capture rate, or the lowest exploitability, crash rate or capture time).}
-    \label{tab:gen}
-    \begin{center}
-        \begin{tabular}{llcccc}
-            \hline\hline
-            Metric             & Pursuer (stages) & Seed 0         & Seed 100       & Seed 200       & Mean $\pm$ SD              \\
-            \hline
-            G1                 & AMSPBH (26)      & 0.870          & \textbf{0.906} & 0.871          & $0.882 \pm 0.021$          \\
-                               & RLS-trained (26) & 0.823          & 0.787          & \textbf{0.934} & $0.848 \pm 0.077$          \\
-                               & Plain (26)       & \textbf{0.887} & 0.858          & 0.926          & $\mathbf{0.890} \pm 0.034$ \\
-            \hline
-            Strong set $J$     & AMSPBH (26)      & \textbf{0.858} & \textbf{0.876} & 0.786          & $\mathbf{0.840} \pm 0.047$ \\
-                               & RLS-trained (26) & 0.679          & 0.599          & \textbf{0.932} & $0.737 \pm 0.174$          \\
-                               & Plain (26)       & 0.843          & 0.748          & 0.895          & $0.829 \pm 0.074$          \\
-            \hline
-            Cross-campaign $J$ & AMSPBH (26)      & 0.882          & 0.936          & 0.956          & $0.925 \pm 0.038$          \\
-                               & RLS-trained (26) & \textbf{0.966} & \textbf{0.975} & 0.935          & $\mathbf{0.959} \pm 0.021$ \\
-                               & Plain (26)       & 0.931          & 0.968          & \textbf{0.957} & $0.952 \pm 0.019$          \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
-\end{table}
+The second family consists of stage-23 evaders trained against AEN + RLS pursuers under uniform sampling. These evaders use the same 28 inputs as other learned evaders. We take the two other seeds from the cross-seed bank for AEN + RLS and exclude the same-seed opponent from the cross-variant bank for each of the other pursuers. This restriction makes the comparison consistent with the AMSPBH panel. It also explains why three of the four means differ from the corresponding means in Figure~\ref{fig:sources}. The four pursuers, three training seeds and two evaders per seed give 24 matchups covering 209,331 episodes. We weight the two opponent rates equally within each pursuer seed and then average the three seeds.
 
-The comparison under the same rules points the same way, but not consistently. After 26 stages, the plain pursuer's G1 is higher than the RLS-trained pursuer's by $0.043$ on average, and its strong-set J by $0.092$, but both are lower on one of the three seeds. On the cross-campaign evaders the two are close. Adding the estimator may thus cost some performance against evaders trained under other rules, but the difference is not consistent across seeds. The plain pursuer after 26 stages generalizes about as well as AMSPBH (G1 $+0.008$ on average). Figure~\ref{fig:gen} shows the per-seed values.
+Against the uniform AEN + RLS evaders, AEN + RLS achieved $J=0.757$, followed by Fixed AEN at 0.439, AMSPBH at 0.407 and Plain at 0.287. The corresponding capture rates were 0.654, 0.304, 0.198 and 0.146. AEN + RLS timed out in 1.5\% of episodes, compared with 32.4\% for AMSPBH. Its higher neutralization rate came with substantially more direct captures.
 
-\begin{figure}[!tbp]
-    \begin{center}
-        \includegraphics[width=\linewidth]{figures/generalization.pdf}
-    \end{center}
-    \caption[Generalization per seed]{Generalization per pursuer after 26 stages. Large markers and bars show means over seeds, small markers individual seeds.}
-    \label{fig:gen}
+Comparing pursuers within each panel, AEN + RLS exceeded AMSPBH by 18.2 percentage points against AMSPBH evaders and 35.0 points against uniform AEN + RLS evaders. Both advantages held at every seed. Comparing evaders across panels, all four pursuers achieved lower mean $J$ against the uniform AEN + RLS family. The decrease held at every seed for Fixed AEN, Plain and AMSPBH and at two of three seeds for AEN + RLS. These comparisons support stronger pursuit and evasion relative to AMSPBH within the tested populations. Both roles trained together, so the evader comparison includes the effects of facing different pursuers during self-play.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.90\linewidth]{figures/final/fig5_amspbh_evaders.png}\par\medskip
+    \includegraphics[width=.90\linewidth]{figures/final/fig6_rls_evaders.png}
+    \caption[Transfer to two fixed evader families]{Stage-23 evaders from AMSPBH (top) and uniform AEN + RLS (bottom). Within each panel every pursuer of a given seed faces the same two opponents. The last group sums two event rates, while $J$ counts their union with capture.}
+    \label{fig:families}
 \end{figure}
 
-%% -------------------------------------------------------------------
-\section{RQ2: Exploitability}
-\label{sec:rq2}
+\subsection{Scripted Potential-Field Evader}
+The APF test follows the potential-field evader of S\'anchez Roncero et al.\ \cite{ronceroLearnedControllersAgile2026}. The pursuer and each arena face repel the evader. We used a gain of 0.5, exponent 2, activation distance of 4~m and a boundary inset of 0.25~m. The summed field gives a desired direction at 1.5~m/s. No pursuer trained against this scripted evader.
 
-\subsection{Win Rates Within Each Campaign}
-\label{sec:rq2-matrix}
-\noindent
-Before training each learner, the self-play procedure evaluates it against every policy of the opposing population (Section~\ref{sec:stages}). Together, these evaluations give the neutralization rate of every learned pursuer of a campaign against every learned evader of the same campaign, under that campaign's own rules. Figure~\ref{fig:winrate} shows these matrices for AMSPBH, the plain pursuer and the RLS-trained pursuer. They were not planned as a result of this thesis but recorded during training, and each cell rests on 630 to 65{,}000 episodes, fewer than the evaluations of Section~\ref{sec:metrics}.
+Direct velocity tracking with large heading reversals led to frequent loss of altitude in preliminary simulation. The original implementation crashed or left the arena in 46\% of preliminary episodes. We therefore used a position target half a second ahead, held heading constant and omitted velocity feed-forward. The resulting test measures this implementation on the simulated Crazyflie.
 
-\begin{figure}[!tbp]
-    \begin{center}
-        \includegraphics[width=0.92\linewidth]{figures/winrate_matrix.pdf}
-    \end{center}
-    \caption[Win rates within each campaign]{Neutralization rate $J$ of each learned pursuer (rows) against each learned evader (columns) of the same campaign. Panel rows are methods and panel columns seeds. The final pursuer is outlined, and grey cells were not evaluated.}
-    \label{fig:winrate}
+\resultplot[.88]{fig7_apf_evader}{Outcomes against the scripted APF evader}{APF outcomes. The gap between neutralization and direct capture reflects the contribution of evader failures.}{apf}
+
+All four variants reached $J$ between 0.945 and 0.976 (Figure~\ref{fig:apf}). Capture ranged from 0.763 to 0.795, with AMSPBH highest on both metrics. Evader exits and crashes together accounted for approximately 0.16--0.24 events per episode. The small spread in capture and the high rate of evader failures make this test a poor discriminator of performance against learned policies.
+
+\FloatBarrier
+\section{Performance After a Change of Evader Policy}
+\label{sec:switch}
+\subsection{Switch Protocol}
+At time $s\in\{0.5,1.0,1.5,2.0\}$~s, we replace the evader's policy without changing its physical state. One member of the pair is the stage-25 Luring evader. Earlier encounters with this family often ended with the pursuer reaching the floor or crossing a boundary. The name describes this observed interaction and makes no assumption about the evader's intent. The other member is a final Plain evader for the three thesis variants and a final AMSPBH evader for AMSPBH. Both opponents come from the next seed in cyclic order. We test both switch directions, with at least 2,048 episodes per run.
+
+Let $\mathcal I_s$ contain the episodes still active at the switch, and let $T_n$ be the time of neutralization for a successful episode $n$. The two principal scores are
+\begin{align}
+    J_s & = \frac{1}{|\mathcal I_s|}\sum_{n\in\mathcal I_s} Z_n, \\
+    L_s & = \frac{1}{|\mathcal I_s|}\sum_{n\in\mathcal I_s}
+    \begin{cases}
+        T_n-s, & Z_n=1,  \\
+        15-s,  & Z_n=0 .
+    \end{cases}
+    \label{eq:switch-time}
+\end{align}
+Time is in seconds. A pursuer that crashes shortly after a switch at $s=1$~s receives a time of 14~s. This prevents early failures from appearing fast. We also compute the capture fraction on $\mathcal I_s$. We average over the four switch times, then the two directions, then the three training seeds. The time score rewards both success and speed, so it cannot measure reaction latency in isolation.
+
+\subsection{Effect of Switch Direction}
+AEN + RLS neutralized 81.7\% of the surviving episodes and captured the evader in 74.0\%. Fixed AEN achieved 69.1\% neutralization and 58.7\% capture. The capture rates of Plain and AMSPBH were 31.1\% and 35.8\%. The gap in neutralization thus persists when success requires physical proximity.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/final/rates_switch}}
+    \caption[Neutralization and capture after a policy switch]{Among episodes active at the switch, the left panel averages both directions and the right separates neutralization by direction. The partner is Plain for the uniform variants and AMSPBH for the baseline. Each direction weights four switch times equally.}\label{fig:switch-j}
+\end{figure}
+\resultplot[.91]{fig2_failure_penalized_time}{Failure-penalized time after a switch}{Mean time from the switch to neutralization, with failures assigned the remaining horizon. Each direction weights all four switch times equally.}{switch-time}
+
+The direction of the switch affected the outcome (Figure~\ref{fig:switch-j}). When Luring gave way to Plain, AEN + RLS achieved $J=0.869$, compared with 0.764 in the reverse direction. Fixed AEN fell from 0.781 to 0.602 across the same conditions. For Plain, both values were near 0.49. The result depends on which policy controls the second part of the flight.
+
+The mean failure-penalized time was 4.32~s for AEN + RLS, 6.27~s for Fixed AEN, 9.09~s for Plain and 8.26~s for AMSPBH (Figure~\ref{fig:switch-time}). AEN + RLS saved 4.77~s relative to Plain and 1.95~s relative to Fixed AEN. Both differences favored AEN + RLS at all three seeds. Its post-switch $J$ exceeded Plain at every seed, while the comparison with Fixed AEN reversed at seed 200. The 3.94~s reduction relative to AMSPBH is about 47.7\% of the AMSPBH time, with the qualification that its switch pair differs.
+
+\subsection{What the Switch Test Identifies}
+The switch changes the policy and preserves the position, velocity and recent history established by the first opponent. Conditioning on survival selects different starting states for different pursuers. A policy that captures easy opponents early leaves a more difficult subset for the later switch times. These effects make a high post-switch score compatible with a pursuer that is simply strong against the second evader.
+
+A fixed-opponent control from the earlier Hedge experiments illustrates this point. The Hedge AEN + RLS pursuer reached $J=0.735$ after Luring switched to Plain, compared with 0.758 against Plain throughout. For the opposite direction the corresponding values were 0.570 and 0.548. The controls include all episodes, while the switch scores include only survivors. They provide context for the size of the switch effect. Section~\ref{sec:readout} examines online updates more directly by holding the pursuit policy fixed.
+
+\FloatBarrier
+\section{Vulnerability to a Newly Trained Evader}
+\label{sec:exploit}
+\subsection{Responses Under Two Reward Systems}
+For each of the twelve final pursuers, we trained two fresh PPO evaders without warm starts. Each received $10^8$ frames against its frozen pursuer, twice the budget of a single self-play stage. One used the thesis rewards and one used the Roncero rewards. This gives 24 responses, one per pursuer checkpoint and reward system. We score all pairs in the same arena using $\widehat X=1-J$ from Eq.~\eqref{eq:empirical}. The pursuer's policy remains fixed even when its AEN readout adapts.
+
+\resultplot[.90]{fig3_exploitability}{Empirical exploitability under two reward systems}{The fraction of episodes in which the newly trained evader avoids neutralization. Lower values favor the pursuer. Each whisker spans three independently trained pursuer--evader pairs.}{exploiter}
+
+Under the thesis rewards, Fixed AEN had the lowest mean exploitability (0.725), followed by AEN + RLS (0.737), Plain (0.821) and AMSPBH (0.827). The 0.090 reduction for AEN + RLS relative to AMSPBH changed sign across seeds. At seed 200 its exploiter escaped in 0.914 of episodes. Fixed AEN improved on AMSPBH at all three seeds.
+
+Under the Roncero rewards the two AEN means both rounded to 0.716. The individual results differ markedly (Table~\ref{tab:seeds}). For example, at seed 200 the respective escape rates were 0.838 for AEN + RLS and 0.426 for Fixed AEN. Plain reached 0.880 and AMSPBH 0.792 on average. Both AEN variants improved on Plain for every seed under these rewards. Across the two reward systems, the means range from 0.716 to 0.880. Even the lowest value means that the trained evader escaped in more than seven episodes out of ten.
+
+\subsection{Where Pursuit Fails}
+Two pursuers can have similar exploitability for different reasons. Table~\ref{tab:failures} breaks down the thesis-rule response. Against Plain and AMSPBH, waiting out the clock was the most frequent failure. Against AEN + RLS, the pursuer crossed a boundary more than twice as often as it timed out. A predictor can help a pursuer close the distance while leaving it vulnerable to a maneuver near the edge of the arena. The event frequencies alone cannot establish that predicted acceleration caused the exit.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Failure modes against fresh evaders]{Marginal event frequencies against thesis-rule exploiters. Flags may overlap. Each entry averages three seeds.}
+    \label{tab:failures}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+        Pursuer   & Capture & Pursuer exit & Pursuer crash & Timeout \\
+        \midrule
+        AEN + RLS & 13.5\%  & 54.4\%       & 0.2\%         & 19.5\%  \\
+        Fixed AEN & 10.0\%  & 47.6\%       & 0.3\%         & 24.8\%  \\
+        Plain     & 6.6\%   & 17.3\%       & 0.2\%         & 64.8\%  \\
+        AMSPBH    & 4.2\%   & 22.0\%       & 0.1\%         & 60.8\%  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+These results qualify any claim about convergence. The fresh opponent optimizes a shaped return, while the reported statistic is the probability of avoiding neutralization. One optimization run can miss other effective strategies. Neither the improvement over AMSPBH nor a plateau against past opponents establishes proximity to a Nash equilibrium.
+
+\FloatBarrier
+\section{Interpreting the Self-Play Populations}
+\label{sec:matrices}
+Figure~\ref{fig:stage} holds each final pursuer fixed and changes the generation of its opponent. All four final pursuers maintained $J>0.94$ against their own evaders through stage 15. By stage 23, the mean was about 0.86 for AEN + RLS, 0.69 for Plain and 0.51 for both Fixed AEN and AMSPBH. Each curve follows a different sequence of evaders. The plot therefore measures how well the last pursuer retained the ability to handle earlier opponents.
+
+\resultplot[1]{fig8_by_evader_stage}{Final pursuers against earlier generations}{Each stage-24 pursuer faces its own campaign's evaders. The horizontal axis indexes the evader checkpoint, while the pursuit checkpoint is constant. Bands span seeds.}{stage}
+
+Figure~\ref{fig:matrices} extends the comparison to the entire population. Row $p_k$ denotes the pursuer at stage $2(k-1)$ and column $e_k$ the evader at stage $2k-1$. Thus $p_{13}$ is the evaluated pursuer, $e_{12}$ is the most recent evader available during its training and $e_{13}$ learns against a population that already contains it. Reading across the last row tests retention. Moving one column to the right of $e_{12}$ introduces an opponent with a different information advantage.
+
+\begin{figure}[!htbp]
+    \centering
+    \matrixpanels{winrate_combined}
+    \caption[Win matrices for the four main campaigns]{Mean neutralization rates within each campaign. Yellow denotes higher $J$, purple lower $J$ and a dash an unevaluated pairing. Both rows use the same scale. Opponents differ between panels.}
+    \label{fig:matrices}
 \end{figure}
 
-Three patterns stand out.
-\begin{itemize}
-    \item \textbf{Final pursuers still beat the older evaders.} In every campaign but one, the final pursuer neutralizes each evader before the last one in at least $88\%$ of episodes. The exception is the RLS-trained campaign of seed 200, whose final pursuer falls to $52\%$ against an evader of stage 24.
-    \item \textbf{AMSPBH loses to its newest evaders.} Above the diagonal, where each evader was trained after the pursuer it faces, AMSPBH's pursuers neutralize the evaders in only $11\%$ of episodes on average, against $23\%$ for the plain pursuer and $41\%$ for the RLS-trained pursuer. AMSPBH's final pursuer neutralizes the last evader of its own campaign in only $17$ to $28\%$ of episodes, although it beats every older evader. Retaining performance against historical opponents therefore does not protect it against the newest one, which is the distinction drawn in Section~\ref{sec:bg_intercept}.
-    \item \textbf{The RLS-trained final pursuers of seeds 0 and 100 beat every evader of their campaigns,} including the last one, in at least $97\%$ of episodes. On seed 200, the last evader escapes the final pursuer in $79\%$ of episodes.
-\end{itemize}
-The last evader of a campaign is not the attacker of the next subsection. It is warm-started from the previous evader stages and trained against a Hedge mixture of the pursuer population rather than against the final pursuer alone, so we do not use it to measure exploitability. It shows, however, that the fresh attacker can find much less than another evader trained under the same rules. On seed 200, the last campaign evader escapes the RLS-trained pursuer in $79\%$ of episodes, while the fresh attacker escapes it in $2\%$. The same holds for AMSPBH on seeds 0 and 200 ($83\%$ against $34\%$, and $72\%$ against $8\%$). Section~\ref{sec:limitations} returns to this.
+To examine how the late opponents differ, we pooled episodes across all pursuer generations and seeds of the earlier Hedge AEN + RLS campaign. Capture fell from 80.0\% against the stage-1 evader to 10.5\% against stage 23 and 5.0\% against stage 25. Pursuer exits rose from 2.4\% to 43.3\% and timeouts from zero to 40.5\% between the first and last evader stages. These pooled figures include early pursuers that never trained against the later evaders. They answer a different question from the last row of a win matrix.
 
-\subsection{Exploitability in Each Pursuer's Own Game}
-\label{sec:rq2-own}
-\noindent
-Table~\ref{tab:exploit} reports exploitability, measured with an attacker trained as a best response under the pursuer's own rules. AMSPBH is exploitable on every seed: its attacker, trained under Roncero et al.'s rules, avoids neutralization in $37\%$ of episodes on average. Roncero et al.\ do not report this measurement for their pursuers. The attacker of the RLS-trained pursuer avoids neutralization in only $5\%$, lower on every seed, by $0.323$ on average. In the terms of Section~\ref{sec:bg_marl}, a best-responding evader can gain little against the RLS-trained pursuer, so at the same training budget the evader side of the equilibrium condition nearly holds in its game.
+In the same analysis, mean pursuer speed rose from 1.15~m/s to approximately 1.7~m/s by evader stage 11 and then leveled off. Evader speed continued to rise from about 1.0 to 1.5~m/s. A smaller speed advantage and the finite arena leave less room for the pursuer to correct a late approach. The evader receives no direct reward for a pursuer exit under the thesis rules. Calling these maneuvers deliberate attempts to cause an exit would require additional evidence.
 
-\begin{table}[t]
-    \caption[Exploitability]{Exploitability ($1 - J$ against an attacker trained for $10^8$ frames as a best response under the pursuer's own rules) and, for comparison, $1 - J$ and the pursuer crash rate against the single-rules attacker, which is not a best response in the pursuer's game. Lower is better. Per seed and mean $\pm$ SD. Bold: best value in each column of each block (the highest J or capture rate, or the lowest exploitability, crash rate or capture time).}
-    \label{tab:exploit}
-    \begin{center}
-        \begin{tabular}{llcccc}
-            \hline\hline
-            Attacker       & Pursuer (stages) & Seed 0         & Seed 100       & Seed 200       & Mean $\pm$ SD              \\
-            \hline
-            Own rules      & AMSPBH (26)      & 0.338          & 0.706          & 0.075          & $0.373 \pm 0.317$          \\
-                           & RLS-trained (26) & \textbf{0.034} & \textbf{0.100} & \textbf{0.016} & $\mathbf{0.050} \pm 0.044$ \\
-                           & Plain (26)       & 0.501          & 0.140          & 0.473          & $0.371 \pm 0.201$          \\
-            \hline
-            Single-rules   & AMSPBH (26)      & 0.631          & \textbf{0.513} & 0.576          & $0.573 \pm 0.059$          \\
-                           & RLS-trained (26) & 0.929          & 0.952          & 0.326          & $0.736 \pm 0.355$          \\
-                           & Plain (26)       & \textbf{0.293} & 0.624          & \textbf{0.181} & $\mathbf{0.366} \pm 0.230$ \\
-            \hline
-            Pursuer crash  & AMSPBH (26)      & \textbf{0.010} & \textbf{0.030} & \textbf{0.001} & $\mathbf{0.014}$           \\
-            (single-rules) & RLS-trained (26) & 0.943          & 0.965          & 0.094          & $0.667$                    \\
-                           & Plain (26)       & 0.309          & 0.636          & 0.075          & $0.340$                    \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+\FloatBarrier
+\section{Prediction Accuracy and Pursuit Performance}
+\label{sec:prediction}
+\subsection{Offline Error and Training Data}
+We replayed recorded encounters through the predictors without changing the recorded actions. This open-loop evaluation gives each predictor the same observations. The primary error is the mean Euclidean norm of the ten-step velocity-change residual, in m/s. It differs from the squared error used to train the AEN. The test recordings include seed-200 policies and the three final Luring evaders. Table~\ref{tab:offline} separates the Luring subset because its training rules differ from those of both families used to fit the basis.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Velocity-change prediction error]{Mean velocity-change error over $0.2$~s in m/s. Lower is better. The last two columns restrict the test recordings to the Luring family. Dashes indicate unavailable or inapplicable conditions.}
+    \label{tab:offline}
+    \begin{tabular}{@{}lrrrr@{}}
+        \toprule
+                                      & \multicolumn{2}{c}{All test evaders} & \multicolumn{2}{c}{Luring}                 \\
+        \cmidrule(lr){2-3}\cmidrule(l){4-5}
+        Predictor                     & Fixed                                & RLS                        & Fixed & RLS   \\
+        \midrule
+        Zero velocity change          & 0.551                                & --                         & --    & --    \\
+        Finite-difference persistence & 0.198                                & --                         & --    & --    \\
+        MLP, 1.5 million windows      & 0.160                                & 0.150                      & 0.194 & 0.193 \\
+        MLP, full dataset             & 0.129                                & 0.126                      & 0.166 & 0.168 \\
+        GRU, matched data budget      & 0.150                                & 0.146                      & 0.194 & 0.196 \\
+        GRU, full dataset             & 0.116                                & 0.114                      & 0.153 & 0.155 \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-The two pursuers face different attackers, because each attacker is a best response in its own pursuer's game. The comparison therefore asks how far each pursuer is from an equilibrium of its own game, not which pursuer is harder to beat in a common game. Two qualifications apply. Only the evader side of the equilibrium condition is measured. And a high exploitability, such as AMSPBH's, is ambiguous without the outcome of the evader actually paired with the pursuer: AMSPBH may be far from an equilibrium, or the equilibria of Roncero et al.'s game may favor the evader.
+Persistence extrapolates the most recent finite-difference acceleration. The capped multilayer perceptron (MLP) with a fixed readout reduced its error from 0.198 to 0.160~m/s. Enabling RLS reduced this to 0.150~m/s. Expressed as mean acceleration, the two AEN errors are approximately 0.80 and 0.75~m/s$^2$. Against Luring alone, the reduction was only 0.001~m/s.
 
-The plain pursuer, trained under our rules without the estimator, separates the contribution of our rules from that of the estimator (Table~\ref{tab:exploit-split}). At the same budget of 26 stages, our rules alone give no reduction: the plain pursuer's exploitability ($0.371$ on average) is about the same as AMSPBH's ($0.373$) and higher on two seeds. Adding the estimator with RLS lowers it on every seed, by $0.321$ on average. At this budget, the whole reduction relative to AMSPBH comes from the estimator with RLS. Because the plain and RLS-trained pursuers play the same game, this step is the cleanest test in this chapter of progress toward an equilibrium. In that game the RLS-trained pursuer holds its best-responding attacker to about $5\%$, so the plain pursuer's $37\%$ is not forced by the game itself, and the gap between the two more plausibly reflects how far each got toward an equilibrium within the same budget. Our rules change the episode endings, the rewards and the timeout payoff together relative to AMSPBH's, so this comparison cannot isolate any one of those changes.
+Removing the 1.5 million window cap had a larger effect. With RLS, the error fell from 0.150 to 0.126~m/s, a 16\% decrease. Replacing the MLP with a gated recurrent unit (GRU) at the same capped data budget reduced error to 0.146~m/s. The GRU maintains a 128-dimensional hidden state throughout the episode, then projects it to 32 features and appends a bias. Its lowest overall error came from training on all available data. For Luring, however, adding RLS to either full-data model slightly increased the error.
 
-\begin{table}[t]
-    \caption[Sources of the exploitability reduction]{Reduction in own-rules exploitability in two steps, paired by seed: from AMSPBH to the plain pursuer (our rules) and from the plain to the RLS-trained pursuer (estimator with RLS). Positive values mean lower exploitability. All pursuers after 26 stages.}
-    \label{tab:exploit-split}
-    \begin{center}
-        \begin{tabular}{lccccl}
-            \hline\hline
-            Step                                      & Seed 0   & Seed 100 & Seed 200 & Mean     & Verdict      \\
-            \hline
-            AMSPBH $\to$ plain (our rules)            & $-0.163$ & $+0.567$ & $-0.398$ & $+0.002$ & Inconclusive \\
-            Plain $\to$ RLS-trained (estimator + RLS) & $+0.467$ & $+0.040$ & $+0.457$ & $+0.321$ & Notable      \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+\subsection{Position Forecasts and the OPEN Replica}
+\label{sec:epn}
+To compare with a trajectory predictor, we trained a replica of OPEN's EPN \cite{chenOnlinePlanningMultiUAV2025} on the same recorded data with the same sample cap. Its single-layer long short-term memory network has 64 hidden units and observes ten frames of time, evader position and velocity, and pursuer position. The published five-step output cannot be scored ten steps ahead. We therefore also trained an eleven-step output, with and without input normalization.
+
+For a common position metric, we extrapolate the current evader position and velocity using the AEN's predicted mean acceleration. At offset $k$ this gives
+\begin{equation}
+    \widehat{\mathbf p}^E_{t+k}
+    =\mathbf p^E_t+k\Delta t\,\mathbf v^E_t
+    +\tfrac12(k\Delta t)^2\widehat{\mathbf a}^E_t .
+\end{equation}
+This conversion assumes constant acceleration over the prediction horizon. It is used only to score the predictors. The pursuit policy receives the acceleration feature described in Chapter~\ref{ch:method}.
+
+\resultplot[.90]{fig_d1_predictor_position_error}{Position prediction against an offline OPEN replica}{Position error at one, five and ten steps. The five-step EPN has no ten-step output. The plot shows the unnormalized EPN variants. Table~\ref{tab:epn} also reports normalized inputs.}{epn}
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Position error by horizon]{Mean Euclidean position error in meters on the same test frames. The offsets correspond to 0.02, 0.10 and 0.20~s.}
+    \label{tab:epn}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Predictor                       & 1 step & 5 steps & 10 steps \\
+        \midrule
+        Constant velocity               & 0.0008 & 0.0153  & 0.0579   \\
+        EPN, five outputs               & 0.0215 & 0.0254  & --       \\
+        EPN, eleven outputs             & 0.0274 & 0.0206  & 0.0395   \\
+        EPN, eleven outputs, normalized & 0.0156 & 0.0126  & 0.0277   \\
+        Fixed AEN                       & 0.0004 & 0.0045  & 0.0160   \\
+        AEN + RLS                       & 0.0004 & 0.0040  & 0.0143   \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\subsection{The Single-Rules Attacker}
-\label{sec:rq2-lure}
-\noindent
-The single-rules attacker is trained under the same rules for every pursuer, the rules of our earlier experiments. For every pursuer compared here, it optimizes a different reward from that of the pursuer's own game, so it is not a best response in that game, and its result does not measure exploitability in the sense of Section~\ref{sec:bg_marl}. It tests instead how each pursuer fares against an opponent with a different objective, which an equilibrium of a general-sum game does not guard against. Because a pursuer crash ends the episode as a termination under these rules, an attacker that lures the pursuer into the floor escapes the risk of being captured later, so luring is one way for it to win. Against it the picture changes (Table~\ref{tab:exploit}). The RLS-trained pursuer's J against it is lower than AMSPBH's by $0.162$ on average, though not on every seed. Its attacker wins mostly by luring it into the floor: the RLS-trained pursuer crashes in $67\%$ of episodes on average, against $1\%$ for AMSPBH. The plain pursuer is lured much less often: it crashes in $34\%$ of episodes on average, fewer than the RLS-trained pursuer on every seed, and its J against the single-rules attacker is higher by $0.370$ on average. The vulnerability to luring thus comes with the estimator, not with our rules. The lower exploitability of the RLS-trained pursuer in its own game therefore does not extend to an opponent that profits from luring, as can happen in a general-sum game.
+At one step a constant-velocity extrapolation already has submillimeter error. Regressing absolute position introduces a much larger short-horizon error in the EPN replicas. At ten steps the normalized EPN improved on constant velocity, reaching 0.0277~m, compared with 0.0143~m for AEN + RLS. The magnitude of the advantage therefore depends on horizon and normalization. Validation loss was still decreasing after 40 epochs of offline EPN training. OPEN updates its predictor during reinforcement learning, so the comparison applies to the replicas and training budget used here.
 
-Figure~\ref{fig:traj-lure} shows what luring looks like, using recorded episodes of the seed-0 pursuers. In the RLS-trained pursuer's episode, the attacker descends steadily and the pursuer follows it into the floor after about $1.1\,\text{s}$, the ending of $94\%$ of its episodes against this attacker. In AMSPBH's episode, the attacker never draws AMSPBH down: AMSPBH stays close to it at about $2\,\text{m}$ altitude, without capturing it, until the timeout, the ending of $62\%$ of its episodes. AMSPBH is lured into the floor in only $1\%$ of episodes. The two attackers in the figure are different policies: each pursuer is evaluated against the single-rules attacker trained against it alone. Luring did not pay off against AMSPBH, so its attacker learned another way to collect the timeout reward of those rules. On average over the three seeds it flies slowly ($0.6\,\text{m/s}$) and stays about $0.5\,\text{m}$ from the pursuer, while keeping its closest approach just outside the capture radius ($0.116\,\text{m}$), until the timeout, which ends $56\%$ of AMSPBH's episodes against it. The attacker trained against the RLS-trained pursuer of seed 0 instead dives (mean vertical speed $0.86\,\text{m/s}$, against $0.26\,\text{m/s}$ for AMSPBH's attackers), and its episodes last $1.7\,\text{s}$ on average.
+\subsection{Does Lower Prediction Error Improve Control?}
+A controlled test replaced the capped MLP with the full-data MLP during evaluation of the same Hedge-trained pursuit policies. We retained the fixed or adaptive readout mode, respectively. Both swaps increased final-set and post-switch $J$ at every seed (Table~\ref{tab:swaps}). The policies received improved forecasts without additional PPO updates. The attackers used in these tests had trained against the original predictors, so these swaps do not measure vulnerability to a newly adapted opponent.
 
-Swapping the attackers between the two pursuers of each seed shows that each attacker exploits only the pursuer it was trained against (Table~\ref{tab:cross-attack}). The diving attackers that lure the RLS-trained pursuer into the floor in $67\%$ of episodes on average crash AMSPBH in only $11\%$, and AMSPBH neutralizes them in $91\%$ of episodes. Conversely, the attackers that survive against AMSPBH by hovering just outside the capture radius are captured by the RLS-trained pursuer in $96\%$ of episodes, against $38\%$ for AMSPBH. AMSPBH is therefore much harder to lure than the RLS-trained pursuer even by an attacker that has learned to lure, though not immune, and the RLS-trained pursuer is not vulnerable to the strategy that exploits AMSPBH. Each pursuer's measured exploitability reflects the particular weakness its own attacker found.
-
-\begin{table}[t]
-    \caption[Swapping the single-rules attackers]{Single-rules attackers swapped between AMSPBH and the RLS-trained pursuer of the same seed: J and pursuer crash rate against each pursuer's own attacker and against the other pursuer's attacker, mean over the three seeds.}
-    \label{tab:cross-attack}
-    \begin{center}
-        \begin{tabular}{llcc}
-            \hline\hline
-            Pursuer     & Attacker trained against  & $J$   & Pursuer crash \\
-            \hline
-            AMSPBH      & AMSPBH (own)              & 0.427 & 0.014         \\
-            AMSPBH      & RLS-trained pursuer       & 0.913 & 0.108         \\
-            RLS-trained & RLS-trained pursuer (own) & 0.264 & 0.667         \\
-            RLS-trained & AMSPBH                    & 0.986 & 0.015         \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+\begin{table}[!htbp]
+    \centering
+    \caption[Predictor replacement and architecture]{Stage-24 Hedge pursuers. The full-data rows replace the MLP at evaluation only. The GRU row comes from a separate training campaign. Each pair gives neutralization ($J$) and capture ($C$).}
+    \label{tab:swaps}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrrrrrrr@{}}
+        \toprule
+                             & \multicolumn{2}{c}{Switch} & \multicolumn{2}{c}{Final} & \multicolumn{2}{c}{Common} &                                     \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+        Condition            & $J$                        & $C$                       & $J$                        & $C$    & $J$    & $C$    & Time (s) \\
+        \midrule
+        Fixed AEN            & 64.1\%                     & 51.9\%                    & 64.9\%                     & 53.9\% & 54.6\% & 44.0\% & 7.31     \\
+        Fixed AEN, full data & 68.0\%                     & 55.7\%                    & 69.5\%                     & 58.5\% & 57.4\% & 46.3\% & 6.86     \\
+        AEN + RLS            & 65.2\%                     & 50.9\%                    & 66.2\%                     & 54.5\% & 59.5\% & 48.2\% & 6.88     \\
+        AEN + RLS, full data & 71.9\%                     & 57.5\%                    & 70.8\%                     & 59.2\% & 63.5\% & 51.6\% & 6.06     \\
+        Fixed GRU            & 44.0\%                     & 32.6\%                    & 51.1\%                     & 41.1\% & 43.5\% & 32.6\% & 9.37     \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\begin{figure}[tbp]
-    \begin{center}
-        \includegraphics[width=\linewidth]{figures/traj_lure.pdf}
-    \end{center}
-    \caption[Example episodes against the single-rules attacker]{Example episodes, seed 0, of each pursuer against the single-rules attacker trained against it. Left: top view. Right: altitude, with the crash altitude dotted. Each row shows that pursuer's most common ending.}
-    \label{fig:traj-lure}
+Changing the architecture tells a different story. Under Hedge sampling, the fixed GRU had lower offline error than the fixed MLP but lost 0.138 on the historical final set. From stage 14 onward, its pursuer neutralized its newest evader in only about 0.24 of episodes, with timeouts in 0.66. Errors measured on recorded trajectories describe a distribution of states determined by other policies. In closed loop, forecasts change actions, actions change the states encountered, and the opposing population learns in response.
+
+A follow-up trained a GRU with live RLS and uniform sampling for three seeds. Its post-switch $J$ was 0.678 and its penalized time 6.34~s. It exceeded uniform Plain on post-switch $J$ by 0.193 and fell short of uniform MLP + RLS by 0.139, with both directions consistent across seeds. Its exploitability was 0.889 under thesis rewards and 0.673 under Roncero rewards. The large difference illustrates the sensitivity of a response test to the training objective.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/final/rates_gru}}
+    \caption[Recurrent and feedforward predictors in uniform self-play]{Neutralization and capture with RLS under uniform sampling. Both predictors face the same historical set. The cross-variant bank contains nine opponents for the MLP and twelve for the GRU. Each cross-seed bank contains two opponents.}\label{fig:gru}
 \end{figure}
 
-%% -------------------------------------------------------------------
-\section{RQ3: RLS in Training and at Deployment}
-\label{sec:rq3}
+Figure~\ref{fig:gru} shows the controlled historical comparison, 0.771 for MLP + RLS and 0.648 for GRU + RLS. The GRU's other bank scores were 0.634 and 0.460. Comparing the fixed Hedge GRU with the adaptive uniform GRU would change both sampling and readout mode. A fixed GRU trained under uniform sampling would be needed to separate these changes.
 
-\subsection{Training With and Without RLS}
-\label{sec:rq3-training}
-\noindent
-The RLS-trained and no-RLS-trained pursuers differ only in whether the readout adapted during training. Table~\ref{tab:rq3} shows that training with RLS gives a better pursuer on every seed, against switching evaders (post-switch capture $+0.141$, J $+0.156$) and in generalization (G1 $+0.140$). Its failure-penalized capture time after a switch is also shorter, by $3.4\,\text{s}$ on average, though not on every seed. The no-RLS-trained pursuer is in fact worse than AMSPBH on generalization on every seed, by $0.174$ in G1 on average. The estimator alone, without adaptation during training, did not improve on the baseline.
+\subsection{Prediction Error as the Opponent Population Changes}
+Figure~\ref{fig:stage-error} shows the running per-environment forecast error recorded in the Hedge MLP campaigns. For each stage we averaged the last ten logged values and then averaged over seeds. This statistic weights trajectories differently from the offline test. We use it to compare stages within training.
 
-Exploitability does not follow the same pattern. Training with RLS lowers own-rules exploitability by $0.223$ on average, but only on one seed, while on the other two it rises slightly, an inconclusive difference.
+\resultplot[.83]{F35_F36_estimator_error_by_stage}{AEN error during Hedge self-play}{Error during pursuer training for fixed and adaptive MLP readouts in the earlier Hedge campaigns. P0 uses scripted opponents. Bands span three seeds.}{stage-error}
 
-\begin{table}[t]
-    \caption[Training with and without RLS, and live versus frozen RLS]{Paired differences per seed. Top: RLS-trained minus no-RLS-trained. Bottom: the RLS-trained pursuer with live RLS minus the same pursuer with RLS frozen at evaluation. Capture, J and G1 are better when higher, whereas failure-penalized capture time and own-rules exploitability are better when lower, so negative differences in those rows favor RLS.}
-    \label{tab:rq3}
-    \begin{center}
-        \begin{tabular}{lccccl}
-            \hline\hline
-            Comparison and metric    & Seed 0   & Seed 100 & Seed 200 & Mean     & Verdict            \\
-            \hline
-            \multicolumn{6}{l}{\emph{RLS-trained vs no-RLS-trained}}                                  \\
-            Post-switch capture      & $+0.208$ & $+0.145$ & $+0.071$ & $+0.141$ & Notable            \\
-            Post-switch $J$          & $+0.164$ & $+0.174$ & $+0.131$ & $+0.156$ & Notable            \\
-            Failure-pen.\ time (s)   & $-6.03$  & $-4.38$  & $+0.11$  & $-3.43$  & Lower on two seeds \\
-            G1                       & $+0.167$ & $+0.154$ & $+0.098$ & $+0.140$ & Notable            \\
-            Own-rules exploitability & $-0.779$ & $+0.098$ & $+0.012$ & $-0.223$ & Inconclusive       \\
-            \hline
-            \multicolumn{6}{l}{\emph{Live vs frozen RLS at evaluation (same pursuer)}}                \\
-            Post-switch capture      & $+0.017$ & $+0.001$ & $+0.010$ & $+0.009$ & Inconclusive       \\
-            Post-switch $J$          & $+0.011$ & $+0.005$ & $+0.012$ & $+0.009$ & Inconclusive       \\
-            Failure-pen.\ time (s)   & $-0.47$  & $-0.07$  & $-0.17$  & $-0.24$  & Lower on all seeds \\
-            G1                       & $+0.004$ & $+0.001$ & $+0.013$ & $+0.006$ & Inconclusive       \\
-            Own-rules exploitability & $-0.004$ & $-0.106$ & $-0.004$ & $-0.038$ & Inconclusive       \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+The fixed MLP's error rose from 0.151 at stage 2 to 0.290 at stage 24. The adaptive MLP rose from 0.135 to 0.276. Late evaders trained against the prediction-equipped pursuers were absent from the Plain and AMSPBH recordings. The increase is consistent with a shift in the motion encountered during self-play. RLS only partly offset it. The fixed GRU ended at 0.179 under the same logging convention despite its weaker pursuit results. This is further evidence that average prediction error alone is insufficient for selecting a controller.
+
+\FloatBarrier
+\section{What Online Adaptation Changes}
+\label{sec:readout}
+\subsection{Alternative Update Rules}
+We held the learned features fixed and compared five readouts on the recorded test set. The Kalman update allows the readout to drift back toward its prior. The changepoint model tracks alternative times at which the evader may have changed behavior. The multiple-model bank weights the individual training heads and the shared head according to recent prediction likelihood. Table~\ref{tab:rules} compares these with a constant readout and RLS.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Readout adaptation on recorded episodes]{Velocity-change error in m/s. Switch rows use the MLP. Before and after windows cover the last 50 steps before the change and the first 25 steps afterward, respectively.}
+    \label{tab:rules}
+    \small
+    \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        Condition               & Fixed & RLS   & Kalman & Changepoint & Bank  \\
+        \midrule
+        MLP, test pool          & 0.160 & 0.150 & 0.149  & 0.149       & 0.152 \\
+        GRU, test pool          & 0.150 & 0.146 & 0.146  & 0.146       & 0.147 \\
+        \midrule
+        Luring to Plain, before & 0.183 & 0.180 & 0.178  & 0.177       & 0.171 \\
+        Luring to Plain, after  & 0.266 & 0.266 & 0.265  & 0.263       & 0.260 \\
+        Plain to Luring, before & 0.172 & 0.161 & 0.160  & 0.160       & 0.164 \\
+        Plain to Luring, after  & 0.235 & 0.241 & 0.242  & 0.240       & 0.233 \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\subsection{RLS at Deployment}
-\label{sec:rq3-deploy}
-\noindent
-Running RLS live at evaluation, rather than freezing the readout of the same pursuer, gives a small gain against the switching evaders. It is positive on every seed for post-switch J and capture, and the failure-penalized capture time is lower on every seed. All differences are below the $0.05$ margin, so by the decision rule they are inconclusive.
+The adaptive MLP rules span only 0.003~m/s on the test pool. Every rule exhibits an error increase immediately after a switch. In the first half-second after Plain changes to Luring, RLS is slightly worse than the fixed readout. At the switch its parameters still reflect the previous opponent, and targets arriving over the next ten steps span the transition. A change in relative motion can affect the features immediately, whereas the first prediction target formed entirely under the new policy takes 0.2~s to arrive.
 
-The RLS-frozen condition was also evaluated on the generalization sets and against the own-rules attacker (Table~\ref{tab:rq3}). That attacker was trained against the live pursuer, so the comparison asks whether freezing the readout makes the same pursuer easier for an existing attacker to exploit, not how exploitable a frozen pursuer is against an attacker trained for it. Freezing raises exploitability on every seed, from $0.050$ to $0.088$ on average. The increase of $0.038$ is below the margin, and most of it comes from one seed. Freezing also lowers G1 slightly, by $0.006$ on average.
+\subsection{Turning Updates On and Off at Evaluation}
+To separate the effect of live RLS from the policies learned during self-play, we evaluated each of two Hedge-trained pursuit policies with the readout both fixed and adaptive. Within a pair of rows in Table~\ref{tab:toggle}, all policy weights and initial readout parameters are identical. The exploiters were trained against the original readout mode and reused for the intervention.
 
-\subsection{Accuracy of the Estimator During Self-Play}
-\label{sec:rq3-accuracy}
-\noindent
-Section~\ref{sec:basis-training} reported the estimator's error on recorded data. During self-play, the training logs record its running prediction error $\|\mathbf{y}_{t-H} - \hat{\mathbf{y}}_{t-H}\|$, averaged over the learning pursuer's episodes against its training opponents. Figure~\ref{fig:pred-error} plots stages P0--P24 at two-stage intervals, with means over three seeds for each training arm.
-\begin{itemize}
-    \item \textbf{The error first falls near its offline value.} At P2, the mean is about $0.15\,\text{m/s}$ without RLS and $0.14\,\text{m/s}$ with RLS, close to the offline test error of $0.143\,\text{m/s}$.
-    \item \textbf{It generally rises again later in self-play.} By P24, the means are about $0.29\,\text{m/s}$ without RLS and $0.28\,\text{m/s}$ with RLS, roughly twice the offline test error. The curves fluctuate between the plotted stages.
-    \item \textbf{The RLS and no-RLS means are similar late in training.} The RLS mean is lower at P18--P24, but the seed min--max bands overlap. The arms encounter different evader populations, so this comparison cannot isolate an effect of RLS on prediction error.
-\end{itemize}
-The later increase is consistent with a growing mismatch between the fixed basis and the evaders encountered during self-play. It does not show that evaders became less predictable on purpose. The logged error alone cannot separate deliberate changes in evader behavior from other differences between the training and recorded trajectories.
-
-The logged error is higher late in training than at P2, but the plot does not establish whether the RLS-trained pursuer performs better because its estimator is more accurate. To measure estimator error against fixed evaluation opponents, we recorded the stage-25 RLS-trained pursuers' episodes against the strong held-out set, the cross-campaign evaders and each switching evader alone, and replayed the estimator offline on the recorded relative motion (Table~\ref{tab:replay}). The live replay reproduces exactly the estimate the pursuer received, because the estimator depends only on the observed motion. The frozen replay shows what a frozen readout would have predicted on the same trajectories.
-
-\begin{table}[t]
-    \caption[Estimator error against the evaluation opponents]{Estimator error (m/s) replayed on recorded episodes of the stage-25 RLS-trained pursuers, per seed: live RLS, change relative to a frozen readout on the same trajectories, and median readout drift $\|\boldsymbol{\theta}_t - \bar{\boldsymbol{\theta}}\|_F / \|\bar{\boldsymbol{\theta}}\|_F$ two seconds into the episode.}
-    \label{tab:replay}
-    \begin{center}
-        \begin{tabular}{lccccc}
-            \hline\hline
-            Opponent set                   & Seed 0 & Seed 100 & Seed 200 & Live vs frozen & Drift at 2\,s \\
-            \hline
-            Cross-campaign (ours)          & 0.223  & 0.216    & 0.188    & $-7$ to $-9\%$ & 0.06--0.08    \\
-            Strong held-out set            & 0.260  & 0.246    & 0.194    & $-4$ to $-5\%$ & 0.06--0.09    \\
-            AMSPBH switching evader        & 0.342  & 0.304    & 0.209    & $-6$ to $-7\%$ & 0.07--0.13    \\
-            Earlier-rules switching evader & 0.254  & 0.254    & 0.177    & $-2$ to $-6\%$ & 0.06--0.08    \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+\begin{table}[!htbp]
+    \centering
+    \caption[Training and evaluation readout modes]{Readout interventions for Hedge-trained policies. The final columns give empirical exploitability under the two evader rewards. Each pair gives neutralization ($J$) and capture ($C$).}
+    \label{tab:toggle}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}llrrrrrrr@{}}
+        \toprule
+                 &            & \multicolumn{2}{c}{Switch} & \multicolumn{2}{c}{Final} &        & \multicolumn{2}{c}{Exploitability}                               \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){8-9}
+        Training & Evaluation & $J$                        & $C$                       & $J$    & $C$                                & Time (s) & Thesis & Roncero \\
+        \midrule
+        Fixed    & Fixed      & 64.1\%                     & 51.9\%                    & 64.9\% & 53.9\%                             & 7.31     & 78.0\% & 72.7\%  \\
+        Fixed    & Live       & 64.0\%                     & 51.5\%                    & 65.5\% & 54.3\%                             & 7.40     & 77.7\% & 70.8\%  \\
+        \addlinespace
+        Live     & Fixed      & 65.4\%                     & 51.0\%                    & 66.2\% & 54.3\%                             & 6.82     & 69.8\% & 72.8\%  \\
+        Live     & Live       & 65.2\%                     & 50.9\%                    & 66.2\% & 54.5\%                             & 6.88     & 69.2\% & 71.5\%  \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-Against every set and seed the error exceeds the offline test error ($0.24$ on average, against $0.143\,\text{m/s}$). It is higher against the strong held-out set than against the cross-campaign evaders on every seed, but only by $11\%$ on average, whereas we had predicted at least $20\%$. The evader trained under Roncero et al.'s rules is the hardest to predict, $35\%$ above the cross-campaign evaders on average. Evaders trained under other rules are thus somewhat harder to predict, but the difference is modest.
+Turning on RLS for a fixed-trained pursuer changed post-switch $J$ by $-0.001$ and increased the mean penalized time by about 0.10~s. Freezing an adaptive-trained pursuer left final-set $J$ unchanged to three decimals. Thus, the immediate effect was small in these noise-free Hedge campaigns. In the main uniform experiments, changing the readout mode also meant training a new pair of populations. Their larger differences cannot be assigned to live updates alone.
 
-\begin{figure}[t]
-    \begin{center}
-        \includegraphics[width=\linewidth]{figures/F35_F36_estimator_error_by_stage.png}
-    \end{center}
-    \caption[Estimator error during self-play]{Logged prediction error at pursuer stages P0--P24 for RLS-trained and no-RLS-trained campaigns. Lines show three-seed means. Shaded bands show seed min--max, not confidence intervals. Each seed value averages its last 10 logged EMA values in that stage.}
-    \label{fig:pred-error}
+\subsection{Dependence on Velocity Measurements}
+An earlier experiment removed true evader velocity from the pursuer's observation. Against a fixed training pool, $J$ fell from 0.650 to 0.289. Adding learned acceleration without the velocity measurement gave 0.303. On held-out learned evaders the corresponding scores were 0.473, 0.296 and 0.269. The predictor depends on informative inputs even when it has a history of positions.
+
+Under 2~cm position noise, an earlier learned velocity model achieved errors of 0.23--0.29~m/s, compared with 0.44~m/s for a tuned exponential moving average. In a separate noisy self-play study the learned estimators improved $J$ against other campaigns by 0.196, yet fresh exploiters escaped more often (0.872 versus 0.675). A fixed-pool test with 2~cm position noise and 8~cm/s velocity noise also found a larger live-RLS gain of 0.09 on the training pool. These tests used earlier rules and different training protocols. They motivate further sensing experiments but do not establish noise robustness for the final policies.
+
+\FloatBarrier
+\section{Effect of Opponent Sampling}
+\label{sec:sampling}
+\subsection{From Challenge Weighting to Uniform Sampling}
+We varied the uniform weight $\gamma_h$ in Eq.~\eqref{eq:bg_hedge} on both sides of the game while retaining the AEN + RLS setup. The initial screen used the same twelve evaders for every pursuer, comprising stages 23 and 25 from the historical Plain and AMSPBH runs at all three seeds. This screening pool differs from the historical final set used in Table~\ref{tab:main-results}.
+
+\resultplot[.86]{fig10_hedge_floor_screen}{Screening the uniform sampling weight}{Mean $J$ against twelve screening opponents. The leftmost condition samples entirely by challenge. The rightmost condition samples uniformly.}{floor}
+
+As $\gamma_h$ increased through 0, 0.3, 0.5, 0.7 and 1, mean $J$ rose through 0.593, 0.670, 0.749, 0.765 and 0.870 (Figure~\ref{fig:floor}). With challenge weighting alone the three scores were 0.789, 0.644 and 0.346. Moving from the baseline weight of 0.7 to fully uniform sampling raised capture from 0.651 to 0.804 and reduced pursuer exits from 0.143 to 0.110. The improvement therefore came with a higher frequency of direct interceptions.
+
+\subsection{Testing the Sampling Choice Beyond the Screen}
+Under the full protocol, uniform AEN + RLS improved on its Hedge counterpart by 0.109 on the historical final set and 0.083 on the common bank. Its post-switch $J$ increased by 0.164 and its penalized time fell by 2.56~s. All four differences favored uniform sampling for every seed. Figure~\ref{fig:sampling} shows that the gain largely disappeared against the scripted APF evader.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\linewidth}{!}{\input{figures/final/rates_sampling}}\par\medskip
+    \includegraphics[width=.83\linewidth]{figures/final/fig12_uniform_vs_hedge_exploitability.png}
+    \caption[Uniform and Hedge sampling for AEN with RLS]{AEN + RLS under two opponent samplers. The upper panel shows neutralization and capture. Higher rates favor the pursuer. Lower values favor it in the lower panel. Both samplers were used for both roles.}
+    \label{fig:sampling}
 \end{figure}
 
-\paragraph{Offline comparison with OPEN's prediction network.}
-F41 compares a local replica of OPEN's evader prediction network (EPN) \cite{chenOnlinePlanningMultiUAV2025} with our estimator on a common set of recorded test episodes. The replica was trained on the F34 recordings with the same $1.5 \times 10^6$-window cap as the thesis estimator. The test set contains seed-200 policies and the final evaders of the F27 campaign. Table~\ref{tab:open-epn} reports position errors at 5 and 10 steps and velocity-change error over $H=10$ steps. For our estimator, the position predictions use constant-acceleration extrapolation from its estimated acceleration. The errors are pooled over the test episodes, and the experiment reports no per-seed uncertainty.
+Fresh evaders exposed a different pattern. Thesis-rule exploitability increased from 0.692 under Hedge to 0.737 under uniform sampling, while Roncero-rule exploitability barely changed (0.715 to 0.716). Both paired differences varied in sign. Against the thesis-rule exploiter, timeouts fell from 0.471 to 0.195 while pursuer exits rose from 0.221 to 0.544. More encounters ended before the deadline, often because the pursuer left the arena.
 
-\begin{table}[t]
-    \caption[Offline prediction comparison]{Prediction errors on the F41 test set.}
-    \label{tab:open-epn}
-    \begin{center}
-        \begin{tabular}{lccc}
-            \hline\hline
-            Predictor & Position, 5 steps (m) & Position, 10 steps (m) & $\Delta v$, 10 steps (m/s) \\
-            \hline
-            Constant velocity          & 0.0153 & 0.0579 & 0.5498 \\
-            OPEN EPN replica, normalized & 0.0126 & 0.0277 & 0.3419 \\
-            Learned basis, frozen       & 0.0045 & 0.0160 & 0.1602 \\
-            Learned basis with RLS      & 0.0040 & 0.0143 & 0.1492 \\
-            \hline\hline
-        \end{tabular}
-    \end{center}
+\begin{table}[!htbp]
+    \centering
+    \caption[Sampling effects across the three thesis variants]{Three-seed means with the same reward system. The common bank is identical across all six conditions. The last column uses thesis-rule exploiters trained separately for each pursuer. Each pair gives neutralization ($J$) and capture ($C$).}
+    \label{tab:samplers}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}llrrrrrrr@{}}
+        \toprule
+                  &         & \multicolumn{2}{c}{Final} & \multicolumn{2}{c}{Common} & \multicolumn{2}{c}{Switch} &                                           \\
+        \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+        Pursuer   & Sampler & $J$                       & $C$                        & $J$                        & $C$    & $J$    & $C$    & Exploitability \\
+        \midrule
+        AEN + RLS & Hedge   & 66.2\%                    & 54.5\%                     & 59.5\%                     & 48.2\% & 65.2\% & 50.9\% & 69.2\%         \\
+                  & Uniform & 77.1\%                    & 69.8\%                     & 67.9\%                     & 59.8\% & 81.7\% & 74.0\% & 73.7\%         \\
+        Fixed AEN & Hedge   & 64.9\%                    & 53.9\%                     & 54.6\%                     & 44.0\% & 64.1\% & 51.9\% & 78.0\%         \\
+                  & Uniform & 69.9\%                    & 60.5\%                     & 58.4\%                     & 48.2\% & 69.1\% & 58.7\% & 72.5\%         \\
+        Plain     & Hedge   & 60.7\%                    & 45.8\%                     & 45.0\%                     & 29.7\% & 47.5\% & 27.8\% & 79.4\%         \\
+                  & Uniform & 57.0\%                    & 47.9\%                     & 46.2\%                     & 34.0\% & 48.5\% & 31.1\% & 82.1\%         \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-The OPEN replica improves on constant velocity, but its velocity-change error remains more than twice that of our RLS estimator. The switch diagnostics also show a rise in prediction error during the first $0.5\,\text{s}$ after a strategy change. For example, in one direction, the EPN's velocity-change error rises from $0.317$ to $0.434\,\text{m/s}$, while ours rises from $0.200$ to $0.264\,\text{m/s}$. These offline errors do not establish a corresponding difference in pursuit performance.
+As Table~\ref{tab:samplers} shows, for Fixed AEN uniform sampling increased common-bank $J$ by 0.039 across all seeds. For Plain the mean change was 0.012 with seed differences of $-0.071$, $+0.125$ and $-0.017$. On the historical final set Plain actually fell from 0.607 to 0.570. The evidence for broad opponent coverage is strongest in the campaigns with prediction. It does not support a universal ranking of samplers.
 
-\subsection{Where the Benefits Come From}
-\label{sec:rq3-sources}
-\noindent
-Taken together, most of the benefits of the RLS-trained pursuer come from the learned estimator and RLS. Three results support this.
-\begin{enumerate}
-    \item \textbf{Switching evaders.} The plain pursuer captures switching evaders no more often than AMSPBH, and the RLS-trained pursuer captures them more often than the plain pursuer on every seed (Section~\ref{sec:rq1-switch}).
-    \item \textbf{Exploitability.} At the same 26-stage budget, the plain pursuer trained under our rules is as exploitable as AMSPBH, and adding the estimator with RLS lowers exploitability in that same game on every seed (Table~\ref{tab:exploit-split}).
-    \item \textbf{Training with RLS.} Training with RLS beats training without it on every seed against switching evaders and in generalization (Table~\ref{tab:rq3}), and live RLS at deployment adds a small further gain.
-\end{enumerate}
-Three results limit the claim:
-\begin{enumerate}
-    \item With the estimator, the pursuer is much easier to lure into the floor for an attacker trained under a different reward (Section~\ref{sec:rq2-lure}).
-    \item Under the same rules, the plain pursuer generalizes slightly better than the RLS-trained pursuer on average, but not on every seed (Section~\ref{sec:rq1-gen}).
-    \item The estimator without RLS during training is worse than AMSPBH on generalization. The benefit depends on training with RLS, not on the estimate alone.
-\end{enumerate}
+\subsection{How the Evader Population Changes with Sampling}
+\label{sec:sampler-evaders}
+We held the four main pursuers fixed and repeated the two-opponent comparison of Figure~\ref{fig:families} using the earlier Hedge AEN + RLS campaigns (F36, $\gamma_h=0.7$). Against these evaders, $J$ was 0.419 for AEN + RLS, 0.297 for Fixed AEN, 0.369 for Plain and 0.246 for AMSPBH (Figure~\ref{fig:hedge-evaders}). Three pursuers scored lower against Hedge evaders than against uniform evaders. Plain was the exception, moving from 0.287 to 0.369 and overtaking Fixed AEN. The relative difficulty of the two populations therefore depends on which pursuer faces them.
 
-%% -------------------------------------------------------------------
-\section{Discussion}
+\resultplot[.90]{fig_d3_hedge_rls_evaders}{Transfer to Hedge-trained AEN + RLS evaders}{The same stage-24 pursuers as in Figure~\ref{fig:families} face stage-23 evaders from the other two seeds of the Hedge AEN + RLS campaign. Whiskers span the three pursuer seeds.}{hedge-evaders}
+
+
+Against its own stage-23 evader, the final uniform AEN + RLS pursuer achieved 0.86, compared with 0.39 for Hedge (Figure~\ref{fig:sampler-matrix}). We exchanged their evader populations across all nine seed pairs. The Hedge pursuer scored 0.400 against uniform evaders and the uniform pursuer scored 0.388 against Hedge evaders. These matchups include same-seed pairs, whereas Figure~\ref{fig:hedge-evaders} excludes those pairs. The similar scores give little support to an explanation based solely on weaker uniform evaders.
+
+\resultplot[.96]{winrate_uniform_vs_hedge}{AEN with RLS under two samplers}{Within-campaign neutralization matrices for AEN + RLS with Hedge and uniform sampling. The final row describes retention against each campaign's own evaders.}{sampler-matrix}
+
+\begin{figure}[!htbp]
+    \centering
+    \matrixpanels{winrate_hedge_combined}
+    \caption[Win matrices for the Hedge ablations]{Hedge counterparts of the three thesis variants and the unchanged AMSPBH baseline. Compare the earlier generations and final rows with Figure~\ref{fig:matrices}.}
+    \label{fig:hedge-matrices}
+\end{figure}
+
+The other Hedge matrices in Figure~\ref{fig:hedge-matrices} show that earlier opponents remain relatively easy for late pursuers. What changes most near the last few generations is how well a particular population deals with its own recent opponents. Exchanging opponents, testing a common bank and training a new response each check a different explanation for the same matrix pattern.
+
+\FloatBarrier
+\section{Indoor Flight Records}
+\label{sec:flight}
+Table~\ref{tab:flight-overview} lists all 47 runs recorded on 15 December 2026. The controller logged the first event that stopped each run. The operator also documented the 28 afternoon flights. The last two columns describe the same flights, so their totals must be read separately.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Outcomes of all 47 indoor runs]{Controller stop codes and operator observations. A controller exit can include a predicted geofence crossing, and a crash code can indicate a protective intervention. We group operator-reported flips with crashes.}
+    \label{tab:flight-overview}
+    \small
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+                                & Before noon & \multicolumn{2}{c}{Afternoon}            \\
+        \cmidrule(lr){2-2}\cmidrule(l){3-4}
+        Outcome                 & Controller  & Controller                    & Operator \\
+        \midrule
+        Capture                 & 2           & 2                             & 3        \\
+        Evader exit             & 2           & 8                             & 8        \\
+        Evader crash            & 3           & 3                             & 3        \\
+        Pursuer exit            & 6           & 0                             & 0        \\
+        Pursuer crash or flip   & 5           & 9                             & 10       \\
+        Safety or tracking stop & 1           & 6                             & 4        \\
+        \midrule
+        Total                   & 19          & 28                            & 28       \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Deployment and Trial Selection}
+The indoor experiments used Crazyflie 2.1+ quadrotors with a nominal mass of 34~g, a span of 9.6~cm and principal inertias of $(1.68,1.68,2.98)\times10^{-5}$~kg\,m$^2$. The controller used motion-capture measurements and issued collective-thrust and body-rate commands at 50~Hz. The deployment configuration applied a 0.03~s time constant to command-rate filtering. Figure~\ref{fig:arenas} shows the simulated and physical settings.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.487\linewidth]{figures/final/simulation.png}\hfill
+    \includegraphics[width=.487\linewidth]{figures/final/indoor-flight.png}
+    \caption[Simulation and indoor flight settings]{The OmniDrones simulation (left) and the indoor flight space during an encounter between the AEN + RLS pursuer and an AMSPBH evader (right). The views have different scales.}
+    \label{fig:arenas}
+\end{figure}
+
+The 19 earlier runs included three with a separate seed-300 pursuer and two records with no telemetry samples. The operator's flight list covers the 28 afternoon runs, from 13:32 to 15:22. We matched its entries to the logs in chronological order and checked the pursuer, evader and switch direction in every case. All 28 pairings agreed. Ten of these flights were selected for demonstration. Table~\ref{tab:flights} includes the entire annotated sequence, including tracking interruptions. Only the afternoon runs have corresponding operator annotations.
+
+The two afternoon pursuers were the seed-100 stage-24 AEN + RLS and AMSPBH policies. The AEN + RLS checkpoint was selected by its historical final-set score. The learned evaders were stage-23 checkpoints from Plain (seed 200), Luring (seed 0), AMSPBH (seed 100) and the uniform AEN + RLS campaign (seed 100). Both pursuers faced the same two switch directions at a nominal time of 1~s. Simulation used stage-25 switch opponents, varied the switch time and paired AMSPBH with its own family.
+
+\subsection{Observed Outcomes and Controller Stops}
+The physical controller used a capture threshold of $0.125$~m, compared with $0.10$~m in simulation. Its safety monitor could intervene for excessive tilt or body rate, a predicted geofence crossing, or unreliable tracking. An automatic crash code can therefore represent a protective intervention before impact. We retain the operator's observations and the controller's first stop reason as separate records. The recorded minimum separation among sampled commands need not include the instant at which the controller stopped.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Annotated indoor flight outcomes]{All 28 annotated afternoon runs by opponent. Each row counts capture (C), evader exit (EX), evader crash (EC), pursuer crash or flip (PC), and tracking interruption (T) as recorded by the operator. Arrows denote one-second policy switches.}
+    \label{tab:flights}
+    \small
+    \begin{tabular}{@{}llrrrrrr@{}}
+        \toprule
+        Pursuer   & Evader                     & Runs & C & EX & EC & PC & T \\
+        \midrule
+        AEN + RLS & APF                        & 2    & 1 & 0  & 0  & 1  & 0 \\
+                  & AMSPBH                     & 2    & 1 & 1  & 0  & 0  & 0 \\
+                  & Plain                      & 2    & 0 & 0  & 2  & 0  & 0 \\
+                  & Plain $\rightarrow$ Luring & 6    & 0 & 1  & 0  & 3  & 2 \\
+                  & Luring $\rightarrow$ Plain & 4    & 0 & 4  & 0  & 0  & 0 \\
+        \cmidrule(l){2-8}
+                  & Total                      & 16   & 2 & 6  & 2  & 4  & 2 \\
+        \midrule
+        AMSPBH    & APF                        & 1    & 1 & 0  & 0  & 0  & 0 \\
+                  & Plain                      & 1    & 0 & 0  & 0  & 1  & 0 \\
+                  & AEN + RLS campaign         & 6    & 0 & 2  & 0  & 3  & 1 \\
+                  & Plain $\rightarrow$ Luring & 3    & 0 & 0  & 1  & 1  & 1 \\
+                  & Luring $\rightarrow$ Plain & 1    & 0 & 0  & 0  & 1  & 0 \\
+        \cmidrule(l){2-8}
+                  & Total                      & 12   & 1 & 2  & 1  & 6  & 2 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+After grouping flips with crashes and motion-capture faults with tracking interruptions, the operator and controller categories agreed for 25 of the 28 runs. Table~\ref{tab:flight-discrepancies} gives the three exceptions. The controller recorded only two captures, both against APF. The third operator-reported capture occurred during a suspected tracking identity swap. We cannot verify a threshold crossing for that flight from the controller record.
+
+\begin{table}[!htbp]
+    \centering
+    \caption[Differences between flight observations and controller stops]{The three records with different event categories. The start time identifies the corresponding telemetry file on 15 December 2026.}
+    \label{tab:flight-discrepancies}
+    \footnotesize
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        Start    & Pursuer and evader          & Operator      & Controller              \\
+        \midrule
+        13:40:13 & AEN + RLS vs.\ AMSPBH       & Capture       & Suspected tracking swap \\
+        14:22:25 & AMSPBH vs.\ AEN + RLS       & Evader exit   & Suspected tracking swap \\
+        15:04:52 & AMSPBH vs.\ Plain to Luring & Pursuer crash & Evader exit             \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+We linked the demonstration clips to flights by the operator's selection marks and opponent pairings. The videos lack a shared time reference with the logs. In the clip associated with 13:40:13, the vehicles appear close together at 4.7~s. The smallest sampled separation was 0.763~m, and the vehicles were still approaching at the last sample. The camera view alone cannot establish a three-dimensional separation below 0.125~m. No selected clip covers 14:22:25.
+
+In the clip associated with 15:04:52, one vehicle falls to the floor while the other remains aloft. At the last command sample, the evader was climbing at 2.20~m altitude and the pursuer was descending at 1.76~m altitude. An evader boundary crossing and a pursuer crash could both occur in this flight. The footage cannot establish their order relative to the controller stop.
+
+The AEN + RLS pursuer had ten operator-reported neutralizations in 16 attempts, including six evader exits. AMSPBH had four in twelve attempts, including two exits. Counting only controller codes for capture, evader exit or evader crash gives nine of 16 for AEN + RLS and four of twelve for AMSPBH. The unequal opponent mix matters. For example, AEN + RLS flew four Luring-to-Plain trials, whereas AMSPBH flew one. The demonstrations also use one selected seed per pursuer. These counts describe the sessions and cannot establish a difference in expected hardware performance.
+
+\subsection{State at the Switch}
+The telemetry identifies the first sample controlled by the new policy in all 14 switch flights. It occurred between 1.009 and 1.015~s. Figure~\ref{fig:flight-altitude} aligns the altitude histories by elapsed flight time. The two switch directions produced markedly different vertical states before the policy changed.
+
+\begin{figure}[!htbp]
+    \centering
+    \input{figures/final/flight_altitude}
+    \caption[Evader altitude during the 14 hardware switch trials]{Recorded evader altitude for nine Plain-to-Luring and five Luring-to-Plain flights. Dots mark the final available telemetry samples. The vertical line marks the scheduled switch, and the horizontal dashed line marks the 2.2~m ceiling. Colors and line styles identify the pursuer.}
+    \label{fig:flight-altitude}
+\end{figure}
+
+In the four Luring-to-Plain flights against AEN + RLS, the evader was already at 1.99--2.10~m and climbing at 1.09--1.28~m/s when Plain took over. The pursuer was still 1.53--1.63~m away. All four flights ended with the evader crossing the ceiling. Their final samples came only 0.08--0.28~s after the first sample under Plain, and three of the four intervals were shorter than the predictor's 0.2~s horizon. In these flights, the pre-switch climb left very little room for recovery. The exits count as neutralizations, yet they give weak evidence for an RLS response to the new policy.
+
+In the opposite direction, AEN + RLS encountered evaders at 1.48--1.57~m at the switch. Of six attempts, one ended in evader exit, three in pursuer crashes and two in tracking interruptions. This difference between directions reinforces the need to account for the physical state at the instant of a strategy change.
+
+\FloatBarrier
+\section{Discussion and Limitations}
 \label{sec:discussion}
+Two comparisons support a benefit from prediction. Both AEN variants beat Plain on historical learned opponents under the same rewards and uniform sampler. A more accurate MLP also improved a frozen pursuer without further policy training. Neither comparison tests a policy given the same raw motion history directly.
 
-\subsection{Sources of the Exploitability Gain}
-\label{sec:disc-sources}
-\noindent
-AMSPBH is exploitable in its own game on every seed, although self-play pursuers of this kind have been described as approaching a Nash equilibrium \cite{gavinAgileInterceptionFlying2026}. The result supports measuring exploitability directly rather than inferring progress toward an equilibrium from training curves or from results against a fixed set of opponents. At the same training budget, the RLS-trained pursuer is much less exploitable in its own game, while the plain pursuer, trained in that same game without the estimator, is about as exploitable as AMSPBH. The estimator with RLS therefore lets self-play reach, within the same budget, a pursuer against which best-responding evaders gain little. This does not show that the method would also produce a better pursuer if training continued. Population self-play with deep RL has no convergence guarantee, and in a general-sum game even an exact equilibrium pursuer need not do well against opponents with other objectives (Section~\ref{sec:bg_marl}), as the single-rules attacker shows.
+The adaptive uniform campaign had the shortest penalized time at every seed, yet its advantage reversed on some evader families. A readout can carry stale information through a switch, and the hardware traces show that the preceding maneuver can determine the ending. The direct readout intervention was conducted under Hedge. Its effect under uniform sampling remains open.
 
-\subsection{The Exploitability--Generalization Trade-Off}
-\label{sec:disc-tradeoff}
-\noindent
-The estimator pursuer does as well as or better than the plain pursuer against opponents trained under our rules and worse against opponents trained under other rules. After 26 stages, compared with the plain pursuer, it is less exploitable by its own-rules attacker on every seed (by $0.321$ on average), about equal on the cross-campaign evaders ($+0.007$), lower on the strong set on two of three seeds ($0.092$ on average) and more exploitable by the single-rules attacker on every seed (by $0.370$ in J). We consider two explanations, neither of which was tested.
-\begin{itemize}
-    \item \textbf{Specialization to the training population.} Policies trained by self-play can overfit to the opponents they met, which Lanctot et al.\ \cite{lanctotUnifiedGametheoreticApproach2017} measure as joint-policy correlation. An informative opponent input may make it easier to learn a sharp response to the evaders of the training population, at the cost of opponents that behave differently.
-    \item \textbf{A more aggressive pursuer is easier to lure.} Against the single-rules attacker, the RLS-trained pursuer crashes in $67\%$ of episodes on average, against $34\%$ for the plain pursuer and $1\%$ for AMSPBH, and it crashes more often than the plain pursuer on every seed. A pursuer that commits harder to its predicted intercept may be easier to draw into the floor. The recorded episodes of seed 0 support this. Within $1\,\text{m}$ of the evader, the RLS-trained pursuer closes faster than $2\,\text{m/s}$ about $40\%$ of the time and descends at up to about $3\,\text{m/s}$, while AMSPBH never closes faster than $2\,\text{m/s}$, approaches the evader at a median of about $0.1\,\text{m/s}$ in the last half metre, and descends at up to about $1.3\,\text{m/s}$. The threshold matches AMSPBH's reward, which discounts the capture reward when the closing speed exceeds $2\,\text{m/s}$ \cite{ronceroLearnedControllersAgile2026}. A slow approach explains both sides of the attacker swap (Table~\ref{tab:cross-attack}): AMSPBH does not follow a diving attacker into the floor, but it also rarely closes the last centimetres on an attacker that hovers just outside the capture radius. This explanation rests on the recordings of one seed, and AMSPBH's reward differs from ours in other terms that also favor gentle flight, such as its penalties on body rate and on changes in the rate command. Only a training ablation could show that the closing-speed discount is the cause.
-\end{itemize}
-A further possibility is that the estimate is less accurate against evaders trained under other rules. The replay supports this only weakly: against the strong held-out set the error is $3$--$17\%$ higher than against the cross-campaign evaders (Section~\ref{sec:rq3-accuracy}), which seems too small to explain the strong-set loss on its own.
-
-\subsection{Why Live RLS Adds Little}
-\label{sec:disc-rls}
-\noindent
-The live-versus-frozen gain is small, and the configuration of RLS explains why it should be. Each episode starts from $\bar{\boldsymbol{\theta}}$ with a small initial covariance ($\delta = 0.01$), and the trace cap keeps the covariance from growing beyond that initial size, so each update moves the readout only slightly. The forgetting factor $\lambda = 0.999$ gives a memory of about $20\,\text{s}$, much longer than the window in which the switch matters: the RLS-trained pursuer captures $2.2\,\text{s}$ after the switch on average, and every update lags the evader by the $0.2\,\text{s}$ prediction horizon. Offline, RLS reduced the prediction error by only $8\%$ relative to the frozen readout (Table~\ref{tab:est-error}). During self-play, the mean error generally rises after P2 in both arms (Section~\ref{sec:rq3-accuracy}). Although the RLS mean is lower at P18--P24, the seed min--max bands overlap and the arms encounter different evader populations, so the figure cannot isolate the effect of RLS. The replay compares live and frozen RLS on the same trajectories (Table~\ref{tab:replay}). Two seconds into an episode, the median readout has moved by only $7\%$ of its norm from $\bar{\boldsymbol{\theta}}$ on average, and live RLS lowers the prediction error by only $6\%$ on average relative to the frozen readout. With an estimate this close to the frozen one, a live-versus-frozen gain of $0.009$ in J is what one would expect.
-
-This leaves open why training with RLS helps so much more ($+0.156$) than running it at deployment ($+0.009$). One explanation is that the policy learns to cope with an estimate that keeps changing, so that the inputs it sees at deployment match those it saw in training. Another is that the changing estimate acts as an input perturbation during training and makes the policy robust to estimator error, a robustness that remains when the readout is frozen. Our experiments do not distinguish between these explanations, and we state the mechanism as open.
-
-\subsection{Sensitivity to the Training Seed}
-\label{sec:disc-seeds}
-\noindent
-Self-play outcomes vary strongly between seeds. Roncero et al.\ observe the same: ``different random seeds can converge to different strategies,'' and they note that deployment still requires selecting one policy, which they suggest addressing through ``policy selection, ensembles, or online adaptation'' \cite{ronceroLearnedControllersAgile2026}. In our results, AMSPBH's own-rules exploitability ranges from $0.075$ to $0.706$, and that of campaigns under the earlier rules of the project from $0.172$ to $0.808$. The no-RLS-trained pursuer after 26 stages ranges from $0.813$ on seed 0 to $0.002$ and $0.004$ on seeds 100 and 200. Small differences early in training change which opponents enter the populations and hence the rest of the campaign. A near-zero exploitability can also mean that the attacker failed to find a weakness: the no-RLS-trained pursuers of seeds 100 and 200 resist their own-rules attacker almost completely but crash in $97\%$ and $86\%$ of episodes against the single-rules attacker. With three seeds, means can hide such differences, which is why every claim in this chapter is checked per seed.
-
-\subsection{Limitations}
-\label{sec:limitations}
-\noindent
-\begin{itemize}
-    \item \textbf{Simulation only.} All results are from simulation with noise-free observations.
-    \item \textbf{Exploitability is a lower bound.} Each attacker had a budget of $10^8$ frames and was trained from scratch against one pursuer. A stronger attacker might find larger weaknesses, and each attacker finds a weakness specific to its pursuer (Table~\ref{tab:cross-attack}). The last evader of each campaign shows that this gap can be large (Section~\ref{sec:rq2-matrix}). It escapes the RLS-trained pursuer of seed 200 in $79\%$ of episodes, against $2\%$ for the fresh attacker, so the reduction in exploitability on that seed rests on an attacker that found far less than an evader of the pursuer's own campaign. The same is true of AMSPBH on seeds 0 and 200.
-    \item \textbf{Only the evader side of the equilibrium condition is measured.} The pursuer side would require training a new pursuer against each frozen final evader. Exploitability is reported as an outcome proxy rather than as the attacker's return, and without the outcome of the evader paired with each pursuer, a high value cannot be split between distance from an equilibrium and an equilibrium that favors the evader. It is also measured at the final stage only, so it shows how close each method gets within the same budget, not how fast it approaches an equilibrium.
-    \item \textbf{Held-out evaders were trained under other rules.} The strong set and the switching evaders come from earlier rule variants, so performance against them mixes generalization with a change of game.
-    \item \textbf{Cross-campaign evaders differ between pursuer types.} Half of G1 is not a common test, and for the pursuers trained under our rules it includes some evaders they trained against (with an effect on G1 below $0.01$).
-    \item \textbf{The baseline is a reimplementation.} AMSPBH follows Roncero et al.'s rules, sampler and budget in our simulator, not their code or policies.
-    \item \textbf{Estimator data mismatch.} The basis was trained on data from a different pursuer and earlier rules (Section~\ref{sec:basis-training}). The stagewise mean error rises after P2 to about $0.28$--$0.29\,\text{m/s}$ at P24, roughly twice the offline test error, though the plot does not establish why (Section~\ref{sec:rq3-accuracy}). Against the evaluation opponents its error is $0.18$--$0.34\,\text{m/s}$, above the offline test error on every set (Section~\ref{sec:rq3-accuracy}).
-    \item \textbf{Deployment effect on exploitability.} The RLS-frozen condition was evaluated only against attackers trained against the live pursuer.
-    \item \textbf{No alternatives to RLS.} Other adaptation laws and recurrent estimators were not compared under the final protocol.
-\end{itemize}
-
-%% -------------------------------------------------------------------
-\section{Summary}
-\label{sec:results-summary}
-\noindent
-Against learned evaders that switch strategy mid-episode, the RLS-trained pursuer captures more often and faster than a pursuer trained with AMSPBH, on every seed, although the gain also appears without a switch. Its generalization is $0.035$ below the baseline on average, inconsistent across seeds and lower on the strong held-out set. In its own game, it is much less exploitable by a best-responding attacker, an indication that its training has progressed further toward an equilibrium within the same budget, although this does not extend to an attacker trained under a different reward. At the same training budget, a pursuer trained under our rules without the estimator is neither less exploitable than the baseline nor better against switching evaders, so both gains come from the estimator with RLS. The estimator's accuracy degrades as self-play proceeds, and RLS does not prevent this. Training with RLS is what makes the estimator useful, while running RLS live at deployment adds a small gain that is positive on every seed but below the margin we treat as practically notable.
+Three seeds, noise-free measurements and a single arena limit the scope of the simulation comparisons. We selected the stage-23 restriction after the initial evaluation. One fresh evader per reward and pursuer can expose a weakness but cannot establish worst-case performance. The selected flight checkpoints and unequal trial counts further limit extrapolation to hardware.

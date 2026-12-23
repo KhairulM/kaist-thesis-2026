@@ -5,7 +5,7 @@
 \chapter{Foundations and Related Work}
 \label{ch:related}
 
-This chapter introduces the control, learning, and game-theoretic foundations used to study one-versus-one quadrotor pursuit--evasion. The control background moves from rigid-body dynamics to adaptive control, finalizing at the collective-thrust-and-body-rate (CTBR) interface used by the learned policies. The reinforcement-learning (RL) section introduces Markov decision processes and policy optimization, including PPO. The multi-agent section formalizes general-sum interaction, Nash equilibrium and its measurement by exploitability, population self-play, and opponent modeling. The final sections review RL quadrotor control, including agile flight and sim-to-real considerations, and trace autonomous interception from classical guidance to competitive self-play and learned opponent prediction. Together, they motivate a pursuer that receives an online-adapted prediction of its opponent rather than relying only on reactive state feedback.
+A learned pursuer acts through a flight controller, learns from a reward, and faces an opponent that can change its behavior. This chapter develops the control and learning models needed to describe these three parts of the problem. It then reviews how existing interception systems represent the opponent and how they assess the resulting policies.
 
 %% -------------------------------------------------------------------
 \section{Quadrotor Control}
@@ -14,7 +14,7 @@ This chapter introduces the control, learning, and game-theoretic foundations us
 \subsection{Newton--Euler Dynamics}
 \label{sec:bg_quad_dyn}
 \noindent
-A quadrotor is an under-actuated rigid body actuated by four rotors. Let $\mathcal{W}$ be an inertial world frame and $\mathcal{B}$ a body-fixed frame. Its position and velocity in $\mathcal{W}$ are $\mathbf{p},\mathbf{v}\in\mathbb{R}^3$, its attitude is represented by unit quaternion $\mathbf{q}$ and rotation matrix $\mathbf{R}(\mathbf{q})$, and its body angular velocity is $\boldsymbol{\omega}\in\mathbb{R}^3$. With rotor speeds $\boldsymbol{\Omega}\in\mathbb{R}^4$, a standard Newton--Euler model for a quadcopter is \cite{mahonyMultirotorAerialVehicles2012,hanoverAutonomousDroneRacing2024}
+Four rotors control the motion of a quadrotor, an underactuated rigid body. Let $\mathcal{W}$ be an inertial world frame and $\mathcal{B}$ a body-fixed frame. Its position and velocity in $\mathcal{W}$ are $\mathbf{p},\mathbf{v}\in\mathbb{R}^3$, its attitude is represented by unit quaternion $\mathbf{q}$ and rotation matrix $\mathbf{R}(\mathbf{q})$, and its body angular velocity is $\boldsymbol{\omega}\in\mathbb{R}^3$. With rotor speeds $\boldsymbol{\Omega}\in\mathbb{R}^4$, a standard Newton--Euler model for a quadcopter is \cite{mahonyMultirotorAerialVehicles2012,hanoverAutonomousDroneRacing2024}
 \begin{equation}
     \begin{bmatrix}
         \dot{\mathbf{p}}          \\
@@ -37,7 +37,7 @@ A quadrotor is an under-actuated rigid body actuated by four rotors. Let $\mathc
 \end{equation}
 where $m$ is the mass, $\mathbf{I}_{\mathrm{b}}$ the body inertia matrix, $\otimes$ denotes quaternion multiplication, and $\mathbf{g}=[0,0,-g]^\top$, where $g=9.81\, \mathrm{m/s^2}$. The propellers generate collective thrust and body torque, and $\mathbf{f}_{\mathrm{aero}}$ groups aerodynamic forces such as rotor drag. The motor model has time constant $\tau_{\mathrm{mot}}$. Each rotor's thrust is approximately proportional to the square of its speed, and the four thrusts combine into total thrust and torque according to rotor geometry \cite{mahonyMultirotorAerialVehicles2012}.
 
-All propellers push along the body Z-axis. The vehicle therefore cannot directly command lateral acceleration, because it have to tilt the thrust vector to accelerate sideways. This couples attitude and translation and makes aggressive maneuvers dependent on both rotational authority and available thrust. Quadrotor models are differentially flat under common assumptions, so position and heading trajectories can be used to calculate corresponding thrust and attitude references.
+All four propellers generate thrust along the body $z$-axis (Figure~\ref{fig:bg-frames}). To accelerate laterally, the vehicle must tilt its thrust vector. This couples attitude and translation and makes aggressive maneuvers dependent on both rotational authority and available thrust. Quadrotor models are differentially flat under common assumptions, so position and heading trajectories can be used to calculate corresponding thrust and attitude references.
 
 \begin{figure}[t]
     \begin{center}
@@ -55,9 +55,9 @@ The proportional--integral--derivative (PID) controller is a widely used feedbac
     +K_d\frac{\mathrm{d}e(t)}{\mathrm{d}t},
     \label{eq:pid}
 \end{equation}
-where $K_p,K_i,K_d$ weight proportional, integral, and derivative action \cite{astromAdvancedPIDControl2006,angPIDControlSystem2005}. Proportional action reacts to current error, integral action removes steady-state error, and derivative action adds damping. Implementations typically filter the derivative term because differentiation amplifies measurement noise and limit the integrator when actuators saturate to prevent windup.
+where $K_p,K_i,K_d$ weight proportional, integral, and derivative action \cite{astromAdvancedPIDControl2006,angPIDControlSystem2005}. Proportional action reacts to current error, integral action removes steady-state error, and derivative action adds damping.
 
-On a quadrotor, PID controller are commonly nested according to the response speed of the physical system. An outer position controller produces a velocity reference, this velocity reference is then passed on to the velocity controller to produce a desired acceleration and thrust direction. An attitude controller tracks that direction and provides body-rate references. Finally, an inner angular-rate loop produces torque or motor commands. The inner loop must respond faster than the outer loops for this separation to be useful. This architecture is reflected in widely used flight-control stacks such as PX4 \cite{meierPX4NodebasedMultithreaded2015} and Crazyflie \cite{forsterSystemIdentificationCrazyflie2015}. A learned controller does not need to replace every loop, only the point at which it enters the cascade determines which dynamics it must handle.
+Quadrotors commonly use nested PID loops. The outer position controller generates a velocity reference, which the velocity controller converts into a desired acceleration and thrust direction. An attitude controller tracks that direction and provides body-rate references. Finally, an inner angular-rate loop produces torque or motor commands. The inner loop must respond faster than the outer loops for this separation to be useful. This architecture is reflected in widely used flight-control stacks such as PX4 \cite{meierPX4NodebasedMultithreaded2015} and Crazyflie \cite{forsterSystemIdentificationCrazyflie2015}. The point at which a learned controller enters the cascade determines which dynamics it must handle.
 
 \begin{figure}[t]
     \begin{center}
@@ -69,9 +69,9 @@ On a quadrotor, PID controller are commonly nested according to the response spe
 
 \subsection{Geometric and Adaptive Control}
 \noindent
-Euler-angle controllers are convenient to implement, but introduce coordinate singularities. Geometric control formulates attitude directly on the rotation group $SO(3)$ and rigid-body motion on $SE(3)$, avoiding a local angle parameterization. Lee et al.\ derive tracking controllers with an almost-global region of attraction, and subsequent trajectory-tracking work combines geometric feedback with minimum-snap references and aerodynamic feedforward \cite{leeGeometricTrackingControl2010,mellingerMinimumSnapTrajectory2011,faesslerDifferentialFlatnessQuadrotor2018}. These methods address tracking when the dynamics are sufficiently well modeled. However, it did not manage well under unmodeled wind, payload variation, and other disturbances.
+Euler-angle controllers are convenient to implement, but introduce coordinate singularities. Geometric control formulates attitude directly on the rotation group $SO(3)$ and rigid-body motion on $SE(3)$, avoiding a local angle parameterization. Lee et al.\ derive tracking controllers with an almost-global region of attraction, and subsequent trajectory-tracking work combines geometric feedback with minimum-snap references and aerodynamic feedforward \cite{leeGeometricTrackingControl2010,mellingerMinimumSnapTrajectory2011,faesslerDifferentialFlatnessQuadrotor2018}. These methods address tracking when the dynamics are sufficiently well modeled. However, when wind, payload variation and other unmodeled forces are at play, traditional controller struggles to handle these dynamics.
 
-Adaptive controllers updates the controller parameters itself from observing the tracking error of the current state with the reference model. In model-reference adaptive control (MRAC), a reference model specifies the desired response and controller parameters change online to reduce the discrepancy between the plant and that response. A self-tuning regulator (STR) instead estimates unknown plant parameters online and recalculates a controller from the updated model. An STR therefore separates identification from control synthesis. Recursive least squares is a standard way to update an adaptive controller efficiently as new data arrive \cite{haykinAdaptiveFilterTheory2014}.
+Adaptive control uses new observations to adjust parameters during operation. In model-reference adaptive control (MRAC), a reference model specifies the desired response and controller parameters change online to reduce the discrepancy between the plant and that response. A self-tuning regulator (STR) instead estimates unknown plant parameters online and recalculates a controller from the updated model. Figure~\ref{fig:bg-adaptive} shows how an STR separates identification from control synthesis. Recursive least squares is a standard way to update an adaptive controller efficiently as new data arrive \cite{haykinAdaptiveFilterTheory2014}.
 
 RLS estimates the unknown parameters of a system recursively, updating them as new observations arrive. Let $\bar{\boldsymbol{\phi}}_t\in\mathbb{R}^d$ be a feature vector and let $\mathbf{y}_t\in\mathbb{R}^q$ be an observed target. A linear readout $\boldsymbol{\theta}\in\mathbb{R}^{q\times d}$ predicts the current target $\boldsymbol{\theta}\bar{\boldsymbol{\phi}}_t$. With forgetting factor $\lambda\in(0,1]$, the data-fit term of the exponentially weighted least-squares objective is
 \[
@@ -83,11 +83,11 @@ Applying the matrix inversion lemma gives the recursive gain and covariance upda
 \begin{align}
     \mathbf{e}_t          & =
     \mathbf{y}_t-\boldsymbol{\theta}_{t-1}
-    \bar{\boldsymbol{\phi}}_t, \label{eq:rls-e}              \\
+    \bar{\boldsymbol{\phi}}_t, \label{eq:rls-e}                                   \\
     \mathbf{k}_t          & =
     \frac{\mathbf{P}_{t-1}\bar{\boldsymbol{\phi}}_t}
     {\lambda+\bar{\boldsymbol{\phi}}_t^\top
-    \mathbf{P}_{t-1}\bar{\boldsymbol{\phi}}_t}, \label{eq:rls-k} \\
+        \mathbf{P}_{t-1}\bar{\boldsymbol{\phi}}_t}, \label{eq:rls-k}              \\
     \boldsymbol{\theta}_t & =
     \boldsymbol{\theta}_{t-1}+\mathbf{e}_t\mathbf{k}_t^\top, \label{eq:rls-theta} \\
     \mathbf{P}_t          & =
@@ -160,7 +160,7 @@ objective is
 where $\epsilon$ sets the clipping interval. The minimum prevents the
 surrogate from rewarding a change in the likelihood ratio beyond that
 interval, while retaining the unclipped term when it is more conservative.
-PPO is used for policy training in Chapter~\ref{ch:method}.
+Figure~\ref{fig:bg-rl-loop} illustrates the interaction loop. We use PPO for policy training in Chapter~\ref{ch:method}.
 
 Generalized advantage estimation (GAE) combines temporal-difference errors
 over multiple steps to trade bias against variance
@@ -253,61 +253,24 @@ an equilibrium pursuer is only guaranteed to be a best response to its
 equilibrium evader. An opponent that optimizes a different reward plays a
 different game, and it can still do well against such a pursuer.
 
-\subsection{Neutralization, Capture, and Exploitability}
-\noindent
-For pursuit--evasion, an evader is \emph{neutralized} when it is removed from
-the game by capture, by its own crash, or by departure from the arena. For a
-set of episodes, the \emph{neutralization rate} $J$ is the fraction that end
-in one of these outcomes. The \emph{capture rate} is the fraction that end
-specifically in capture, and is therefore no greater than $J$. A timeout or a
-pursuer's own crash is not a neutralization unless the evader is separately
-captured, crashes, or leaves the arena. These outcome definitions make the
-metrics interpretable even when rewards are general-sum and differ between
-training protocols.
+\subsection{Neutralization, Capture, and Empirical Exploitability}
+\label{sec:empirical}
+For an episode, let $C$ denote capture, $D_E$ an evader crash and $X_E$ an evader exit. The outcome indicator and its sample mean over $N$ episodes are
+\begin{equation}
+    Z_n=\mathbf{1}\{C_n\cup D_{E,n}\cup X_{E,n}\},\qquad
+    J=\frac{1}{N}\sum_{n=1}^{N}Z_n .
+    \label{eq:neutralization}
+\end{equation}
+We call $J$ the \emph{neutralization rate}. A simultaneous capture and boundary crossing contribute one success. Reporting the capture rate separately reveals how often the pursuer comes within the prescribed distance. For example, a scripted evader that repeatedly crashes can yield a high $J$ even when the pursuer seldom reaches it.
 
-An exact equilibrium is out of reach for continuous-control policies, but the
-evader term of Eq.~\eqref{eq:nashconv} can be probed. For a fixed pursuer
-$\pi^P$, the most an evader can obtain against it is its best-response value
-\[
-    V^E_{\mathrm{BR}}(\pi^P)=\max_{\pi^E}V^E(\pi^P,\pi^E).
-\]
-We call this the pursuer's \emph{exploitability} in the game. In a two-player
-zero-sum game it is the standard exploitability of the pursuer, and lowering it
-is direct progress toward an equilibrium. In a general-sum game, the evader
-term of Eq.~\eqref{eq:nashconv} is the gap between this value and the return
-of the evader actually paired with the pursuer. A pursuer with low
-exploitability leaves little for any deviating evader to gain, so the evader
-side of the equilibrium condition is nearly satisfied. High exploitability is
-harder to read: either the pair is far from an equilibrium, or the game's
-equilibria themselves favor the evader. The pursuer term, which would require
-training a new pursuer against a frozen evader, is not measured in this thesis.
+To probe a fixed pursuer $\pi^P$, we train an evader from scratch against it. Let $\widehat\pi^E_{r,B}$ denote the policy obtained using evader reward $r$ and training budget $B$. We define \emph{empirical exploitability} for that training procedure as
+\begin{equation}
+    \widehat X_{r,B}(\pi^P)=1-J(\pi^P,\widehat\pi^E_{r,B}).
+    \label{eq:empirical}
+\end{equation}
+This is the observed frequency with which the trained evader avoids neutralization. The subscript matters because the reward and optimization budget influence the evader found by training. A high value demonstrates a weakness against a realizable policy. A low value leaves open whether a different training run would find a stronger response.
 
-To estimate the best-response value, we freeze the pursuer, train an attacker
-$\pi^E_{\mathrm{att}}$ against it under the evader's reward of the same game,
-and evaluate the pair. Returns are on different scales under different rules,
-so we report the attacker's outcome rather than its return:
-\[
-    \widehat{\mathrm{Exploitability}}(\pi^P)
-    =1-J(\pi^P,\pi^E_{\mathrm{att}}).
-\]
-This is the fraction of evaluated episodes in which the attacker avoids
-neutralization, an outcome proxy for its success in its own game rather than
-its return. In outcome terms the reading above is direct. If a best-responding
-attacker avoids neutralization in a fraction $\varepsilon$ of episodes, no
-evader can do much better, and the evader side of the equilibrium condition
-holds to within about $\varepsilon$. The attacker is one learned
-best-response approximation, trained for a finite budget, so the quantity is
-an \emph{empirical lower bound}, since a stronger attacker might discover a
-larger weakness. A low value can therefore also mean that the attacker failed
-to find a weakness.
-
-Exploitability is defined relative to a game. Lower exploitability means that
-best responses in the pursuer's own game gain less against it. It does not
-mean that the pursuer is harder to beat for an opponent trained under a
-different reward, which is a best response in a different game. Pursuers
-trained under different rules can therefore be compared by how far each is
-from an equilibrium of its own game, not by which is harder to beat in a
-common game. Figure~\ref{fig:bg-exploitability} summarizes this evaluation.
+Equation~\eqref{eq:nashconv} measures gains in expected return relative to a given policy pair. Equation~\eqref{eq:empirical} measures an absolute outcome rate for one response. It omits the incumbent evader's return, the pursuer's deviation gain and any guarantee that optimization found a best response. Moreover, the evader earns survival rewards and pays control penalties during training. Two episodes with the same outcome can therefore have different returns. These distinctions prevent an inference about distance to Nash equilibrium from $1-J$ alone. Figure~\ref{fig:bg-exploitability} illustrates the empirical test.
 
 \subsection{Population Self-Play}
 \noindent
@@ -339,7 +302,7 @@ For a pursuer, challenge can be defined from its loss rate against each
 evader. This specific Hedge rule combines bounded uniform coverage with
 challenge-based weighting and is not the multiplicative-weights algorithm
 sometimes also called Hedge. AMSPBH alternates training of the two roles
-against frozen opponents from the other role's population. Its results
+against frozen opponents from the other role's population (Figure~\ref{fig:bg-population}). Its results
 motivate population self-play as a baseline for one-versus-one quadrotor
 pursuit--evasion.
 
@@ -355,7 +318,7 @@ pursuit--evasion.
     \begin{center}
         \input{figures/tikz/bg_exploit}
     \end{center}
-    \caption[Exploitability measurement]{Empirical exploitability. An attacker is trained against the frozen pursuer under the evader's reward. Its success rate $1-J$ is a lower bound on exploitability.}
+    \caption[Empirical exploitability measurement]{A fresh evader learns against a fixed pursuer. We repeat the training separately for each evader reward and report the resulting escape rate.}
     \label{fig:bg-exploitability}
 \end{figure}
 
@@ -424,9 +387,7 @@ actuator and latency models are common ways to reduce this sim-to-real gap
 \cite{zhaoSimtoRealTransferDeep2020,chenWhatMattersLearning2025a}. For
 example, this thesis randomizes mass, inertia, thrust-to-weight ratio, and
 motor time constants across simulation episodes (Section~\ref{sec:arena}).
-Such measures do not replace real-flight validation: the present thesis
-evaluates its methods only in simulation, with real flights planned as
-subsequent work, and makes no hardware-transfer claim.
+Domain randomization exposes the learned controller to a range of physical parameters. A quantitative transfer study would additionally require repeated flights with a specified sensing pipeline, comparable starting states and consistent outcome definitions.
 
 %% -------------------------------------------------------------------
 \section{Autonomous Drone Interception}
@@ -491,8 +452,7 @@ brushless quadrotors. The policies use memoryless networks, and the authors
 identify online adaptation as a possible response to different strategies
 across training seeds. Their study motivates population self-play as a
 direct baseline, but it does not report an attacker-trained exploitability
-measure. We used AMSPBH as its direct comparison method and
-reimplements the protocol rather than reusing the authors' released policy.
+measure. We reimplement the AMSPBH rewards and opponent sampling in our simulator so that all four variants share the arena, control interface and evaluation conditions.
 
 AgilePE by Tang et al.\ combines self-play, PFSP, and CTBR in an autonomous
 UAV pursuit--evasion system \cite{tangAgilePEAutonomousUAV2026a}. The
@@ -531,15 +491,7 @@ Several neighboring areas combine learned predictions with planning or
 control. Their distinctions clarify which parts of opponent modeling already
 exist and which combination is addressed by this thesis.
 
-OPEN, by Chen et al., uses an LSTM trained on rollouts to predict future
-evader motion and concatenates the prediction into the policy observations
-for multi-UAV pursuit--evasion \cite{chenOnlinePlanningMultiUAV2025}. The
-reported evader is a fixed potential-field policy, and the predictor weights
-are trained offline rather than adapted online to an individual evader.
-The authors report simulation studies and zero-shot deployment on Crazyflie
-2.1 quadrotors. OPEN is close prior work for using learned evader prediction
-as an RL input, but its target is not a population of learned, adapting
-opponents.
+In OPEN, Chen et al.\ use an evader prediction network (EPN) to estimate future positions for a team of pursuers \cite{chenOnlinePlanningMultiUAV2025}. The EPN learns from rollouts during RL training against a potential-field evader. Updating a predictor throughout training and adapting its parameters to an individual evader during a flight are distinct operations. A-LEAP performs the latter through a linear readout and trains its features on recorded encounters with learned evaders. Section~\ref{sec:epn} compares the prediction targets using an offline EPN replica. It does not evaluate the complete OPEN controller.
 
 PSTO, by Li et al., uses an LSTM to predict evader trajectories and represents
 the predicted motion in a spatio-temporal observation for a decentralized
@@ -586,7 +538,7 @@ changing physical dynamics, rather than predicting an adversarial target.
 \subsection{Comparison and Research Gap}
 \noindent
 Table~\ref{tab:interception-comparison} compares the most relevant
-interception systems along five dimensions. ``Online adaptation'' refers to
+interception systems along five dimensions. A response test trains a new evader against a frozen pursuit policy. Adaptation refers to
 adapting a policy or opponent-model parameter during deployment, rather than
 merely updating policies over training. Hardware experiments indicate
 physical experiments with a real quadrotor, ``Qualitative'' marks hardware
@@ -598,52 +550,23 @@ real pursuer flying against a simulated target (hardware in the loop).
     \label{tab:interception-comparison}
     \begin{center}
         \footnotesize
-        \setlength{\tabcolsep}{3pt}
-        \begin{tabular}{p{0.17\linewidth}p{0.12\linewidth}p{0.12\linewidth}p{0.13\linewidth}p{0.15\linewidth}p{0.12\linewidth}}
-            \hline\hline
-            Work                  & Opponent type & Opponent model & Online adaptation & Exploitability measured & Hardware experiments \\
-            \hline
-            AMSPBH (Roncero)      & Learned       & None           & No                & No                      & Yes                  \\
-            AgilePE               & Learned       & History        & No                & No                      & Qualitative          \\
-            Gavin et al.\ (1v1)   & Learned       & None           & No                & No                      & Partial (HIL)        \\
-            Gavin and Bronz (3v1) & Learned       & None           & No                & No                      & No                   \\
-            OPEN                  & Scripted      & Prediction     & No                & No                      & Yes                  \\
-            PSTO                  & Scripted      & Prediction     & No                & No                      & Yes                  \\
-            Ours                  & Learned       & Prediction     & Yes               & Yes                     & No                   \\
-            \hline\hline
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{@{}llllll@{}}
+            \toprule
+            Work                  & Evader   & Model      & Adapts & Response test & Hardware      \\
+            \midrule
+            AMSPBH                & Learned  & None       & No     & No            & Yes           \\
+            AgilePE               & Learned  & History    & No     & No            & Qualitative   \\
+            Gavin et al.\ (1v1)   & Learned  & None       & No     & No            & Partial (HIL) \\
+            Gavin and Bronz (3v1) & Learned  & None       & No     & No            & No            \\
+            OPEN                  & Scripted & Prediction & No     & No            & Yes           \\
+            PSTO                  & Scripted & Prediction & No     & No            & Yes           \\
+            A-LEAP                & Learned  & Prediction & Yes    & Yes           & Qualitative   \\
+            \bottomrule
         \end{tabular}
     \end{center}
 \end{table}
 
-The comparison exposes two gaps. First, self-play pursuers are described as
-robust or as approaching equilibrium, but the reviewed studies do not
-measure how often an attacker trained specifically against a frozen
-pursuer can avoid neutralization. The claim that a method retains
-performance against historical opponents is useful evidence about
-population coverage, but it does not establish resistance to a new
-best-response attacker, nor does a plateau in training curves show how far
-training has progressed toward an equilibrium. Directly training an attacker
-as a best response in the pursuer's own game and reporting $1-J$ gives a
-measurable, though empirical and lower-bound, test of the evader side of the
-equilibrium condition.
+The comparison suggests two experimental controls. A learned motion forecast can help simply because it supplies history in a useful form. A fixed readout therefore provides a necessary comparison for any claim about online updates. Likewise, a policy that beats earlier opponents may still be easy to exploit. A frozen-pursuer response test complements historical win matrices by giving the evader a chance to specialize.
 
-Second, the reviewed systems either provide no explicit opponent model, use
-a history window, or predict trajectories with a model trained offline
-against fixed or scripted evaders. Roncero et al.\ explicitly list online
-adaptation as future work. OPEN and PSTO show that learned evader prediction
-can already be an input to an RL pursuit policy, while AGen and Cheng et
-al.\ show learned-basis prediction with online linear adaptation for
-non-adversarial agents. Neural-Fly and ESN-OA establish related
-feature-plus-adaptation patterns for physical dynamics. None of these
-individual precedents combines prediction of an adversarial learned
-quadcopter's acceleration, a learned basis adapted online by RLS, and use
-of that estimate as input to a one-versus-one RL pursuit policy.
-
-The contribution is therefore deliberately specific: this thesis predicts
-the evader's mean acceleration using a learned basis and online RLS
-adaptation, supplies that estimate as an input to an RL pursuit policy, and
-evaluates it against learned quadcopter evaders. The aim is not to claim
-that opponent prediction, online adaptation, or self-play is new by itself,
-but to study their combination in agile one-versus-one pursuit--evasion and
-to measure the resulting pursuer using both neutralization and
-attacker-trained exploitability.
+A-LEAP combines the shared representation used in adaptive prediction with population self-play against learned opponents. We compare it directly with a reimplementation of AMSPBH. AgilePE, OPEN and the team-interception studies motivate design choices, but their arenas, team sizes and success criteria differ. Comparing their published capture rates with our own would confound those differences with policy quality.

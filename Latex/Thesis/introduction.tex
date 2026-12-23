@@ -12,86 +12,63 @@
     \definecolor{interceptgold}{RGB}{251,202,65}
     \begin{tikzpicture}
         \node[anchor=south west, inner sep=0] (img) at (0,0)
-            {\includegraphics[width=0.8\linewidth,keepaspectratio]{figures/drone_interception_test.png}};
+        {\includegraphics[width=0.8\linewidth,keepaspectratio]{figures/drone_interception_test.png}};
         \node[anchor=north east, fill=white, fill opacity=0.85, text opacity=1,
-              draw=black!40, rounded corners=2pt, inner sep=3pt, font=\footnotesize]
-            at ([xshift=-4pt,yshift=-4pt]img.north east) {%
+            draw=black!40, rounded corners=2pt, inner sep=3pt, font=\footnotesize]
+        at ([xshift=-4pt,yshift=-4pt]img.north east) {%
             \begin{tabular}{@{}l@{\hspace{4pt}}l@{}}
                 \tikz[baseline=-0.6ex]{\draw[pursuerblue, thick, -stealth] (0,0) -- (0.6,0);
-                    \draw[pursuerblue, thick] (0.22,0) circle (0.09);} & Pursuer \\
+                    \draw[pursuerblue, thick] (0.22,0) circle (0.09);}                                                       & Pursuer            \\
                 \tikz[baseline=-0.6ex]{\draw[evaderred, thick, -stealth] (0,0) -- (0.6,0);
-                    \draw[evaderred, thick] (0.22,0) circle (0.09);} & Evader \\
+                    \draw[evaderred, thick] (0.22,0) circle (0.09);}                                                         & Evader             \\
                 \tikz[baseline=-0.6ex]{\filldraw[fill=interceptgold, draw=interceptgold!70!black, sharp corners, line join=miter, shift={(0.3,0)}]
                     (90:0.15) -- (126:0.06) -- (162:0.15) -- (198:0.06) -- (234:0.15) -- (270:0.06)
                     -- (306:0.15) -- (342:0.06) -- (18:0.15) -- (54:0.06) -- cycle;} &
-                    Interception point ($t_0 + 4$\,s)
+                Interception point ($t_0 + 4$\,s)
             \end{tabular}};
     \end{tikzpicture}
-    \caption[Drone interception using Crazyflie drone]{Drone interception with Crazyflie quadrotors.}
+    \caption[Interception with Crazyflie quadrotors]{An interception with Crazyflie quadrotors. The two paths meet four seconds after the start of the illustrated sequence.}
     \label{fig:drone-interception-diagram}
 \end{figure}
 
 %% -------------------------------------------------------------------
 \section{Drones as Tool and Threat}
 \label{sec:intro-threat}
-\noindent
 Small unmanned aerial vehicles (UAVs), or drones, are being used everywhere, from logistics, agriculture, to inspection, and search-and-rescue. The properties that make them useful, low cost, agile, and easy to use, can also make them a security threat. Drones have been used to invade privacy, disrupt critical infrastructure, and to carry out attacks in armed conflicts \cite{chauhanNationsDefenseComprehensive2025}. Counter-drone systems that detect, track and neutralize such targets have therefore become a priority for both national defense and civilian security \cite{chauhanNationsDefenseComprehensive2025, palmasReinforcementLearningDecisionLevel2025}.
 
-Indirect countermeasures for drone such as Electromagnetic Pulse (EMP), and radio jamming have shown wide usage, however, the effectiveness of these methods are still debatable. Which is why the common way to neutralize a drone is by direct physical interception Destructive countermeasures such as heat-tracking missiles are commonly used and deployed \cite{chauhanNationsDefenseComprehensive2025}, however these are costly and unsuitable in urban areas because of the risk of damage to the surroundings. Drones that can intercept other drones are becoming more and more common and is currently an active area of research \cite{lucotteInterceptionAdversarialDrones2026, vrbaAutonomousCaptureAgile2022}. Classical drone interception systems combine guidance laws, such as proportional navigation, with explicit estimation and prediction of the target's state \cite{vrbaAutonomousCaptureAgile2022, pliskaSafeMidAirDrone2024}. They are well understood and have flown on real platforms, but they assume that the target's future motion can be extrapolated from its recent motion. A drone that reacts to its pursuer breaks this assumption. It can dodge, change strategy mid-flight or exploit the pursuer's dynamic limits, which makes drone interception an adversarial game rather than a tracking problem.
+Indirect countermeasures for drone such as Electromagnetic Pulse (EMP), and radio jamming have shown wide usage, however, the effectiveness of these methods are still debatable. Which is why the common way to neutralize a drone is by direct physical interception. Destructive countermeasures such as heat-tracking missiles are commonly used and deployed \cite{chauhanNationsDefenseComprehensive2025}, however these are costly and unsuitable in urban areas because of the risk of damage to the surroundings. Drones that can intercept other drones are becoming more and more common and is currently an active area of research \cite{lucotteInterceptionAdversarialDrones2026, vrbaAutonomousCaptureAgile2022}. Classical drone interception systems combine guidance laws, such as proportional navigation, with explicit estimation and prediction of the target's state \cite{vrbaAutonomousCaptureAgile2022, pliskaSafeMidAirDrone2024}. They are well understood and have flown on real platforms, but they assume that the target's future motion can be extrapolated from its recent motion. A drone that reacts to its pursuer breaks this assumption. It can dodge, change strategy mid-flight or exploit the pursuer's dynamic limits, which makes drone interception an adversarial game rather than a tracking problem.
 
 Deep reinforcement learning (RL) offers a way to learn a pursuer for this game. RL policies trained in simulation have been shown to perform acrobatic maneuvers \cite{kaufmannDeepDroneAcrobatics2020}, beaten human champions in drone racing \cite{kaufmannChampionlevelDroneRacing2023a, bahnamMonoRaceRobustMonocular2026}, and improve trajectory tracking under disturbance \cite{pertinNSTRLResidualReinforcement2026}. GPU-parallel simulators such as Isaac Sim \cite{gaoNVIDIAIsaacSim2026} make the billions of interaction steps needed for such policies affordable. An interception policy can therefore be learned directly from interaction with a moving target instead of being designed by hand.
 
-%% -------------------------------------------------------------------
-\section{Self-Play Pursuers and Their Two Gaps}
+\section{Self-Play Pursuers and Their Gaps}
 \label{sec:intro-gaps}
-\noindent
-Many RL interception studies train against targets whose behavior is fixed in advance rather than learned \cite{darwishDroneNavigationTarget2023, huInterceptGuidanceManeuvering2023, chenOnlinePlanningMultiUAV2025}. A pursuer trained this way can exploit the regularities of its training targets and has no guarantee against an evader that responds strategically. Training the evader as a learning agent as well turns the problem into a two-player Markov game, the setting of competitive multi-agent RL \cite{zhangMultiAgentReinforcementLearning2021, loweMultiAgentActorCriticMixed2017}. Training both agents against each other brings its own difficulties. Each agent's environment is non-stationary because its opponent keeps changing, agents forget how to handle opponents they met earlier, and mutual best responses can cycle instead of improving \cite{liFightLadderBenchmarkCompetitive2024a, ronceroLearnedControllersAgile2026}. Population-based self-play reduces these problems by training each agent against a pool of past opponents rather than only the latest one, as in AlphaStar's league \cite{vinyalsGrandmasterLevelStarCraft2019}.
+In an interception case, when both roles learn, the environment becomes non-stationary which makes it hard to learn a policy against an ever-changing opponent. Training exclusively against the latest opponent can lead to forgetting and cycles of counter-strategies \cite{lanctotUnifiedGametheoreticApproach2017,liFightLadderBenchmarkCompetitive2024a}. Population self-play retains earlier policies and samples from them during training. S\'anchez Roncero et al.\ use this approach in asynchronous multi-stage population-based training with Hedge sampling (AMSPBH) for one-versus-one quadrotor pursuit \cite{ronceroLearnedControllersAgile2026}.
 
-Recent work applies population self-play to agile quadrotor pursuit--evasion. Roncero et al.\ \cite{ronceroLearnedControllersAgile2026} train pursuers and evaders with asynchronous multi-stage population-based training with Hedge sampling, which we call AMSPBH, and fly the resulting policies on real quadrotors. Tang et al.\ \cite{tangAgilePEAutonomousUAV2026a} and Gavin et al.\ \cite{gavinAgileInterceptionFlying2026, gavinInterceptingAgileTarget2026} train pursuers against learned evaders with related schemes. These studies leave two gaps, which Section~\ref{sec:bg_intercept} establishes in detail.
+A population provides diverse practice, yet the pursuer in any one encounter faces a particular evader. AMSPBH supplies the current relative state to a memoryless policy. AgilePE supplies recent state history \cite{tangAgilePEAutonomousUAV2026a}. OPEN uses a learned prediction of a potential-field evader's trajectory in multi-vehicle pursuit \cite{chenOnlinePlanningMultiUAV2025}. These designs leave open whether a compact forecast learned from many RL evaders helps a pursuer respond to a new one, and whether updating that forecast model during an encounter adds a measurable benefit.
 
-\textbf{First, the pursuers have no opponent model that can adapts online.} Roncero et al.\ and the pursuers of Gavin et al.\ observe only the current relative state \cite{ronceroLearnedControllersAgile2026, gavinAgileInterceptionFlying2026}.  Tang et al.\ adds a window of recent observations \cite{tangAgilePEAutonomousUAV2026a}. Chen et al. did have an Evader-enhanced prediction network for their OPEN framework \cite{chenOnlinePlanningMultiUAV2025}, however, the predictor is trained offline against scripted evaders to predict future trajectories and can not adapt to evaders that can switch its strategy mid-flight. A pursuer trained against a population learns a response to the mixture of evaders it met. When deployed, it faces one particular evader, which may switch strategy during the interception. Roncero et al.\ name online adaptation as one way to address the strategy differences between policies they observe \cite{ronceroLearnedControllersAgile2026}, but leave it to future work.
+The choice of evaluation opponent raises a second issue. Beating earlier generations tests retention. An unseen policy from a different training run tests transferability. An evader trained specifically against the deployed pursuer can find failures that neither test reveals. Even a high win rate against every previous opponent can coexist with a low win rate against this new evader. The distinction motivates a separate evaluation for each question.
 
-\textbf{Second, the exploitability of the resulting pursuers is not measured.} The reviewed studies describe their pursuers as robust, or their training as approaching an equilibrium, on the basis of results against fixed opponents or of training curves that level off. None of them trains a new evader against the final pursuer to see how often it can escape. This test, the pursuer's \emph{exploitability}, can be a proxy to measures how far training has progressed toward a Nash equilibrium, in which no evader could gain by changing its strategy. Without it, a pursuer that beats every opponent in its training population may still have a weakness that a best-responding evader can exploit.
-
-%% -------------------------------------------------------------------
 \section{Objectives}
 \label{sec:intro-thesis}
-\noindent
-We addresses both gaps in one-versus-one quadrotor pursuit--evasion. Both agents are Crazyflie quadrotors whose policies \cite{schulmanProximalPolicyOptimization2017} output CTBR commands at $50\,\text{Hz}$. The pursuer receives an estimate of the evader's mean acceleration over the next $0.2\,\text{s}$ in addition to the usual observation in drone pursuit-evasion studies. The estimate comes from a basis network, trained offline on the recorded motion of many evaders, followed by a linear readout that adapts online to the evader currently being pursued by recursive least squares (RLS). RLS runs both in training-time and test-time. Pursuers and evaders are trained by population self-play with Hedge sampling which combined hardness-based opponent sampling with a uniform floor \cite{ronceroLearnedControllersAgile2026}. The baseline is AMSPBH, which we reimplemented in the same simulator with Roncero et al.'s rewards, episode endings, sampler and training budget. Every pursuer is trained with three seeds.
+We evaluate the Adaptable Learned Evader Acceleration Predictor (A-LEAP) in a game between two quadrotors. Its Acceleration Estimation Network (AEN) summarizes ten observations of relative motion and pursuer velocity. A linear readout forecasts the evader's velocity change over the next $0.2$~s. Dividing by the horizon gives the predicted mean acceleration. Recursive least squares (RLS) can update the readout once the observed velocity change becomes available. The underlying pursuit policy remains fixed during evaluation.
 
-The thesis statement is:
-\begin{quote}
-    In one-versus-one quadrotor pursuit--evasion, a pursuer that is given a learned estimate of the evader's acceleration, adapted online by recursive least squares (RLS), captures learned evaders who switched strategy mid-flight more often or better than a pursuer trained with Roncero et al.'s training protocol, with practically no loss of generalization relative to that baseline. Within the same training budget, under our framework, it has lower exploitability, an indication that its training has progressed further toward a Nash equilibrium of that game.
-\end{quote}
+The central hypothesis is that a forecast learned from prior encounters can improve interception beyond what the current relative state alone provides. We test three questions.
+\begin{enumerate}
+    \item \textbf{Generalization.} Does a pursuer with a learned forecast neutralize more unseen learned evaders than an otherwise comparable pursuer without the forecast? How does the answer depend on the family of evaders?
+    \item \textbf{Strategy switches.} When the evader changes policy during flight, how often and how quickly does the pursuer neutralize it? How much of the result can be attributed to updating the readout during the encounter?
+    \item \textbf{Exploitability.} How often can a newly trained evader avoid neutralization against each final pursuer? Does the answer change with the reward used to train the evader?
+\end{enumerate}
 
-\noindent
-Three research questions test it:
-\begin{itemize}
-    \item \textbf{RQ1.} Does the pursuer capture evaders that is not seen before and switch strategy mid-episode more often than AMSPBH, without losing generalization to held-out evaders?
-    \item \textbf{RQ2.} At the same training budget, is it closer to an equilibrium as measured by its own exploitability?
-    \item \textbf{RQ3.} Does RLS help through training, at deployment, or both?
-\end{itemize}
-
-%% -------------------------------------------------------------------
 \section{Contributions}
 \label{sec:intro-contrib}
 \noindent
-This thesis makes four contributions.
+We make three contributions:
 \begin{enumerate}
-    \item \textbf{Online adaptation of an opponent model in adversarial pursuit.} We show that online adaptation for a learned model of the opponent, applied during training and at deployment, can improve a pursuer's performance against opponents that change strategy.
-    \item \textbf{A learned acceleration estimator for drone interception.} We present an estimator that predicts the acceleration of a learned quadrotor evader, rather than its trajectory, from a learned basis with a linear readout adapted by RLS, and supplies the estimate as an input to an RL pursuit policy.
-    \item \textbf{Measuring exploitability as progress towards Nash Equilibrium.} We propose to use the pursuer exploitability rather than the delta of the pursuer win-rate to bring self-play closer to a Nash Equilibrium. The evidence includes a measurement of exploitability for population self-play pursuers, which the reviewed studies do not report.
-    \item \textbf{Evidence for those building autonomous drone interceptors.} We reports, per seed, where the gains come from, where they stop holding and how the estimator's accuracy changes during self-play, so that builders of autonomous interceptors can judge which parts to adopt.
+    \item We construct an opponent motion prediction from recorded encounters between learned pursuers and evaders. A shared feature representation supports both a fixed forecast and an episode-specific readout.
+    \item We integrate the predictor into alternating population self-play. A frozen pursuer retains its prediction mechanism when it acts as an opponent, so the evader learns against the same observation process used by the pursuer at evaluation
+    \item We evaluate the resulting policies against withheld checkpoints, mid-episode policy changes and fresh responses trained under two reward systems.
 \end{enumerate}
 
-%% -------------------------------------------------------------------
 \section{Thesis Organization}
 \label{sec:intro-org}
-\noindent
-This thesis is organize as follows:
-\begin{itemize}
-    \item \textbf{Chapter~\ref{ch:related}} gives the background the thesis relies on, from quadrotor dynamics, adaptive control and RLS to reinforcement learning, Markov games, exploitability and population self-play, and reviews autonomous drone interception.
-    \item \textbf{Chapter~\ref{ch:method}} defines the pursuit--evasion game, the learned acceleration estimator with online RLS adaptation, and the population self-play procedure.
-    \item \textbf{Chapter~\ref{ch:results}} describes the experiments, answers the three research questions and discusses the results and their limitations.
-    \item \textbf{Chapter~\ref{ch:conclusion}} summarizes the findings and outlines future work.
-\end{itemize}
+Chapter~\ref{ch:related} connects quadrotor control and opponent modeling to evaluation in general-sum games. Chapter~\ref{ch:method} describes A-LEAP, the game and the training procedure. Chapter~\ref{ch:results} presents the three evaluations and examines the mechanisms behind the observed differences. Chapter~\ref{ch:conclusion} answers the objectives and identifies experiments needed to test the conclusions under more realistic sensing conditions.

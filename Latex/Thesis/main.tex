@@ -34,7 +34,7 @@
 % - pdfdoc : 선택하지 않으면 북마크와 colorlink를 만들지 않습니다.
 
 
-\documentclass[master,english,final]{kaist-ucs}
+\documentclass[master,english,final,pdfdoc]{kaist-ucs}
 
 
 % If you want make pdf document (include bookmark, colorlink)
@@ -65,7 +65,17 @@
     }%
 }
 \makeatother
-\usepackage{float}
+\hypersetup{hypertexnames=false,pdfauthor={Muhammad Khairul Makirin},
+    pdftitle={Beyond Hard Opponents: Adaptable Learned Opponent Models and Population-Based Training for Agile Quadrotor Pursuit-Evasion}}
+\makeatletter
+\providecommand*{\toclevel@content}{0}
+\makeatother
+\usepackage{booktabs,placeins}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.65}
 \usepackage{tikz}
 \input{figures/tikz/styles}
 
@@ -174,8 +184,7 @@
 %% Number of keywords must be less than 6.
 %% Don't write english letters in the abstract in korean.
 \begin{summary}
-    학습하는 표적을 요격하는 문제는 두 행위자 사이의 게임이다. 본 논문은 일대일 쿼드로터 추적-회피를 모의실험에서 다루며, 추적자에게 회피자의 향후 $0.2$초 동안의 평균 가속도 추정치를 제공한다. 추정치는 사전에 학습한 기저 신경망과, 훈련과 배치 모두에서 재귀 최소제곱법으로 온라인 적응하는 선형 출력층으로 계산된다. 두 역할은 집단 기반 자가 대전으로 훈련되며, 기존 집단 기반 학습 방법을 재구현한 기준 방법과 세 개의 시드에서 비교한다. 경기 도중 전략을 바꾸는 회피자에 대해 제안한 추적자는 전환 이후 71\%의 에피소드에서 포획하여 기준 방법의 59\%보다 많고 빠르다. 보류된 회피자에 대한 일반화 성능은 평균 $0.035$ 낮아 실질적 손실이 거의 없다. 같은 훈련 예산에서 자기 게임의 최적 대응으로 훈련한 공격자는 5\%의 에피소드에서만 무력화를 피하며, 기준 방법에서는 37\%이다. 이는 평형에 더 가까워졌음을 시사하지만, 다른 목적을 가진 상대에 대한 강건성을 뜻하지는 않는다.
-
+    일대일 쿼드로터 추적·회피용 적응형 가속도 예측기를 제안한다. 궤적으로 학습한 신경망은 향후 0.2초간 회피자의 속도 변화를 예측해 평균 가속도를 추적자에게 제공한다. 대전 중 재귀 최소제곱법으로 선형 출력층을 갱신한다. 회피자의 포획, 추락 또는 구역 이탈을 무력화로 정의하였다. 상대를 균등 추출해 학습한 추적자가 새 상대를 무력화한 비율은 적응형 77.1\%, 고정 출력층 69.9\%, 예측 미사용 57.0\%였다. 어려운 상대를 우선하는 기존 기법은 53.1\%였다. 전략 전환 후 적응형 추적자의 무력화율은 81.7\%, 포획률은 74.0\%였고 실패를 반영한 평균 소요 시간은 기존 기법의 8.26초보다 짧은 4.32초였다. 제안 기법은 기존 기법보다 새로 학습한 회피자에 덜 취약했고 추적과 회피 성능이 모두 향상되었다. 추가 학습 없는 실내 비행에서 제안 기법은 16회 중 10회, 기존 기법은 12회 중 4회 상대를 무력화한 것으로 관찰되었다. 상대 구성은 달랐다.
 \end{summary}
 
 \begin{Korkeyword}
@@ -184,7 +193,7 @@
 
 
 \begin{abstract}
-    Small drones are a growing security threat, and interceptor drones trained with reinforcement learning (RL) are a promising countermeasure. When the target is itself a learning agent, interception becomes a two-player game, and population self-play can train a pursuer against many evaders. We studies one-versus-one quadrotor pursuit--evasion in simulation and gives the pursuer a learned estimate of the evader's mean acceleration over the next $0.2\,\text{s}$. The estimate comes from a basis network trained offline on the motion of many evaders and a linear readout adapted online by recursive least squares (RLS), both during self-play training and at deployment. Pursuers and evaders are trained by population self-play with Hedge sampling, and the pursuer is compared over three seeds with a reimplementation of the population-based training of Roncero et al.\ (AMSPBH). Against learned evaders that switch strategy mid-episode, the RLS-trained pursuer captures in $71\%$ of episodes after the switch, against $59\%$ for AMSPBH, and captures faster, although the gain also appears without a switch. Its generalization to held-out evaders is $0.035$ lower on average, which we read as practically no loss. At the same training budget, an attacker trained as a best response in the pursuer's own game avoids neutralization in only $5\%$ of episodes, against $37\%$ for AMSPBH and for a pursuer trained under the same rules without the estimator. This indicates that training with the estimator progresses further toward an equilibrium of its game, although it does not imply robustness to opponents with other objectives. Most of the benefits come from the estimator with RLS, and live RLS updates at deployment add a small gain.
+    In this study we propose Adaptable Learned Evader Acceleration Predictor (A-LEAP) for one-versus-one pursuit-evasion of quadcopters. A network trained on recorded encounters predicts the evader's velocity change over the next $0.2$~s. The pursuer receives the corresponding mean acceleration. Recursive least squares (RLS) updates the linear readout within each episode. We compare adaptive, fixed-readout and prediction-free pursuers trained with uniform population sampling against AMSPBH, a method that prioritizes difficult opponents. Neutralization includes capture, evader crash and evader exit. On a historical benchmark of unseen learned evaders, mean neutralization rates were 77.1\% with RLS, 69.9\% with a fixed readout, 57.0\% without prediction and 53.1\% for AMSPBH. Against evaders which switch strategies mid-flight, the adaptive pursuer neutralized 81.7\% and captured 74.0\%. Its mean failure-penalized time was 4.32~s, compared with 8.26~s for AMSPBH. Fresh evaders trained against final pursuers showed the pursuer's exploitability. Our evaluation showed pursuers trained with A-LEAP is less exploitable than AMSPBH and produces stronger pursuer and also evaders policy. Zero-shot sim-to-real transfer were demonstrated using a Crazyflie 2.1+ drones where it outperformed previous method on neutralizing evaders.
 \end{abstract}
 
 \begin{Engkeyword}
@@ -239,70 +248,8 @@
 % - 1 : 본문과 감사의 글이 둘 다 한글일 때  | 2 : 본문은 한글인데 감사의 글이 영어일 때 | 3 :  본문과 감사의 글이 둘 다 영어일 때  | 4 : 본문은 영어인데 감사의 글이 % 한글일 때 
 %% It is optional.
 
-\acknowledgment[4]
-언제나 저를 바른 길로 이끌어 주시는 송익호 교수님께 큰 고마움을 느낍니다.
-끝으로 오늘의 제가 있을 수 있도록 사랑으로 키워 주신 가족들에게 감사드립니다.
-저의 이 작은 결실이 그분들께 조금이나마 보답이 되기를 바랍니다.
-
-%%
-%% 약력 시작
-%% Curriculum Vitae
-%%
-% @command curriculumvitae 이력서
-% @options [1 | 2 | 3 |4 ]
-% - 1 : 본문과 약력이 둘 다 한글일 때  | 2 : 본문은 한글인데 약력이 영어일 때 | 3 :  본문과 약력이 둘 다 영어일 때  | 4 : 본문은 영어인데 약력이 한글일 때 
-%% It is optional and you can change form of this in the class file if you want.
-\curriculumvitae[4]
-
-% @environment personaldata 개인정보
-% @command     name         이름
-%              dateofbirth  생년월일
-%              birthplace   출생지
-%              domicile     본적지
-%              address      주소지
-%              email        E-mail 주소
-% - 위 6개의 기본 필드 중에 이력서에 적고 싶은 정보를 입력
-% input data only you want
-\begin{personaldata}
-    \name       {박 상 우}
-    \dateofbirth{19xx}{xx}{xx}
-    \birthplace {...}
-    \address    {...}
-\end{personaldata}
-
-% @environment education 학력
-% @options [default: (none)] - 수학기간을 입력
-\begin{education}
-    \item[2008. 3.\ --\ 2010. 2.] 고등학교 (2년 수료)
-    \item[2010. 2.\ --\ 2014. 2.] 한국과학기술원 물리학과 (학사)
-    \item[2014. 3.\ --\ 2016. 2.] 한국과학기술원 전기및전자공학부 (석사)
-\end{education}
-
-% @environment career 경력
-% @options [default: (none)] - 해당기간을 입력
-\begin{career}
-    \item[2015. 3.\ --\ 2016. 2.] 한국과학기술원 전기및전자공학부 조교
-\end{career}
-
-% @environment activity 학회활동
-% @options [default: (none)] - 활동내용을 입력
-%%    \begin{activity}
-%%        \item J. Choi, \textbf{Yong-Hyun Kim}, K.J. Chang, and D. Tomanek,
-%%             \textit{Occurrence of itinerant ferromagnetism in C/BN superlattice
-%%             nanotubes}, 5th Asian Workshop on First-Principles Electronic
-%%             Structure Calculations, Seoul (Korea), October., 2002.
-%%    \end{activity}
-
-% @environment publication 연구업적
-% @options [default: (none)] - 출판내용을 입력
-\begin{publication}
-    %\item \textbf{Yong-Hyun Kim}, J. Choi, K.J. Chang, and D. Tomanek,
-    %     \textit{Magnetic instability in partly opened C$_{60}$ isomers},
-    %     in preparation.
-    \item H.-K. Min, Y. Hou, {\bf S. Park}, and I. Song,
-    ``A computationally efficient scheme for feature extraction with kernel discriminant analysis,"
-    \textit{Patt. Recogn.}, vol.~50, no.~2, pp.~45-55, Feb. 2016 (to be published).
-\end{publication}
+\input{acknowledgments}
+% Original CV will be appended to the compiled PDF separately.
 
 \label{paperlastpagelabel}     % <-- 추가 부분: 마지막 페이지 위치 지정	
 %% 본문 끝
