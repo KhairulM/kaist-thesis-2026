@@ -1,3 +1,43 @@
-# LaTeX build outputs
-Latex/Thesis/main.*
-!Latex/Thesis/main.tex
+# LaTeX build products and temporary rendering tools
+/Latex/Thesis/build/
+/Latex/Thesis/*.aux
+/Latex/Thesis/*.bbl
+/Latex/Thesis/*.bcf
+/Latex/Thesis/*.blg
+/Latex/Thesis/*.fdb_latexmk
+/Latex/Thesis/*.fls
+/Latex/Thesis/*.lof
+/Latex/Thesis/*.log
+/Latex/Thesis/*.lot
+/Latex/Thesis/*.out
+/Latex/Thesis/*.run.xml
+/Latex/Thesis/*.synctex*
+/Latex/Thesis/*.toc
+/Latex/Thesis/*.xdv
+/Latex/Thesis/main.pdf
+/Latex/Thesis/main.txt
+__pycache__/
+*.pyc
+
+# Local proof copies, revision notes and packaged source
+/Latex/Thesis/Consistency-review/
+/Latex/Thesis/Print-review/
+/Latex/Thesis/REVISION.md
+/Latex/Thesis/Khairul-Thesis-LaTeX.zip
+
+# Personal documents and individual flight records
+/Latex/Thesis/cv.tex
+/Latex/Thesis/analysis/flight_records.csv
+/Latex/Thesis/analysis/flight_outcomes.md
+/Latex/Thesis/analysis/flight_video_review.md
+/*Khairul MS Thesis Commitee Members and Evaluation Schedule.pdf
+
+# Superseded chart exports replaced by the rates_*.tex figures
+/Latex/Thesis/figures/final/fig1_post_switch_j.png
+/Latex/Thesis/figures/final/fig4_generalisation.png
+/Latex/Thesis/figures/final/fig9_evader_sources.png
+/Latex/Thesis/figures/final/fig11_uniform_vs_hedge_j.png
+/Latex/Thesis/figures/final/fig_gru_mlp_generalisation.png
+
+# Local trim of the tracked simulation video
+/Videos/crazysim-intereption-3-trim.mp4
